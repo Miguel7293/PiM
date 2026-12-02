@@ -2,6 +2,8 @@ module github.com/Miguel7293/PiM
 
 go 1.25.0
 
+toolchain go1.27.4
+
 require modernc.org/sqlite v1.34.5
 
 require (
