@@ -30,6 +30,7 @@ import (
 	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/models"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/secrets"
 	"github.com/Miguel7293/PiM/internal/sources"
 	"github.com/Miguel7293/PiM/internal/sources/epss"
 	"github.com/Miguel7293/PiM/internal/sources/kev"
@@ -53,7 +54,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json] [--out ARCHIVO] [--models ARCHIVO]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -78,6 +79,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 			return errUsage
 		}
 		return mirror(ctx, args[2:], stdout, stderr)
+	case "secrets":
+		return secretsCommand(args[1:], os.Stdin, stdout, stderr)
 	case "scan":
 		return scan(ctx, args[1:], stdout, stderr)
 	case "serve":
@@ -128,6 +131,14 @@ func mirror(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 		seen[name] = true
 		selected[i] = name
 	}
+	var nvdKey string
+	if seen["nvd"] {
+		secretStore, err := secrets.Open("")
+		if err != nil {
+			return fmt.Errorf("abrir almacen de secretos: %w", err)
+		}
+		nvdKey = secretStore.Getenv("NVD_API_KEY")
+	}
 	s, err := store.Open(*db)
 	if err != nil {
 		return err
@@ -145,7 +156,7 @@ func mirror(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 				}
 			}
 		case "nvd":
-			err = (nvd.Client{URL: *nvdURL}).Ingest(ctx, s)
+			err = (nvd.Client{URL: *nvdURL, HTTPClient: &http.Client{Timeout: 2 * time.Minute, Transport: nvdTransport{key: nvdKey}}}).Ingest(ctx, s)
 		case "kev":
 			err = (kev.Client{URL: *kevURL}).Ingest(ctx, s)
 		case "epss":
@@ -180,11 +191,15 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	format := f.String("format", "md", "formato")
 	out := f.String("out", "", "archivo de salida")
 	modelFile := f.String("models", os.Getenv("PIM_MODELS"), "configuracion de modelos")
+	lang := f.String("lang", "es", "idioma del informe: es o en")
 	if err := f.Parse(args[1:]); err != nil {
 		return err
 	}
 	if f.NArg() != 0 {
 		return errors.New("scan: argumentos inesperados")
+	}
+	if *lang != "es" && *lang != "en" {
+		return fmt.Errorf("%w: idioma desconocido: %s", errUsage, *lang)
 	}
 	if *format != "md" && *format != "json" {
 		return fmt.Errorf("formato desconocido: %s", *format)
@@ -221,7 +236,11 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		if err != nil {
 			return fmt.Errorf("configuracion de modelos: %w", err)
 		}
-		registry, err := models.NewRegistry(cfg, models.RegistryOptions{})
+		secretStore, err := secrets.Open("")
+		if err != nil {
+			return fmt.Errorf("abrir almacen de secretos: %w", err)
+		}
+		registry, err := models.NewRegistry(cfg, models.RegistryOptions{Getenv: secretStore.Getenv})
 		if err != nil {
 			return fmt.Errorf("configuracion de modelos: %w", err)
 		}
@@ -269,7 +288,7 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	if *format == "json" {
 		var report bytes.Buffer
-		if err := reporter.WriteJSON(&report, result); err != nil {
+		if err := reporter.WriteJSONLang(&report, result, reporter.Lang(*lang)); err != nil {
 			return err
 		}
 		var fields map[string]json.RawMessage
@@ -289,7 +308,7 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		encoder.SetIndent("", "  ")
 		return encoder.Encode(fields)
 	}
-	return reporter.WriteMarkdown(stdout, result)
+	return reporter.WriteMarkdownLang(stdout, result, reporter.Lang(*lang))
 }
 func serve(ctx context.Context, stdout io.Writer) error {
 	server := api.NewServer(os.Getenv("PIM_ADDR"))
