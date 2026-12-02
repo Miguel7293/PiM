@@ -92,7 +92,7 @@ func TestDashboardHistory(t *testing.T) {
 	if !equal(k.Critical.Series, 1, 0) || !equal(k.High.Series, 1, 1) || !equal(k.KEV.Series, 1, 0) || !equal(k.Fixable.Series, 1, 1) || !equal(k.Unassessed.Series, 0, 1) {
 		t.Fatalf("kpis = %+v", k)
 	}
-	if k.Risk.Value != 60 || k.Risk.Previous != k.Risk.Series[0] || !k.Risk.PreviousAt.Equal(now.Add(-3*day)) || k.Risk.Series[0] != 95 {
+	if k.Risk.Value != 30 || k.Risk.Previous != k.Risk.Series[0] || !k.Risk.PreviousAt.Equal(now.Add(-3*day)) || k.Risk.Series[0] != 48 {
 		t.Fatalf("risk = %+v", k.Risk)
 	}
 	if len(d.PriorityFindings) != 1 || d.PriorityFindings[0].FixedIn != "1.5.0" || d.TopPath != nil || len(d.Owasp) != 10 || d.Owasp[9].ID != "A10" {
@@ -153,6 +153,16 @@ func equalStrings(a, b []string) bool {
 func TestRiskScore(t *testing.T) {
 	unsupported := finding("u", findings.Critical, 100, true, "")
 	unsupported.Status = findings.Unsupported
+	critical := finding("critical", findings.Critical, 96, true, "")
+	critical.Status = findings.Supported
+	unknown := finding("unknown", findings.Unknown, 30, false, "")
+	many := make([]findings.Finding, 61)
+	for i := range many {
+		many[i] = unknown
+	}
+	strongUnknown := unknown
+	strongUnknown.Status = findings.Supported
+	strongUnknown.Score.Priority = 90
 	for _, tt := range []struct {
 		name string
 		in   []findings.Finding
@@ -160,13 +170,54 @@ func TestRiskScore(t *testing.T) {
 	}{
 		{"none", nil, 0},
 		{"only rejected", []findings.Finding{unsupported}, 0},
-		{"one", []findings.Finding{finding("a", findings.High, 62.4, false, "")}, 62},
-		{"unscored uses severity", []findings.Finding{finding("a", findings.Medium, 0, false, "")}, 45},
-		{"more raise it", []findings.Finding{finding("a", findings.High, 60, false, ""), finding("b", findings.High, 60, false, "")}, 62},
-		{"capped", []findings.Finding{finding("a", findings.Critical, 100, true, ""), finding("b", findings.Critical, 100, true, "")}, 100},
+		{"candidate", []findings.Finding{finding("a", findings.High, 62.4, false, "")}, 31},
+		{"unscored uses severity", []findings.Finding{finding("a", findings.Medium, 0, false, "")}, 23},
+		{"real unknowns", many, 21},
+		{"unknown cap", []findings.Finding{strongUnknown}, 40},
+		{"supported critical kev", []findings.Finding{critical}, 96},
+		{"mixed", []findings.Finding{finding("a", findings.High, 60, false, ""), critical, unknown, unsupported}, 96},
 	} {
-		if got := riskScore(tt.in); got != tt.want {
-			t.Errorf("%s: %v, want %v", tt.name, got, tt.want)
+		t.Run(tt.name, func(t *testing.T) {
+			if got := riskScore(tt.in); got != tt.want {
+				t.Errorf("riskScore = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestUnknownCounts(t *testing.T) {
+	all := []findings.Finding{finding("a", findings.Unknown, 30, false, ""), finding("b", findings.High, 60, false, "")}
+	if got := countSeverities(all); got.Unknown != 1 || got.High != 1 {
+		t.Fatalf("history counts = %+v", got)
+	}
+	got := components(all, nil)
+	for _, c := range got {
+		if c.Name == "a" && c.Counts.Unknown != 1 {
+			t.Fatalf("component counts = %+v", c.Counts)
+		}
+	}
+	data, err := json.Marshal(DashboardData{FindingsTotal: len(all), History: []HistoryEntry{{Counts: countSeverities(all)}}, Components: got})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded struct {
+		FindingsTotal int `json:"findings_total"`
+		History       []struct {
+			Counts map[string]int `json:"counts"`
+		} `json:"history"`
+		Components []struct {
+			Counts map[string]int `json:"counts"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.FindingsTotal != 2 || decoded.History[0].Counts["unknown"] != 1 || len(decoded.Components) != 2 {
+		t.Fatalf("dashboard JSON = %s", data)
+	}
+	for _, c := range decoded.Components {
+		if _, ok := c.Counts["unknown"]; !ok {
+			t.Fatalf("missing unknown in component JSON: %s", data)
 		}
 	}
 }

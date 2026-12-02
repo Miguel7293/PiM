@@ -22,11 +22,13 @@ import (
 // The types below are the dashboard contract of web/src/api/dashboard.ts;
 // keep the two in step.
 
+// SeverityCounts includes unknown severities in history and component counts.
 type SeverityCounts struct {
 	Critical int `json:"critical"`
 	High     int `json:"high"`
 	Medium   int `json:"medium"`
 	Low      int `json:"low"`
+	Unknown  int `json:"unknown"`
 }
 
 type DashboardProject struct {
@@ -262,16 +264,7 @@ func duration(r store.ScanRecord) int64 {
 func countSeverities(all []findings.Finding) SeverityCounts {
 	var c SeverityCounts
 	for _, f := range all {
-		switch f.Severity {
-		case findings.Critical:
-			c.Critical++
-		case findings.High:
-			c.High++
-		case findings.Medium:
-			c.Medium++
-		case findings.Low:
-			c.Low++
-		}
+		c = addCount(c, f.Severity)
 	}
 	return c
 }
@@ -314,25 +307,44 @@ func priorityOf(f findings.Finding) float64 {
 	return severityPriority[f.Severity]
 }
 
-// riskScore rates a scan 0-100. It starts from the highest finding priority,
-// which already combines CVSS, EPSS and KEV, and each further finding closes
-// a tenth of the remaining gap to 100 in proportion to its own priority, so
-// many findings raise the risk without one low finding outweighing a
-// critical one. Findings the verifier rejected do not count.
+// riskScore starts with the highest confidence-weighted priority (supported 1,
+// candidate 0.5), then compounds 5% of the remaining gap in proportion to
+// priority for at most ten more findings. Unsupported findings do not count.
+// When all contributing findings have unknown severity, the score is capped at 40.
 func riskScore(all []findings.Finding) float64 {
-	var priorities []float64
+	type contribution struct {
+		priority float64
+		unknown  bool
+	}
+	var contributions []contribution
 	for _, f := range all {
-		if f.Status != findings.Unsupported {
-			priorities = append(priorities, math.Min(100, math.Max(0, priorityOf(f))))
+		if f.Status == findings.Unsupported {
+			continue
+		}
+		weight := 1.0
+		if f.Status == findings.Candidate {
+			weight = 0.5
+		}
+		p := math.Min(100, math.Max(0, priorityOf(f))) * weight
+		if p > 0 {
+			contributions = append(contributions, contribution{p, f.Severity == findings.Unknown})
 		}
 	}
-	if len(priorities) == 0 {
+	if len(contributions) == 0 {
 		return 0
 	}
-	sort.Sort(sort.Reverse(sort.Float64Slice(priorities)))
-	risk := priorities[0]
-	for _, p := range priorities[1:] {
-		risk += (100 - risk) * p / 100 * 0.1
+	sort.Slice(contributions, func(i, j int) bool { return contributions[i].priority > contributions[j].priority })
+	if len(contributions) > 11 {
+		contributions = contributions[:11]
+	}
+	risk := contributions[0].priority
+	allUnknown := contributions[0].unknown
+	for _, c := range contributions[1:] {
+		risk += (100 - risk) * c.priority / 100 * 0.05
+		allUnknown = allUnknown && c.unknown
+	}
+	if allUnknown {
+		risk = math.Min(risk, 40)
 	}
 	return math.Round(risk)
 }
@@ -514,6 +526,8 @@ func addCount(c SeverityCounts, s findings.Severity) SeverityCounts {
 		c.Medium++
 	case findings.Low:
 		c.Low++
+	case findings.Unknown:
+		c.Unknown++
 	}
 	return c
 }
