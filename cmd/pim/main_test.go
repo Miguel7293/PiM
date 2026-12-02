@@ -1,0 +1,138 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func fixture(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, data := range map[string]string{"package.json": `{"name":"demo","version":"1.0.0","dependencies":{"example":"1.0.0"}}`, "package-lock.json": `{"name":"demo","lockfileVersion":2,"packages":{"":{"name":"demo","version":"1.0.0","dependencies":{"example":"1.0.0"}},"node_modules/example":{"version":"1.0.0"}}}`} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+func TestMirrorAndScan(t *testing.T) {
+	var archive bytes.Buffer
+	z := zip.NewWriter(&archive)
+	w, err := z.Create("v.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	io.WriteString(w, `{"id":"OSV-TEST-1","summary":"test advisory","affected":[{"package":{"ecosystem":"npm","name":"example"},"versions":["1.0.0"]}]}`)
+	if err = z.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/npm/all.zip" {
+			t.Errorf("path: %s", r.URL.Path)
+		}
+		w.Write(archive.Bytes())
+	}))
+	defer server.Close()
+	db := filepath.Join(t.TempDir(), "mirror.db")
+	target := fixture(t)
+	var out, stderr bytes.Buffer
+	if err := run(context.Background(), []string{"mirror", "update", "--db", db, "--ecosystem", "npm", "--osv-url", server.URL}, &out, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stderr.String(), "proyecto") {
+		t.Fatal(stderr.String())
+	}
+	for _, format := range []string{"md", "json"} {
+		out.Reset()
+		stderr.Reset()
+		if err := run(context.Background(), []string{"scan", target, "--db", db, "--format", format}, &out, &stderr); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(out.String(), "OSV-TEST-1") {
+			t.Fatal(out.String())
+		}
+		if format == "json" {
+			var report map[string]json.RawMessage
+			if err := json.Unmarshal(out.Bytes(), &report); err != nil {
+				t.Fatal(err)
+			}
+			if report["findings"] == nil || report["gaps"] == nil {
+				t.Fatal(report)
+			}
+		}
+	}
+}
+func TestEmptyMirrorAndOutput(t *testing.T) {
+	target := fixture(t)
+	dir := t.TempDir()
+	db := filepath.Join(dir, "empty.db")
+	output := filepath.Join(dir, "report.md")
+	var out, stderr bytes.Buffer
+	if err := run(context.Background(), []string{"scan", target, "--db", db, "--out", output}, &out, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "ecosystem not mirrored") || !strings.Contains(stderr.String(), `ejecuta "pim mirror update" primero`) {
+		t.Fatalf("%s\n%s", data, stderr.String())
+	}
+	if err := run(context.Background(), []string{"scan", filepath.Join(dir, "missing"), "--db", db}, &out, &stderr); err == nil {
+		t.Fatal("expected error")
+	}
+}
+
+type channelWriter struct{ ch chan string }
+
+func (w channelWriter) Write(p []byte) (int, error) { w.ch <- string(p); return len(p), nil }
+func TestServe(t *testing.T) {
+	t.Setenv("PIM_ADDR", "127.0.0.1:0")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	addr := make(chan string, 1)
+	done := make(chan error, 1)
+	go func() { done <- run(ctx, []string{"serve"}, channelWriter{addr}, io.Discard) }()
+	var url string
+	select {
+	case url = <-addr:
+	case <-time.After(5 * time.Second):
+		t.Fatal("server did not start")
+	}
+	resp, err := http.Get(strings.TrimSpace(url) + "/healthz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatal(resp.Status)
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("server did not stop")
+	}
+}
+func TestHelpAndUnknown(t *testing.T) {
+	var out, stderr bytes.Buffer
+	if err := run(context.Background(), nil, &out, &stderr); err != nil || !strings.Contains(out.String(), "scan") {
+		t.Fatal(err)
+	}
+	if err := run(context.Background(), []string{"unknown"}, &out, &stderr); err == nil {
+		t.Fatal("expected error")
+	}
+}
