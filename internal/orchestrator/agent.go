@@ -18,8 +18,27 @@ type Scan struct {
 	StartedAt time.Time             `json:"started_at"`
 	Structure *graph.StructureGraph `json:"structure"`
 	// Attack is filled by the attack-graph agent; nil until it runs.
-	Attack   *graph.AttackGraph `json:"attack,omitempty"`
-	Findings *findings.Set      `json:"findings"`
+	Attack *graph.AttackGraph `json:"attack,omitempty"`
+	// Paths are the ranked attack paths derived from Attack.
+	Paths []graph.AttackPath `json:"paths,omitempty"`
+	// Coverage reports which ATT&CK tactics this scan reviewed; nil until computed.
+	Coverage *Coverage     `json:"coverage,omitempty"`
+	Findings *findings.Set `json:"findings"`
+}
+
+// TacticCoverage is one ATT&CK tactic: whether the scan's methods can assess
+// it (Reviewed) and how many findings map to it.
+type TacticCoverage struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Reviewed bool   `json:"reviewed"`
+	Findings int    `json:"findings"`
+}
+
+// Coverage lists every Enterprise tactic in matrix order, so a report can show
+// what was not reviewed as clearly as what was.
+type Coverage struct {
+	Tactics []TacticCoverage `json:"tactics"`
 }
 
 // Agent performs one scan step and must cooperate with context cancellation.
