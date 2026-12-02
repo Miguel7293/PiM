@@ -1,0 +1,170 @@
+// Package scanrun assembles the analysis pipeline the same way "pim scan"
+// does, so the CLI and the local API produce the same results.
+package scanrun
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+
+	"github.com/Miguel7293/PiM/internal/agents/attackgraph"
+	"github.com/Miguel7293/PiM/internal/agents/osint"
+	"github.com/Miguel7293/PiM/internal/agents/prioritize"
+	"github.com/Miguel7293/PiM/internal/agents/recon"
+	"github.com/Miguel7293/PiM/internal/agents/verifier"
+	"github.com/Miguel7293/PiM/internal/graph"
+	"github.com/Miguel7293/PiM/internal/models"
+	"github.com/Miguel7293/PiM/internal/orchestrator"
+)
+
+// Reviewable lists the ATT&CK tactics whose transitions the attackgraph agent
+// supports; coverage reports them as reviewed.
+var Reviewable = []string{"TA0001", "TA0006", "TA0004", "TA0005", "TA0112", "TA0002", "TA0009", "TA0010", "TA0040"}
+
+// ErrNoTarget means the target path does not exist.
+var ErrNoTarget = errors.New("target does not exist")
+
+// Sources are the local mirrors the collectors read.
+type Sources interface {
+	osint.Lookuper
+	prioritize.Sources
+}
+
+// Pipeline returns the collectors, analyzer and verifier of a scan. A nil
+// model makes the verifier rely on evidence only.
+func Pipeline(src Sources, model models.Model) orchestrator.Pipeline {
+	return orchestrator.Pipeline{
+		Collectors: []orchestrator.Agent{osint.New(src), prioritize.New(src)},
+		Analyzer:   attackgraph.New(),
+		Verifier:   verifier.New(model),
+		Paths: func(s *orchestrator.Scan) []graph.AttackPath {
+			return attackgraph.Paths(s, attackgraph.DefaultMaxPaths, attackgraph.DefaultMaxLen)
+		},
+		Reviewable: Reviewable,
+	}
+}
+
+// ResolveTarget makes target absolute and checks it is a directory with a
+// go.mod or package.json, or one of those files. The errors wrap ErrNoTarget
+// or recon.ErrNoManifest and never include the path. UNC and device paths
+// are refused with ErrNoTarget (see remotePath).
+func ResolveTarget(target string) (string, error) {
+	if target == "" || remotePath(target) {
+		return "", ErrNoTarget
+	}
+	absolute, err := filepath.Abs(target)
+	if err != nil || remotePath(absolute) {
+		return "", ErrNoTarget
+	}
+	info, err := os.Stat(absolute)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", ErrNoTarget
+	}
+	if err != nil {
+		return "", fmt.Errorf("inspect target: %w", ErrNoTarget)
+	}
+	if !info.IsDir() {
+		if name := filepath.Base(absolute); name == "go.mod" || name == "package.json" {
+			return absolute, nil
+		}
+		return "", recon.ErrNoManifest
+	}
+	for _, name := range []string{"go.mod", "package.json"} {
+		if info, err := os.Stat(filepath.Join(absolute, name)); err == nil && !info.IsDir() {
+			return absolute, nil
+		}
+	}
+	return "", recon.ErrNoManifest
+}
+
+// remotePath reports whether path is a UNC or device path (\\host\share,
+// \\?\UNC\host\share, \\.\device, //host/share). Merely opening one makes
+// Windows connect to the host over SMB and send the user's NTLM credentials,
+// so these are refused before any file system call, on every platform.
+func remotePath(path string) bool {
+	if len(path) >= 2 && isSeparator(path[0]) && isSeparator(path[1]) {
+		return true
+	}
+	volume := filepath.VolumeName(path)
+	return len(volume) >= 2 && isSeparator(volume[0]) && isSeparator(volume[1])
+}
+
+func isSeparator(c byte) bool { return c == '\\' || c == '/' }
+
+// reconAgent wraps recon so the structure scan reports events like any agent.
+type reconAgent struct{}
+
+func (reconAgent) Name() string { return "recon" }
+
+func (reconAgent) Run(ctx context.Context, s *orchestrator.Scan) error {
+	structure, err := recon.Scan(ctx, s.Target)
+	if err != nil {
+		return err
+	}
+	s.Structure = structure
+	return nil
+}
+
+// Run builds the structure graph of scan.Target and then runs the pipeline.
+// scan.Findings must be set.
+func Run(ctx context.Context, scan *orchestrator.Scan, src Sources, model models.Model, sink orchestrator.Sink) error {
+	if scan == nil || scan.Findings == nil {
+		return errors.New("run scan: scan and findings set are required")
+	}
+	if err := orchestrator.RunSequential(ctx, scan, sink, reconAgent{}); err != nil {
+		return fmt.Errorf("run scan: %w", err)
+	}
+	if err := Pipeline(src, model).Run(ctx, scan, sink); err != nil {
+		return fmt.Errorf("run scan: %w", err)
+	}
+	return nil
+}
+
+// AI describes the model setup of a scan for display: Mode is "none",
+// "local" or "cloud"; Provider names the runtime and is empty for "none".
+type AI struct {
+	Mode     string
+	Provider string
+}
+
+// LoadModel reads a model configuration file and returns the verifier's
+// model and how it runs. Errors never quote the file's contents.
+func LoadModel(path string) (models.Model, AI, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, AI{}, errors.New("open model configuration")
+	}
+	defer file.Close()
+	cfg, err := models.LoadConfig(file)
+	if err != nil {
+		return nil, AI{}, fmt.Errorf("model configuration: %w", err)
+	}
+	registry, err := models.NewRegistry(cfg, models.RegistryOptions{})
+	if err != nil {
+		return nil, AI{}, fmt.Errorf("model configuration: %w", err)
+	}
+	return registry.For("verifier"), describe(cfg, "verifier"), nil
+}
+
+func describe(cfg *models.Config, agent string) AI {
+	chain, ok := cfg.Agents[agent]
+	if !ok {
+		chain = cfg.Agents[models.DefaultAgent]
+	}
+	if len(chain) == 0 {
+		return AI{Mode: "none"}
+	}
+	switch cfg.Models[chain[0]].Provider {
+	case models.ProviderOllama:
+		return AI{Mode: "local", Provider: "Ollama"}
+	case models.ProviderAnthropic:
+		return AI{Mode: "cloud", Provider: "Anthropic"}
+	case models.ProviderOpenAICompatible:
+		return AI{Mode: "cloud", Provider: "OpenAI"}
+	default:
+		return AI{Mode: "cloud", Provider: cfg.Models[chain[0]].Provider}
+	}
+}

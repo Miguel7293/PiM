@@ -23,7 +23,7 @@ func builtUI() fstest.MapFS {
 func get(t *testing.T, h http.Handler, method, target string) (*http.Response, string) {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(method, target, nil))
+	h.ServeHTTP(rec, localRequest(method, target, nil))
 	resp := rec.Result()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -33,7 +33,7 @@ func get(t *testing.T, h http.Handler, method, target string) (*http.Response, s
 }
 
 func TestUIServesIndexAndSPAFallback(t *testing.T) {
-	h := newHandler(builtUI())
+	h := newHandler(builtUI(), Config{})
 	for _, target := range []string{"/", "/index.html", "/findings", "/scans/new", "/paths?x=1"} {
 		t.Run(target, func(t *testing.T) {
 			resp, body := get(t, h, http.MethodGet, target)
@@ -54,7 +54,7 @@ func TestUIServesIndexAndSPAFallback(t *testing.T) {
 }
 
 func TestUIServesAssets(t *testing.T) {
-	h := newHandler(builtUI())
+	h := newHandler(builtUI(), Config{})
 	resp, body := get(t, h, http.MethodGet, "/assets/index-abc12.js")
 	if resp.StatusCode != http.StatusOK || body != `console.log("pim")` {
 		t.Fatalf("status = %d body = %q, want the asset", resp.StatusCode, body)
@@ -73,8 +73,8 @@ func TestUIServesAssets(t *testing.T) {
 }
 
 func TestUINotFound(t *testing.T) {
-	h := newHandler(builtUI())
-	for _, target := range []string{"/.keep", "/assets/missing.js", "/missing.css", "/api/scans", "/api", "/healthz/x"} {
+	h := newHandler(builtUI(), Config{})
+	for _, target := range []string{"/.keep", "/assets/missing.js", "/missing.css", "/healthz/x"} {
 		t.Run(target, func(t *testing.T) {
 			if resp, _ := get(t, h, http.MethodGet, target); resp.StatusCode != http.StatusNotFound {
 				t.Errorf("status = %d, want 404", resp.StatusCode)
@@ -89,9 +89,9 @@ func TestUINotBuilt(t *testing.T) {
 		"nil FS":         nil,
 	} {
 		t.Run(name, func(t *testing.T) {
-			h := newHandler(nil)
+			h := newHandler(nil, Config{})
 			if ui != nil {
-				h = newHandler(ui)
+				h = newHandler(ui, Config{})
 			}
 			for _, target := range []string{"/", "/findings"} {
 				resp, body := get(t, h, http.MethodGet, target)
@@ -107,7 +107,7 @@ func TestUINotBuilt(t *testing.T) {
 }
 
 func TestHealthzUnchangedWithUI(t *testing.T) {
-	resp, body := get(t, newHandler(builtUI()), http.MethodGet, "/healthz")
+	resp, body := get(t, newHandler(builtUI(), Config{}), http.MethodGet, "/healthz")
 	if resp.StatusCode != http.StatusOK || body != `{"status":"ok"}` {
 		t.Fatalf("status = %d body = %q", resp.StatusCode, body)
 	}
@@ -117,7 +117,7 @@ func TestHealthzUnchangedWithUI(t *testing.T) {
 }
 
 func TestSecurityHeadersOnEveryResponse(t *testing.T) {
-	h := newHandler(builtUI())
+	h := newHandler(builtUI(), Config{})
 	for _, tt := range []struct{ method, target string }{
 		{http.MethodGet, "/"},
 		{http.MethodGet, "/findings"},
@@ -151,7 +151,7 @@ func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 
 func TestNewServerServesEmbeddedUI(t *testing.T) {
 	// Passes whether or not web/dist has been built.
-	resp, body := get(t, NewServer("").Handler, http.MethodGet, "/findings")
+	resp, body := get(t, mustServer(t, "", Config{}).Handler, http.MethodGet, "/findings")
 	switch resp.StatusCode {
 	case http.StatusOK:
 		if !strings.Contains(body, `<div id="root">`) {

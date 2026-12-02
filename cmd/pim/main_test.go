@@ -6,6 +6,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Miguel7293/PiM/internal/api"
 )
 
 func fixture(t *testing.T) string {
@@ -154,26 +157,61 @@ func TestEmptyMirrorAndOutput(t *testing.T) {
 type channelWriter struct{ ch chan string }
 
 func (w channelWriter) Write(p []byte) (int, error) { w.ch <- string(p); return len(p), nil }
+func TestServeRefusesRemoteAddress(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
+	t.Setenv("PIM_ADDR", "0.0.0.0:0")
+	for _, allow := range []string{"", "0", "true", "yes"} {
+		t.Setenv("PIM_ALLOW_REMOTE", allow)
+		var out bytes.Buffer
+		err := run(context.Background(), []string{"serve"}, &out, io.Discard)
+		if !errors.Is(err, api.ErrRemoteAddr) || out.Len() != 0 {
+			t.Fatalf("PIM_ALLOW_REMOTE=%q: %v, printed %q; want ErrRemoteAddr and no URL", allow, err, out.String())
+		}
+	}
+}
+
 func TestServe(t *testing.T) {
 	t.Setenv("PIM_ADDR", "127.0.0.1:0")
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	addr := make(chan string, 1)
 	done := make(chan error, 1)
 	go func() { done <- run(ctx, []string{"serve"}, channelWriter{addr}, io.Discard) }()
-	var url string
+	var line string
 	select {
-	case url = <-addr:
+	case line = <-addr:
 	case <-time.After(5 * time.Second):
 		t.Fatal("server did not start")
 	}
-	resp, err := http.Get(strings.TrimSpace(url) + "/healthz")
+	base, token, ok := strings.Cut(strings.TrimSpace(line), "/#token=")
+	if !ok || len(token) != 64 {
+		t.Fatalf("serve printed %q, want the URL with a 32-byte token", line)
+	}
+	resp, err := http.Get(base + "/healthz")
 	if err != nil {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatal(resp.Status)
+	}
+	for auth, want := range map[string]int{"": http.StatusUnauthorized, "Bearer " + token: http.StatusOK} {
+		req, err := http.NewRequest(http.MethodGet, base+"/api/scans", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if auth != "" {
+			req.Header.Set("Authorization", auth)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != want {
+			t.Fatalf("GET /api/scans with %q = %s, want %d", auth, resp.Status, want)
+		}
 	}
 	cancel()
 	select {

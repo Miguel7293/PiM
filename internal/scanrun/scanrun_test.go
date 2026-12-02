@@ -1,0 +1,152 @@
+package scanrun
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Miguel7293/PiM/internal/agents/recon"
+	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/store"
+)
+
+func npmProject(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, data := range map[string]string{
+		"package.json":      `{"name":"demo","version":"1.0.0","dependencies":{"example":"1.0.0"}}`,
+		"package-lock.json": `{"name":"demo","lockfileVersion":2,"packages":{"":{"name":"demo","version":"1.0.0","dependencies":{"example":"1.0.0"}},"node_modules/example":{"version":"1.0.0"}}}`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func TestResolveTarget(t *testing.T) {
+	project := npmProject(t)
+	if got, err := ResolveTarget(project); err != nil || got != project {
+		t.Fatalf("project dir = %q, %v", got, err)
+	}
+	manifest := filepath.Join(project, "package.json")
+	if got, err := ResolveTarget(manifest); err != nil || got != manifest {
+		t.Fatalf("manifest = %q, %v", got, err)
+	}
+	empty := t.TempDir()
+	if _, err := ResolveTarget(empty); !errors.Is(err, recon.ErrNoManifest) {
+		t.Fatalf("empty dir: %v", err)
+	}
+	if _, err := ResolveTarget(filepath.Join(project, "package-lock.json")); !errors.Is(err, recon.ErrNoManifest) {
+		t.Fatalf("other file: %v", err)
+	}
+	missing := filepath.Join(empty, "missing")
+	_, err := ResolveTarget(missing)
+	if !errors.Is(err, ErrNoTarget) || strings.Contains(err.Error(), empty) {
+		t.Fatalf("missing: %v", err)
+	}
+	if _, err := ResolveTarget(""); !errors.Is(err, ErrNoTarget) {
+		t.Fatalf("empty target: %v", err)
+	}
+}
+
+func TestResolveTargetRejectsUNCPaths(t *testing.T) {
+	// The host name is reserved (.invalid): even if the check regressed, the
+	// test could not reach a real SMB server.
+	for _, target := range []string{
+		`\\pim-test.invalid\share`,
+		`\\pim-test.invalid\share\project`,
+		`\\?\UNC\pim-test.invalid\share\project`,
+		`\\?\C:\project`,
+		`\\.\pipe\pim-test`,
+		`\\.\C:\project`,
+		`//pim-test.invalid/share/project`,
+		`/\pim-test.invalid\share`,
+		`\/pim-test.invalid/share`,
+	} {
+		t.Run(target, func(t *testing.T) {
+			_, err := ResolveTarget(target)
+			if !errors.Is(err, ErrNoTarget) || strings.Contains(err.Error(), "pim-test") {
+				t.Fatalf("ResolveTarget(%q) = %v, want ErrNoTarget", target, err)
+			}
+		})
+	}
+	for _, path := range []string{`C:\project`, `/home/user/project`, `project`, `.\project`, `/`} {
+		if remotePath(path) {
+			t.Errorf("remotePath(%q) = true for a local path", path)
+		}
+	}
+}
+
+type events struct{ list []orchestrator.Event }
+
+func (e *events) Emit(ev orchestrator.Event) { e.list = append(e.list, ev) }
+
+func TestRunWithFixtureMirror(t *testing.T) {
+	s, err := store.Open(filepath.Join(t.TempDir(), "pim.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	err = s.ReplaceOSV(context.Background(), "npm", func(emit func(store.Vuln) error) error {
+		return emit(store.Vuln{ID: "OSV-TEST-1", Affected: []store.Affected{{Package: store.Package{Ecosystem: "npm", Name: "example"}, Versions: []string{"1.0.0"}}}})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	scan := &orchestrator.Scan{ID: "s1", Target: npmProject(t), StartedAt: time.Now(), Findings: &findings.Set{}}
+	sink := &events{}
+	if err := Run(context.Background(), scan, s, nil, sink); err != nil {
+		t.Fatal(err)
+	}
+	if scan.Structure == nil || len(scan.Findings.All()) != 1 || scan.Coverage == nil {
+		t.Fatalf("scan = %+v", scan)
+	}
+	if len(sink.list) == 0 || sink.list[0].Agent != "recon" || sink.list[0].Kind != orchestrator.Started {
+		t.Fatalf("events = %+v", sink.list)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := Run(ctx, &orchestrator.Scan{Target: scan.Target, Findings: &findings.Set{}}, s, nil, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled run: %v", err)
+	}
+	if err := Run(context.Background(), &orchestrator.Scan{}, s, nil, nil); err == nil {
+		t.Fatal("accepted a scan without findings set")
+	}
+}
+
+func TestLoadModel(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, data string) string {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	for _, tt := range []struct {
+		config string
+		want   AI
+	}{
+		{`{"models":{"local":{"provider":"ollama","model":"m","base_url":"http://127.0.0.1:1"}},"agents":{"default":["local"]}}`, AI{"local", "Ollama"}},
+		{`{"models":{"c":{"provider":"anthropic","model":"m","key_env":"PIM_TEST_KEY"}},"agents":{"verifier":["c"],"default":["c"]}}`, AI{"cloud", "Anthropic"}},
+	} {
+		model, ai, err := LoadModel(write("models.json", tt.config))
+		if err != nil || model == nil || ai != tt.want {
+			t.Fatalf("LoadModel = %v, %+v, %v; want %+v", model, ai, err, tt.want)
+		}
+	}
+	secret := write("secret.json", `{"models":{"key":"secret-value"}}`)
+	if _, _, err := LoadModel(secret); err == nil || strings.Contains(err.Error(), "secret-value") {
+		t.Fatalf("secret config: %v", err)
+	}
+	if _, _, err := LoadModel(filepath.Join(dir, "missing.json")); err == nil || strings.Contains(err.Error(), dir) {
+		t.Fatalf("missing config: %v", err)
+	}
+}

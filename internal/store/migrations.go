@@ -60,6 +60,32 @@ CREATE TABLE nvd (
  cwe_ids TEXT NOT NULL
 );
 CREATE TABLE sync_state (source TEXT PRIMARY KEY, cursor TEXT NOT NULL, synced_until TEXT NOT NULL);
+`, `
+CREATE TABLE projects (
+ id TEXT PRIMARY KEY,
+ path TEXT NOT NULL UNIQUE,
+ name TEXT NOT NULL,
+ ecosystem TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL
+);
+CREATE TABLE scans (
+ id TEXT PRIMARY KEY,
+ project_id TEXT NOT NULL REFERENCES projects(id),
+ target TEXT NOT NULL,
+ scope TEXT NOT NULL,
+ ai_mode TEXT NOT NULL,
+ ai_provider TEXT NOT NULL DEFAULT '',
+ status TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ started_at TEXT NOT NULL DEFAULT '',
+ finished_at TEXT NOT NULL DEFAULT '',
+ error TEXT NOT NULL DEFAULT '',
+ summary_json TEXT NOT NULL DEFAULT '',
+ result_json TEXT NOT NULL DEFAULT '',
+ events_json TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX scans_created ON scans(created_at);
+CREATE INDEX scans_project ON scans(project_id,created_at);
 `}
 
 func (s *SQLiteStore) migrate() error {

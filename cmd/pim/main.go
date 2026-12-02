@@ -26,6 +26,7 @@ import (
 	"github.com/Miguel7293/PiM/internal/agents/reporter"
 	"github.com/Miguel7293/PiM/internal/agents/verifier"
 	"github.com/Miguel7293/PiM/internal/api"
+	"github.com/Miguel7293/PiM/internal/api/scans"
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/models"
@@ -311,12 +312,36 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	return reporter.WriteMarkdownLang(stdout, result, reporter.Lang(*lang))
 }
 func serve(ctx context.Context, stdout io.Writer) error {
-	server := api.NewServer(os.Getenv("PIM_ADDR"))
+	db, err := store.Open("")
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	runner, err := scans.New(scans.Options{Store: db, ModelsPath: os.Getenv("PIM_MODELS")})
+	if err != nil {
+		return err
+	}
+	defer runner.Close()
+	secret := make([]byte, 32)
+	if _, err = rand.Read(secret); err != nil {
+		return fmt.Errorf("generar token: %w", err)
+	}
+	token := hex.EncodeToString(secret)
+	server, err := api.NewServer(os.Getenv("PIM_ADDR"), api.Config{
+		Token:       token,
+		API:         runner.Handler(),
+		AllowRemote: os.Getenv("PIM_ALLOW_REMOTE") == "1",
+		Warn:        os.Stderr,
+	})
+	if err != nil {
+		return fmt.Errorf("iniciar servidor: %w", err)
+	}
 	listener, err := net.Listen("tcp", server.Addr)
 	if err != nil {
 		return fmt.Errorf("iniciar servidor: %w", err)
 	}
-	fmt.Fprintf(stdout, "http://%s\n", listener.Addr())
+	// The token travels in the fragment, which the browser never sends.
+	fmt.Fprintf(stdout, "http://%s/#token=%s\n", listener.Addr(), token)
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
 	select {
@@ -326,6 +351,9 @@ func serve(ctx context.Context, stdout io.Writer) error {
 		}
 		return err
 	case <-ctx.Done():
+		// Stopping the scans first ends their event streams, which Shutdown
+		// would otherwise wait for.
+		runner.Close()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		if err = server.Shutdown(shutdownCtx); err != nil {
