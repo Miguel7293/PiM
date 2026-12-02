@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Weakness_Catalog Name="CWE" Version="9.9" Date="2026-01-02" xmlns="http://cwe.mitre.org/cwe-8">
+	<Weaknesses>
+		<Weakness ID="89" Name="SQL Injection" Abstraction="Base" Structure="Simple" Status="Stable">
+			<Description>d</Description>
+			<Related_Weaknesses>
+				<Related_Weakness Nature="ChildOf" CWE_ID="943" View_ID="1000"/>
+			</Related_Weaknesses>
+		</Weakness>
+		<Weakness ID="79" Name="Cross-site Scripting" Abstraction="Base" Structure="Simple" Status="Stable"/>
+		<Weakness ID="200" Name="Exposure of Sensitive Information" Abstraction="Class" Structure="Simple" Status="Draft"/>
+		<Weakness ID="7" Name="DEPRECATED: Old entry" Abstraction="Base" Structure="Simple" Status="Deprecated"/>
+	</Weaknesses>
+	<Groupings>
+		<Grouping ID="1347" Name="OWASP Top Ten 2021 Category A03:2021 - Injection" Status="Incomplete">
+			<Relationships>
+				<Has_Member CWE_ID="89" View_ID="1344"/>
+				<Has_Member CWE_ID="79" View_ID="1344"/>
+				<Has_Member CWE_ID="79" View_ID="1344"/>
+				<Has_Member CWE_ID="200" View_ID="928"/>
+			</Relationships>
+		</Grouping>
+		<Grouping ID="1345" Name="OWASP Top Ten 2021 Category A01:2021 - Broken Access Control" Status="Incomplete">
+			<Relationships>
+				<Has_Member CWE_ID="200" View_ID="1344"/>
+			</Relationships>
+		</Grouping>
+		<Grouping ID="999" Name="Unrelated grouping" Status="Draft">
+			<Relationships>
+				<Has_Member CWE_ID="79" View_ID="888"/>
+			</Relationships>
+		</Grouping>
+	</Groupings>
+	<Views>
+		<View ID="1000" Name="Research Concepts" Type="Graph" Status="Draft">
+			<Members>
+				<Has_Member CWE_ID="999" View_ID="1000"/>
+			</Members>
+		</View>
+		<View ID="1344" Name="Weaknesses in OWASP Top Ten (2021)" Type="Graph" Status="Incomplete">
+			<Members>
+				<Has_Member CWE_ID="1347" View_ID="1344"/>
+				<Has_Member CWE_ID="1345" View_ID="1344"/>
+			</Members>
+		</View>
+	</Views>
+</Weakness_Catalog>

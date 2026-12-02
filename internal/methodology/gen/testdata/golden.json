@@ -1,0 +1,114 @@
+{
+	"sources": [
+		{
+			"name": "CWE",
+			"version": "9.9",
+			"date": "2026-01-02",
+			"url": "http://fixtures/cwe.zip"
+		},
+		{
+			"name": "CAPEC",
+			"version": "8.8",
+			"date": "2025-03-04",
+			"url": "http://fixtures/capec.xml"
+		},
+		{
+			"name": "ATT&CK Enterprise",
+			"version": "7.7",
+			"date": "2026-05-06",
+			"url": "http://fixtures/attack.json"
+		}
+	],
+	"owasp": [
+		{
+			"id": "A01",
+			"year": "2021",
+			"name": "Broken Access Control",
+			"cwes": [
+				"CWE-200"
+			]
+		},
+		{
+			"id": "A03",
+			"year": "2021",
+			"name": "Injection",
+			"cwes": [
+				"CWE-79",
+				"CWE-89"
+			]
+		}
+	],
+	"cwes": [
+		{
+			"id": "CWE-79",
+			"name": "Cross-site Scripting"
+		},
+		{
+			"id": "CWE-89",
+			"name": "SQL Injection"
+		},
+		{
+			"id": "CWE-200",
+			"name": "Exposure of Sensitive Information"
+		}
+	],
+	"capecs": [
+		{
+			"id": "CAPEC-63",
+			"name": "Cross-Site Scripting (XSS)",
+			"cwes": [
+				"CWE-79"
+			],
+			"techniques": [
+				"T1059.007"
+			]
+		},
+		{
+			"id": "CAPEC-66",
+			"name": "SQL Injection",
+			"cwes": [
+				"CWE-89",
+				"CWE-1286"
+			],
+			"techniques": [
+				"T1190"
+			]
+		}
+	],
+	"tactics": [
+		{
+			"id": "TA0001",
+			"name": "Initial Access",
+			"shortname": "initial-access"
+		},
+		{
+			"id": "TA0002",
+			"name": "Execution",
+			"shortname": "execution"
+		}
+	],
+	"techniques": [
+		{
+			"id": "T1059",
+			"name": "Command and Scripting Interpreter",
+			"tactics": [
+				"TA0002"
+			]
+		},
+		{
+			"id": "T1059.007",
+			"name": "JavaScript",
+			"tactics": [
+				"TA0002"
+			]
+		},
+		{
+			"id": "T1190",
+			"name": "Exploit Public-Facing Application",
+			"tactics": [
+				"TA0001",
+				"TA0002"
+			]
+		}
+	]
+}
