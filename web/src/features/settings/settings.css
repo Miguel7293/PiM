@@ -1,0 +1,310 @@
+/* Settings screen. Values come only from tokens.css. */
+
+.pim-settings,
+.pim-settings__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.pim-settings__panel {
+  min-width: 0;
+}
+
+.pim-settings__narrow {
+  max-width: 560px;
+}
+
+.pim-settings__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+
+.pim-settings__columns > .pim-card {
+  flex: 1 1 380px;
+}
+
+.pim-settings__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pim-settings__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+}
+
+.pim-settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pim-settings__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pim-settings__name {
+  font-weight: var(--weight-semibold);
+}
+
+.pim-settings__subtitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.pim-settings__hint {
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+p.pim-settings__hint,
+.pim-settings__text {
+  margin: 0;
+}
+
+.pim-settings__text {
+  color: var(--color-text-soft);
+  line-height: 1.6;
+}
+
+.pim-settings__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.pim-settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-md);
+}
+
+.pim-settings__field > label {
+  font-weight: var(--weight-semibold);
+}
+
+.pim-settings__field--narrow {
+  max-width: 320px;
+}
+
+.pim-settings__control {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  box-sizing: border-box;
+}
+
+.pim-settings__control:not(.pim-mono) {
+  font-family: var(--font-sans);
+}
+
+.pim-settings__inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pim-settings__inline > .pim-settings__control {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+.pim-settings__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pim-settings__pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.pim-settings__pill--ok {
+  background: var(--status-supported-bg);
+  color: var(--status-supported-text);
+}
+
+.pim-settings__pill--off {
+  background: var(--status-unsupported-bg);
+  color: var(--status-unsupported-text);
+}
+
+.pim-settings__pill--bad {
+  background: var(--color-kev-bg);
+  color: var(--color-kev-text);
+}
+
+.pim-settings__ok,
+.pim-settings__alert,
+.pim-settings__info,
+.pim-settings__warn,
+.pim-settings__issues,
+.pim-settings__confirm {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.pim-settings__ok {
+  background: var(--status-supported-bg);
+  color: var(--status-supported-text);
+}
+
+.pim-settings__alert,
+.pim-settings__issues {
+  background: var(--color-kev-bg);
+  color: var(--color-kev-text);
+}
+
+.pim-settings__info {
+  background: var(--color-notice-bg);
+  border: 1px solid var(--color-notice-border);
+  color: var(--color-text);
+}
+
+.pim-settings__warn,
+.pim-settings__confirm {
+  background: var(--status-candidate-bg);
+  color: var(--status-candidate-text);
+}
+
+.pim-settings__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pim-settings__issues p,
+.pim-settings__confirm p {
+  margin: 0;
+}
+
+.pim-settings__issues ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}
+
+.pim-settings__danger.pim-button--primary {
+  background: var(--color-kev-text);
+  border-color: var(--color-kev-text);
+  color: var(--color-kev-bg);
+}
+
+.pim-settings__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.pim-settings__agents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.pim-settings__agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+}
+
+.pim-settings__chain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pim-settings__chain-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-row-divider);
+}
+
+.pim-settings__chain-item > .pim-settings__buttons {
+  margin-left: auto;
+}
+
+.pim-settings__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.pim-settings__actions > p,
+.pim-settings__actions > div:not(.pim-settings__buttons) {
+  align-self: stretch;
+}
+
+.pim-settings__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.pim-settings__bar {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-row-divider);
+  overflow: hidden;
+}
+
+.pim-settings__bar-fill {
+  height: 100%;
+  background: var(--color-accent-bright);
+}
+
+.pim-settings__steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}

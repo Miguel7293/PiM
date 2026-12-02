@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ActivityPage } from './features/scan/ActivityPage';
 import { NewScanPage } from './features/scan/NewScanPage';
 import { ScanProgressPage } from './features/scan/ScanProgressPage';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { I18nProvider } from './i18n/I18nProvider';
 import { AppLayout } from './layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
@@ -27,7 +28,7 @@ export function App() {
                 <Route path="scans/new" element={<NewScanPage />} />
                 <Route path="activity" element={<ActivityPage />} />
                 <Route path="activity/:id" element={<ScanProgressPage />} />
-                <Route path="settings" element={<PlaceholderPage title="settings.title" subtitle="settings.subtitle" />} />
+                <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
