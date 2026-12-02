@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Informe de vulnerabilidades — github.com/example/app</title>
+<style>
+:root {
+  --bg: #0b1120; --surface: #111a2e; --sunken: #0e1628; --border: #1f2b45; --border-strong: #2a3a5c;
+  --text: #e6edf7; --text-strong: #f1f5f9; --text-secondary: #9aa8bf; --muted: #7c8ba5;
+  --accent: #3b82f6; --link: #93c5fd;
+  --kev-bg: #3b1a22; --kev-text: #ffc2c2; --model-bg: #2b2410; --model-text: #f5d77a;
+  --sev-critical: #d24aa0; --sev-high: #e0601a; --sev-medium: #dfae1c; --sev-low: #338ced;
+  --sev-none: #64748b; --sev-unknown: #94a3b8; --sev-on: #0b1120;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f6fb; --surface: #ffffff; --sunken: #f4f6fb; --border: #d6deea; --border-strong: #b8c4d8;
+    --text: #0f172a; --text-strong: #0b1120; --text-secondary: #475569; --muted: #556378;
+    --accent: #2563eb; --link: #1d4ed8;
+    --kev-bg: #fde2e2; --kev-text: #8f1d1d; --model-bg: #fdf3d0; --model-text: #6b4d00;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); }
+body {
+  margin: 0 auto; max-width: 1080px; padding: 32px 24px 48px;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+code, .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+a { color: var(--link); }
+h1, h2, h3 { color: var(--text-strong); line-height: 1.25; }
+h1 { font-size: 1.7rem; margin: 0; }
+h2 { font-size: 1.3rem; margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; margin: 0; }
+.header { display: flex; gap: 20px; align-items: center; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.header svg { flex: none; width: 60px; height: 70px; }
+.brand { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 2px; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0 0; }
+.meta dt { color: var(--text-secondary); }
+.meta dd { margin: 0; overflow-wrap: anywhere; }
+.notice { margin: 20px 0 0; padding: 14px 18px; border-left: 4px solid var(--sev-medium); background: var(--surface); border-radius: 0 8px 8px 0; }
+nav ol { columns: 2; margin: 8px 0 0; padding-left: 20px; }
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.risk { display: flex; flex-direction: column; gap: 10px; }
+.risk .label { color: var(--text-secondary); font-size: 0.9rem; }
+.risk .note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 0; }
+.stats div { background: var(--sunken); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+.stats dt { color: var(--text-secondary); font-size: 0.82rem; }
+.stats dd { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--text-strong); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+thead th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; border-bottom: 1px solid var(--border-strong); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot th, tfoot td { font-weight: 700; border-bottom: none; }
+.badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; border: 1px solid var(--border-strong); }
+.sev { color: var(--sev-on); border-color: transparent; }
+.sev-critical { background: var(--sev-critical); }
+.sev-high { background: var(--sev-high); }
+.sev-medium { background: var(--sev-medium); }
+.sev-low { background: var(--sev-low); }
+.sev-none { background: var(--sev-none); color: #ffffff; }
+.sev-unknown { background: var(--sev-unknown); }
+.risk .badge { font-size: 1.1rem; padding: 4px 16px; align-self: flex-start; }
+.kev { background: var(--kev-bg); color: var(--kev-text); border-color: transparent; }
+.model { background: var(--model-bg); color: var(--model-text); border-color: transparent; }
+.finding { margin: 0 0 16px; border-left: 5px solid var(--sev-unknown); }
+.finding.sev-critical { border-left-color: var(--sev-critical); }
+.finding.sev-high { border-left-color: var(--sev-high); }
+.finding.sev-medium { border-left-color: var(--sev-medium); }
+.finding.sev-low { border-left-color: var(--sev-low); }
+.finding.sev-none { border-left-color: var(--sev-none); }
+.finding header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.finding .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.finding h4 { margin: 14px 0 6px; font-size: 0.9rem; color: var(--text-secondary); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 12px 0 0; }
+.facts dt { color: var(--text-secondary); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.techs { list-style: none; margin: 0; padding: 0; }
+.techs li { margin: 2px 0; }
+.techs .fw { display: inline-block; min-width: 64px; color: var(--text-secondary); }
+tr.model-row td { background: var(--model-bg); }
+.path { margin: 0 0 14px; }
+.path .states { color: var(--text-secondary); margin: 6px 0 10px; }
+.tactics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.tactic { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.tactic.reviewed { border-color: var(--accent); }
+.tactic .id { color: var(--muted); font-size: 0.8rem; }
+.tactic .name { display: block; font-weight: 600; color: var(--text-strong); margin: 2px 0 6px; }
+.tactic .state { font-size: 0.82rem; color: var(--text-secondary); }
+.muted { color: var(--muted); }
+footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 720px) {
+  .summary { grid-template-columns: 1fr; }
+  nav ol { columns: 1; }
+}
+@media print {
+  :root {
+    --bg: #ffffff; --surface: #ffffff; --sunken: #ffffff; --border: #c8d0dc; --border-strong: #8a97aa;
+    --text: #000000; --text-strong: #000000; --text-secondary: #333333; --muted: #444444;
+    --accent: #1d4ed8; --link: #1d4ed8;
+    --kev-bg: #ffffff; --kev-text: #8f1d1d; --model-bg: #ffffff; --model-text: #6b4d00;
+  }
+  html, body { background: #ffffff; color: #000000; }
+  body { max-width: none; padding: 0; font-size: 11pt; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  nav { display: none; }
+  .kev, .model { border: 1px solid currentColor; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .finding, .path, .tactic, .card, tr { break-inside: avoid; page-break-inside: avoid; }
+  #findings, #discarded { break-before: page; page-break-before: always; }
+  a { color: #000000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<header class="header">
+<svg viewBox="0 0 120 140" role="img" aria-label="PiM">
+<path d="M60 6 C31 6 9 28 9 56 C9 93 60 134 60 134 C60 134 111 93 111 56 C111 28 89 6 60 6 Z" fill="#0F172A" stroke="#2563EB" stroke-width="5" stroke-linejoin="round"/>
+<g stroke="#94A3B8" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round">
+<line x1="38" y1="38" x2="82" y2="36"/>
+<line x1="82" y1="36" x2="60" y2="58"/>
+<line x1="60" y1="58" x2="36" y2="76"/>
+<line x1="36" y1="76" x2="84" y2="76"/>
+<line x1="38" y1="38" x2="36" y2="76"/>
+</g>
+<g stroke="#60A5FA" stroke-width="4.5" stroke-linecap="round">
+<line x1="38" y1="38" x2="60" y2="58"/>
+<line x1="60" y1="58" x2="84" y2="76"/>
+</g>
+<g fill="#94A3B8">
+<circle cx="82" cy="36" r="5.5"/>
+<circle cx="36" cy="76" r="5.5"/>
+</g>
+<circle cx="38" cy="38" r="7" fill="#0F172A" stroke="#60A5FA" stroke-width="3.5"/>
+<circle cx="60" cy="58" r="6" fill="#60A5FA"/>
+<circle cx="84" cy="76" r="9" fill="#60A5FA"/>
+<circle cx="84" cy="76" r="3.5" fill="#0F172A"/>
+</svg>
+<div>
+<p class="brand">PiM</p>
+<h1>Informe de vulnerabilidades</h1>
+<dl class="meta">
+<dt>Objetivo</dt><dd class="mono">github.com/example/app</dd>
+<dt>Alcance autorizado</dt><dd>repositorio github.com/example/app (solo análisis estático)</dd>
+<dt>Fecha</dt><dd>2026-11-30 14:15:00 UTC</dd>
+<dt>Idioma</dt><dd>Español</dd>
+</dl>
+</div>
+</header>
+
+<p class="notice" role="note"><strong>Aviso:</strong> los hallazgos de este informe son <strong>potenciales</strong>: se basan en manifiestos, avisos públicos y rangos de versiones, y no han sido confirmados mediante explotación.</p>
+
+<nav aria-labelledby="toc">
+<h2 id="toc">Contenido</h2>
+<ol>
+<li><a href="#summary">Resumen ejecutivo</a></li>
+<li><a href="#findings">Hallazgos</a></li>
+<li><a href="#paths">Rutas de ataque</a></li>
+<li><a href="#coverage">Cobertura ATT&amp;CK</a></li>
+<li><a href="#not-assessed">No evaluado</a></li>
+<li><a href="#discarded">Descartados por el verificador</a></li>
+</ol>
+</nav>
+
+<main>
+<section aria-labelledby="summary">
+<h2 id="summary">Resumen ejecutivo</h2>
+<div class="summary">
+<div class="card risk">
+<span class="label">Riesgo global</span>
+<span class="badge sev sev-none">Ninguna</span>
+<p class="note">Severidad más alta entre los hallazgos activos (no incluye los descartados).</p>
+<dl class="stats">
+<div><dt>Explotados activamente (KEV)</dt><dd>0</dd></div>
+<div><dt>Respaldados</dt><dd>0</dd></div>
+<div><dt>Candidatos</dt><dd>0</dd></div>
+<div><dt>No respaldados</dt><dd>0</dd></div>
+</dl>
+</div>
+<div class="card">
+<table>
+<thead><tr><th scope="col">Severidad</th><th scope="col" class="num">Hallazgos</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="badge sev sev-critical">Crítica</span></th><td class="num">0</td></tr>
+<tr><th scope="row"><span class="badge sev sev-high">Alta</span></th><td class="num">0</td></tr>
+<tr><th scope="row"><span class="badge sev sev-medium">Media</span></th><td class="num">0</td></tr>
+<tr><th scope="row"><span class="badge sev sev-low">Baja</span></th><td class="num">0</td></tr>
+<tr><th scope="row"><span class="badge sev sev-none">Ninguna</span></th><td class="num">0</td></tr>
+<tr><th scope="row"><span class="badge sev sev-unknown">Desconocida</span></th><td class="num">0</td></tr>
+</tbody>
+<tfoot><tr><th scope="row"><strong>Total</strong></th><td class="num">0</td></tr></tfoot>
+</table>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="findings">
+<h2 id="findings">Hallazgos</h2>
+<p>No se encontraron vulnerabilidades conocidas <strong>en lo evaluado</strong>. Consulte la sección «No evaluado» para los componentes que no se pudieron analizar.</p>
+</section>
+
+<section aria-labelledby="paths">
+<h2 id="paths">Rutas de ataque</h2>
+<p>No se identificaron rutas de ataque.</p>
+</section>
+
+<section aria-labelledby="coverage">
+<h2 id="coverage">Cobertura ATT&amp;CK</h2>
+<p>La cobertura ATT&amp;CK no se calculó para este escaneo.</p>
+</section>
+
+<section aria-labelledby="not-assessed">
+<h2 id="not-assessed">No evaluado</h2>
+<p>Todos los componentes fueron evaluados; no hay elementos sin evaluar.</p>
+</section>
+
+<section aria-labelledby="discarded">
+<h2 id="discarded">Descartados por el verificador</h2>
+<p>El verificador no descartó ningún hallazgo.</p>
+</section>
+</main>
+
+<footer>Generado por PiM a partir del escaneo <span class="mono">scan-1</span> · 2026-11-30 14:15:00 UTC</footer>
+</body>
+</html>

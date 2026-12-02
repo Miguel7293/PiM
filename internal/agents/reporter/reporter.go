@@ -217,14 +217,19 @@ func orNone(s string) string {
 }
 
 func packageRef(f findings.Finding) string {
+	return escape(rawPackageRef(f))
+}
+
+// rawPackageRef is the unescaped "package@version" label of a finding.
+func rawPackageRef(f findings.Finding) string {
 	name := f.Package
 	if name == "" {
 		name = f.ComponentID
 	}
 	if f.Version == "" {
-		return escape(name)
+		return name
 	}
-	return escape(name + "@" + f.Version)
+	return name + "@" + f.Version
 }
 
 func severityLabel(texts map[string]string, s findings.Severity) string {
@@ -249,12 +254,17 @@ func formatPriority(p float64) string {
 }
 
 func formatCVSS(s findings.Score) string {
+	return cvssText(s, escape)
+}
+
+// cvssText formats the score and vector, passing the vector through esc.
+func cvssText(s findings.Score, esc func(string) string) string {
 	v := textNone
 	if s.CVSS > 0 && !math.IsNaN(s.CVSS) {
 		v = fmt.Sprintf("%.1f", s.CVSS)
 	}
 	if s.CVSSVector != "" {
-		v += " (" + escape(s.CVSSVector) + ")"
+		v += " (" + esc(s.CVSSVector) + ")"
 	}
 	return v
 }
