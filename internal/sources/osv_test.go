@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Miguel7293/PiM-/internal/store"
+	"github.com/Miguel7293/PiM/internal/store"
 )
 
 const record = `{"id":"test","affected":[{"package":{"ecosystem":"Go","name":"demo"},"ranges":[{"type":"SEMVER","events":[{"introduced":"1.0.0"},{"fixed":"2.0.0"}]}]}]}`

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Miguel7293/PiM-/internal/findings"
-	"github.com/Miguel7293/PiM-/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/orchestrator"
 )
 
 // Fixed report texts, grouped so they can be translated later.

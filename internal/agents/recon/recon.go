@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Miguel7293/PiM-/internal/graph"
+	"github.com/Miguel7293/PiM/internal/graph"
 )
 
 var ErrNoManifest = errors.New("no recognized manifest (go.mod or package.json)")

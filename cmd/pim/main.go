@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Miguel7293/PiM-/internal/version"
+	"github.com/Miguel7293/PiM/internal/version"
 )
 
 func main() {

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Miguel7293/PiM-/internal/findings"
-	"github.com/Miguel7293/PiM-/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/orchestrator"
 )
 
 var update = flag.Bool("update", false, "regenerate reporter golden files")

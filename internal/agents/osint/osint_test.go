@@ -8,10 +8,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/Miguel7293/PiM-/internal/findings"
-	"github.com/Miguel7293/PiM-/internal/graph"
-	"github.com/Miguel7293/PiM-/internal/orchestrator"
-	"github.com/Miguel7293/PiM-/internal/store"
+	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/graph"
+	"github.com/Miguel7293/PiM/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/store"
 )
 
 type fake struct {

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Miguel7293/PiM-/internal/store"
+	"github.com/Miguel7293/PiM/internal/store"
 )
 
 const OSVBulkURL = "https://osv-vulnerabilities.storage.googleapis.com"

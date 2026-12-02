@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Miguel7293/PiM-/internal/graph"
+	"github.com/Miguel7293/PiM/internal/graph"
 )
 
 func requireNode(t *testing.T, g *graph.StructureGraph, id string, kind graph.NodeKind, attrs map[string]string) {

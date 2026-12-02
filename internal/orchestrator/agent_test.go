@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Miguel7293/PiM-/internal/findings"
-	"github.com/Miguel7293/PiM-/internal/graph"
+	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/graph"
 )
 
 type fakeAgent struct {

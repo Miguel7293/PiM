@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Miguel7293/PiM-/internal/findings"
-	"github.com/Miguel7293/PiM-/internal/graph"
+	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/graph"
 )
 
 // Scan carries the user-authorized scope and shared results of a scan.
