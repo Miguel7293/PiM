@@ -138,3 +138,82 @@ func TestRateLimit(t *testing.T) {
 		t.Fatal(calls, clock.waits)
 	}
 }
+
+func TestDefaultRetriesAndRetryAfter(t *testing.T) {
+	t.Setenv("NVD_API_KEY", "")
+	s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	clock := &fakeClock{now: time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)}
+	calls := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		switch calls {
+		case 1:
+			w.Header().Set("Retry-After", "10")
+			w.WriteHeader(http.StatusServiceUnavailable)
+		case 2:
+			w.Header().Set("Retry-After", clock.Now().Add(15*time.Second).Format(http.TimeFormat))
+			w.WriteHeader(http.StatusServiceUnavailable)
+		default:
+			fmt.Fprint(w, `{"startIndex":0,"totalResults":0}`)
+		}
+	}))
+	defer server.Close()
+	if err := (Client{URL: server.URL, Clock: clock}).Ingest(context.Background(), s); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 3 || len(clock.waits) != 2 || clock.waits[0] != 10*time.Second || clock.waits[1] != 15*time.Second {
+		t.Fatalf("calls=%d waits=%v", calls, clock.waits)
+	}
+}
+
+func TestRetryErrorsAreDiagnosticAndSafe(t *testing.T) {
+	t.Setenv("NVD_API_KEY", "secret-key")
+	for _, tc := range []struct {
+		name    string
+		retries int
+		status  int
+		want    string
+		calls   int
+	}{
+		{"default", 0, 503, "NVD HTTP 503 after 9 attempts", 9},
+		{"disabled", -1, 403, "NVD HTTP 403 after 1 attempts", 1},
+		{"non-retryable", 2, 404, "NVD HTTP 404 after 1 attempts", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			calls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				w.WriteHeader(tc.status)
+			}))
+			defer server.Close()
+			c := Client{URL: server.URL + "?token=secret-key", Clock: &fakeClock{now: time.Now()}, MaxRetries: tc.retries}
+			err = c.Ingest(context.Background(), s)
+			if err == nil || err.Error() != tc.want || strings.Contains(err.Error(), "secret-key") || calls != tc.calls {
+				t.Fatalf("error=%v calls=%d", err, calls)
+			}
+		})
+	}
+}
+
+func TestNetworkErrorIsSafe(t *testing.T) {
+	t.Setenv("NVD_API_KEY", "secret-key")
+	s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	c := Client{URL: "http://127.0.0.1:1/?token=secret-key", Clock: &fakeClock{now: time.Now()}, MaxRetries: -1}
+	err = c.Ingest(context.Background(), s)
+	if err == nil || err.Error() != "NVD network connection error after 1 attempts" || strings.Contains(err.Error(), "secret-key") {
+		t.Fatal(err)
+	}
+}

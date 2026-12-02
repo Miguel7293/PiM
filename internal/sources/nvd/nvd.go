@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -44,9 +45,10 @@ type Store interface {
 	SaveNVDPage(context.Context, []store.NVDRecord, store.NVDSyncState) error
 }
 type Client struct {
-	URL              string
-	HTTPClient       *http.Client
-	Clock            Clock
+	URL        string
+	HTTPClient *http.Client
+	Clock      Clock
+	// MaxRetries is the number of retries; zero defaults to eight and negative disables retries.
 	MaxRetries       int
 	MaxResponseBytes int64
 }
@@ -125,8 +127,13 @@ func records(p response) []store.NVDRecord {
 	return out
 }
 func (c Client) Ingest(ctx context.Context, dst Store) error {
-	if c.MaxRetries < 0 || c.MaxResponseBytes < 0 {
+	if c.MaxResponseBytes < 0 {
 		return errors.New("invalid NVD limits")
+	}
+	if c.MaxRetries == 0 {
+		c.MaxRetries = 8
+	} else if c.MaxRetries < 0 {
+		c.MaxRetries = 0
 	}
 	if c.MaxResponseBytes == 0 {
 		c.MaxResponseBytes = 64 << 20
@@ -205,7 +212,20 @@ func (c Client) Ingest(ctx context.Context, dst Store) error {
 				req.Header.Set("apiKey", key)
 			}
 			resp, e := c.HTTPClient.Do(req)
+			var failure string
+			var retryAfter time.Duration
 			retry := e != nil
+			if e != nil {
+				if ctx.Err() != nil {
+					return ctx.Err()
+				}
+				var netErr net.Error
+				if errors.As(e, &netErr) && netErr.Timeout() {
+					failure = "NVD network timeout"
+				} else {
+					failure = "NVD network connection error"
+				}
+			}
 			if e == nil {
 				if resp.StatusCode == http.StatusOK {
 					body, readErr := io.ReadAll(io.LimitReader(resp.Body, c.MaxResponseBytes+1))
@@ -222,16 +242,21 @@ func (c Client) Ingest(ctx context.Context, dst Store) error {
 					break
 				}
 				retry = resp.StatusCode == 403 || resp.StatusCode == 429 || resp.StatusCode == 503
-				status := resp.StatusCode
+				failure = fmt.Sprintf("NVD HTTP %d", resp.StatusCode)
+				retryAfter = retryAfterDelay(resp.Header.Get("Retry-After"), c.Clock.Now())
 				resp.Body.Close()
-				if !retry {
-					return fmt.Errorf("NVD HTTP %d", status)
-				}
 			}
 			if !retry || attempt >= c.MaxRetries {
-				return errors.New("NVD request failed after retries")
+				return fmt.Errorf("%s after %d attempts", failure, attempt+1)
 			}
-			if err = c.Clock.Sleep(ctx, time.Second*time.Duration(1<<min(attempt, 10))); err != nil {
+			delay := time.Second * time.Duration(1<<min(attempt, 6))
+			if delay > 60*time.Second {
+				delay = 60 * time.Second
+			}
+			if retryAfter > delay {
+				delay = retryAfter
+			}
+			if err = c.Clock.Sleep(ctx, delay); err != nil {
 				return err
 			}
 		}
@@ -272,4 +297,18 @@ func windowEnd(start, until time.Time) time.Time {
 		return until
 	}
 	return end
+}
+
+func retryAfterDelay(value string, now time.Time) time.Duration {
+	value = strings.TrimSpace(value)
+	if seconds, err := strconv.ParseInt(value, 10, 64); err == nil && seconds >= 0 {
+		if seconds > int64((1<<63-1)/int64(time.Second)) {
+			return time.Duration(1<<63 - 1)
+		}
+		return time.Duration(seconds) * time.Second
+	}
+	if date, err := http.ParseTime(value); err == nil && date.After(now) {
+		return date.Sub(now)
+	}
+	return 0
 }
