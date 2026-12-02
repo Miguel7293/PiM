@@ -217,3 +217,53 @@ func TestNetworkErrorIsSafe(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestInterruptedResponses(t *testing.T) {
+	t.Setenv("NVD_API_KEY", "secret-key")
+	for _, tc := range []struct {
+		name, body, want string
+		cut              bool
+		succeed          bool
+		calls            int
+	}{
+		{name: "connection cut then success", body: `{"startIndex":0`, cut: true, succeed: true, calls: 3},
+		{name: "truncated JSON then success", body: `{"startIndex":0`, succeed: true, calls: 3},
+		{name: "read failure exhausted", body: `{"startIndex":0`, cut: true, want: "NVD read body failed after 3 attempts", calls: 3},
+		{name: "decode failure exhausted", body: `{"startIndex":0`, want: "NVD decode failed after 3 attempts", calls: 3},
+		{name: "invalid JSON", body: `{"startIndex":!}`, want: "NVD decode failed after 1 attempts", calls: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			calls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				if tc.succeed && calls == 3 {
+					fmt.Fprint(w, `{"startIndex":0,"totalResults":0}`)
+					return
+				}
+				if tc.cut {
+					w.Header().Set("Content-Length", "100")
+				}
+				fmt.Fprint(w, tc.body)
+			}))
+			defer server.Close()
+			clock := &fakeClock{now: time.Now()}
+			err = (Client{URL: server.URL + "?token=secret-key", Clock: clock, MaxRetries: 2}).Ingest(context.Background(), s)
+			if (err == nil) != (tc.want == "") || (err != nil && err.Error() != tc.want) || calls != tc.calls {
+				t.Fatalf("error=%v calls=%d", err, calls)
+			}
+			if len(clock.waits) != tc.calls-1 {
+				t.Fatalf("waits=%v", clock.waits)
+			}
+			for i, wait := range clock.waits {
+				if wait != time.Second*time.Duration(1<<i) {
+					t.Fatalf("waits=%v", clock.waits)
+				}
+			}
+		})
+	}
+}

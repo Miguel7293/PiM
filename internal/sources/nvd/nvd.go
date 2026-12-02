@@ -184,6 +184,7 @@ func (c Client) Ingest(ctx context.Context, dst Store) error {
 	for {
 		var p response
 		for attempt := 0; ; attempt++ {
+			p = response{}
 			now := c.Clock.Now()
 			for len(requests) > 0 && !requests[0].Add(30*time.Second).After(now) {
 				requests = requests[1:]
@@ -231,20 +232,25 @@ func (c Client) Ingest(ctx context.Context, dst Store) error {
 					body, readErr := io.ReadAll(io.LimitReader(resp.Body, c.MaxResponseBytes+1))
 					resp.Body.Close()
 					if readErr != nil {
-						return errors.New("read NVD response failed")
-					}
-					if int64(len(body)) > c.MaxResponseBytes {
+						if ctx.Err() != nil {
+							return ctx.Err()
+						}
+						failure, retry = "NVD read body failed", true
+					} else if int64(len(body)) > c.MaxResponseBytes {
 						return errors.New("NVD response exceeds size limit")
+					} else if e = json.Unmarshal(body, &p); e != nil {
+						failure = "NVD decode failed"
+						var syntaxErr *json.SyntaxError
+						retry = errors.As(e, &syntaxErr) && syntaxErr.Error() == "unexpected end of JSON input"
+					} else {
+						break
 					}
-					if e = json.Unmarshal(body, &p); e != nil {
-						return errors.New("decode NVD response failed")
-					}
-					break
+				} else {
+					retry = resp.StatusCode == 403 || resp.StatusCode == 429 || resp.StatusCode == 503
+					failure = fmt.Sprintf("NVD HTTP %d", resp.StatusCode)
+					retryAfter = retryAfterDelay(resp.Header.Get("Retry-After"), c.Clock.Now())
+					resp.Body.Close()
 				}
-				retry = resp.StatusCode == 403 || resp.StatusCode == 429 || resp.StatusCode == 503
-				failure = fmt.Sprintf("NVD HTTP %d", resp.StatusCode)
-				retryAfter = retryAfterDelay(resp.Header.Get("Retry-After"), c.Clock.Now())
-				resp.Body.Close()
 			}
 			if !retry || attempt >= c.MaxRetries {
 				return fmt.Errorf("%s after %d attempts", failure, attempt+1)
