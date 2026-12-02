@@ -1,0 +1,9 @@
+[
+  {
+    "package": "sanitize-html",
+    "version": "1.4.2",
+    "vulnerability": "CVE-2016-1000237",
+    "source": "https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html",
+    "advisory": "https://github.com/advisories/GHSA-3j7m-hmh3-9jmp"
+  }
+]
