@@ -1,0 +1,28 @@
+{
+  "language": "en",
+  "disclaimer": "**Notice:** the findings in this report are **potential**: they are based on manifests, public advisories and version ranges, and have not been confirmed by exploitation.",
+  "target": "github.com/example/app",
+  "scope": "repositorio github.com/example/app (solo análisis estático)",
+  "started_at": "2026-11-30T14:15:00Z",
+  "summary": {
+    "total": 0,
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "low": 0,
+      "medium": 0,
+      "none": 0,
+      "unknown": 0
+    },
+    "by_status": {
+      "candidate": 0,
+      "supported": 0,
+      "unsupported": 0
+    },
+    "kev": 0
+  },
+  "findings": [],
+  "paths": [],
+  "coverage": null,
+  "gaps": []
+}

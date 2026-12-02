@@ -1,5 +1,6 @@
-// Package reporter renders a scan's findings and coverage gaps as JSON for
-// machines and Markdown (in Spanish) for people.
+// Package reporter renders a scan's findings, attack paths, ATT&CK coverage
+// and coverage gaps as JSON for machines and Markdown for people, in Spanish
+// (the default) or English.
 package reporter
 
 import (
@@ -7,42 +8,19 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
 )
 
-// Fixed report texts, grouped so they can be translated later.
 const (
-	textTitle          = "# Informe de vulnerabilidades"
-	textTarget         = "Objetivo"
-	textScope          = "Alcance autorizado"
-	textDate           = "Fecha"
-	textDisclaimer     = "> **Aviso:** los hallazgos de este informe son **potenciales**: se basan en manifiestos, avisos públicos y rangos de versiones, y no han sido confirmados mediante explotación."
-	textSummary        = "## Resumen"
-	textSeverityCol    = "Severidad"
-	textCountCol       = "Hallazgos"
-	textTotal          = "**Total**"
-	textFindings       = "## Hallazgos"
-	textNoFindings     = "No se encontraron vulnerabilidades conocidas **en lo evaluado**. Consulte la sección «No evaluado» para los componentes que no se pudieron analizar."
-	textAliases        = "Alias"
-	textFindingSummary = "Resumen"
-	textSeverity       = "Severidad"
-	textStatus         = "Estado"
-	textEvidence       = "Evidencias"
-	textSource         = "fuente"
-	textDetail         = "detalle"
-	textModelOpinion   = "⚠ opinión del modelo"
-	textNotAssessed    = "## No evaluado"
-	textComponentCol   = "Componente"
-	textAgentCol       = "Agente"
-	textReasonCol      = "Motivo"
-	textNoGaps         = "Todos los componentes fueron evaluados; no hay elementos sin evaluar."
-	textNone           = "—"
-	dateLayout         = "2006-01-02 15:04:05 UTC"
+	textNone   = "—"
+	dateLayout = "2006-01-02 15:04:05 UTC"
 )
 
 // severityOrder lists severities from most to least urgent.
@@ -55,42 +33,50 @@ var statusOrder = []findings.Status{
 	findings.Candidate, findings.Supported, findings.Unsupported,
 }
 
-var severityLabels = map[findings.Severity]string{
-	findings.Critical: "Crítica",
-	findings.High:     "Alta",
-	findings.Medium:   "Media",
-	findings.Low:      "Baja",
-	findings.None:     "Ninguna",
-	findings.Unknown:  "Desconocida",
+var frameworkOrder = []findings.Framework{
+	findings.CWE, findings.CAPEC, findings.ATTACK, findings.OWASP,
 }
 
-var statusLabels = map[findings.Status]string{
-	findings.Candidate:   "candidato",
-	findings.Supported:   "respaldado",
-	findings.Unsupported: "no respaldado",
+var frameworkLabels = map[findings.Framework]string{
+	findings.CWE:    "CWE",
+	findings.CAPEC:  "CAPEC",
+	findings.ATTACK: "ATT&CK",
+	findings.OWASP:  "OWASP",
 }
 
 type summary struct {
 	Total      int                       `json:"total"`
 	BySeverity map[findings.Severity]int `json:"by_severity"`
 	ByStatus   map[findings.Status]int   `json:"by_status"`
+	KEV        int                       `json:"kev"`
 }
 
 type report struct {
-	Target    string             `json:"target"`
-	Scope     string             `json:"scope"`
-	StartedAt time.Time          `json:"started_at"`
-	Summary   summary            `json:"summary"`
-	Findings  []findings.Finding `json:"findings"`
-	Gaps      []findings.Gap     `json:"gaps"`
+	Language   Lang                   `json:"language"`
+	Disclaimer string                 `json:"disclaimer"`
+	Target     string                 `json:"target"`
+	Scope      string                 `json:"scope"`
+	StartedAt  time.Time              `json:"started_at"`
+	Summary    summary                `json:"summary"`
+	Findings   []findings.Finding     `json:"findings"`
+	Paths      []graph.AttackPath     `json:"paths"`
+	Coverage   *orchestrator.Coverage `json:"coverage"`
+	Gaps       []findings.Gap         `json:"gaps"`
 }
 
-func build(scan *orchestrator.Scan) (report, error) {
+func build(scan *orchestrator.Scan, lang Lang) (report, map[string]string, error) {
+	if lang == "" {
+		lang = ES
+	}
+	texts, err := catalog(lang)
+	if err != nil {
+		return report{}, nil, err
+	}
 	if scan == nil {
-		return report{}, fmt.Errorf("nil scan")
+		return report{}, nil, fmt.Errorf("nil scan")
 	}
 	if scan.Findings == nil {
-		return report{}, fmt.Errorf("scan %q: nil findings", scan.ID)
+		return report{}, nil, fmt.Errorf("scan %q: nil findings", scan.ID)
 	}
 	all := scan.Findings.All()
 	sortFindings(all)
@@ -108,15 +94,26 @@ func build(scan *orchestrator.Scan) (report, error) {
 	for _, f := range all {
 		s.BySeverity[f.Severity]++
 		s.ByStatus[f.Status]++
+		if f.Score.KEV {
+			s.KEV++
+		}
+	}
+	paths := scan.Paths
+	if paths == nil {
+		paths = []graph.AttackPath{}
 	}
 	return report{
-		Target:    scan.Target,
-		Scope:     scan.Scope,
-		StartedAt: scan.StartedAt.UTC(),
-		Summary:   s,
-		Findings:  all,
-		Gaps:      scan.Findings.Gaps(),
-	}, nil
+		Language:   lang,
+		Disclaimer: strings.TrimPrefix(texts[kDisclaimer], "> "),
+		Target:     scan.Target,
+		Scope:      scan.Scope,
+		StartedAt:  scan.StartedAt.UTC(),
+		Summary:    s,
+		Findings:   all,
+		Paths:      paths,
+		Coverage:   scan.Coverage,
+		Gaps:       scan.Findings.Gaps(),
+	}, texts, nil
 }
 
 func severityRank(s findings.Severity) int {
@@ -128,19 +125,36 @@ func severityRank(s findings.Severity) int {
 	return len(severityOrder)
 }
 
-// sortFindings orders by severity (critical first), package, vulnerability ID
-// and finally finding ID so the order is total.
+// priorityOf returns the finding's priority, or -1 when it has none, so that
+// unprioritized findings sort last.
+func priorityOf(f findings.Finding) float64 {
+	p := f.Score.Priority
+	if p <= 0 || math.IsNaN(p) {
+		return -1
+	}
+	return p
+}
+
+// sortFindings puts unsupported findings last, then orders by priority
+// (highest first, unprioritized last), severity (critical first),
+// vulnerability ID, package and finally finding ID so the order is total.
 func sortFindings(all []findings.Finding) {
 	sort.SliceStable(all, func(i, j int) bool {
 		a, b := all[i], all[j]
+		if ua, ub := a.Status == findings.Unsupported, b.Status == findings.Unsupported; ua != ub {
+			return ub
+		}
+		if pa, pb := priorityOf(a), priorityOf(b); pa != pb {
+			return pa > pb
+		}
 		if ra, rb := severityRank(a.Severity), severityRank(b.Severity); ra != rb {
 			return ra < rb
 		}
-		if a.Package != b.Package {
-			return a.Package < b.Package
-		}
 		if a.VulnID != b.VulnID {
 			return a.VulnID < b.VulnID
+		}
+		if a.Package != b.Package {
+			return a.Package < b.Package
 		}
 		return a.ID < b.ID
 	})
@@ -157,10 +171,16 @@ func write(w io.Writer, data []byte) error {
 	return nil
 }
 
-// WriteJSON writes the scan report as two-space-indented JSON with a trailing
-// newline. Findings follow the same order as the Markdown report.
+// WriteJSON writes the report in Spanish; see WriteJSONLang.
 func WriteJSON(w io.Writer, scan *orchestrator.Scan) error {
-	r, err := build(scan)
+	return WriteJSONLang(w, scan, ES)
+}
+
+// WriteJSONLang writes the scan report as two-space-indented JSON with a
+// trailing newline. Keys are always English; only the readable texts follow
+// lang. Findings follow the same order as the Markdown report.
+func WriteJSONLang(w io.Writer, scan *orchestrator.Scan, lang Lang) error {
+	r, _, err := build(scan, lang)
 	if err != nil {
 		return fmt.Errorf("write json report: %w", err)
 	}
@@ -207,95 +227,265 @@ func packageRef(f findings.Finding) string {
 	return escape(name + "@" + f.Version)
 }
 
-func severityLabel(s findings.Severity) string {
-	if l, ok := severityLabels[s]; ok {
-		return l
+func severityLabel(texts map[string]string, s findings.Severity) string {
+	if k, ok := severityKeys[s]; ok {
+		return texts[k]
 	}
 	return escape(string(s))
 }
 
-func statusLabel(s findings.Status) string {
-	if l, ok := statusLabels[s]; ok {
-		return l
+func statusLabel(texts map[string]string, s findings.Status) string {
+	if k, ok := statusKeys[s]; ok {
+		return texts[k]
 	}
 	return escape(string(s))
 }
 
-// WriteMarkdown writes a human-readable report in Spanish. The date comes from
-// scan.StartedAt so the output is reproducible.
+func formatPriority(p float64) string {
+	if p <= 0 || math.IsNaN(p) {
+		return textNone
+	}
+	return fmt.Sprintf("%.1f", p)
+}
+
+func formatCVSS(s findings.Score) string {
+	v := textNone
+	if s.CVSS > 0 && !math.IsNaN(s.CVSS) {
+		v = fmt.Sprintf("%.1f", s.CVSS)
+	}
+	if s.CVSSVector != "" {
+		v += " (" + escape(s.CVSSVector) + ")"
+	}
+	return v
+}
+
+func formatEPSS(e float64) string {
+	if e <= 0 || math.IsNaN(e) {
+		return textNone
+	}
+	return fmt.Sprintf("%.2f %%", e*100)
+}
+
+func formatTechnique(t findings.Technique) string {
+	if t.Name == "" {
+		return escape(t.ID)
+	}
+	return escape(t.ID) + " (" + escape(t.Name) + ")"
+}
+
+// markdown accumulates the report; its helpers keep the section code short.
+type markdown struct {
+	b     bytes.Buffer
+	texts map[string]string
+}
+
+func (m *markdown) line(format string, args ...any) {
+	fmt.Fprintf(&m.b, format+"\n", args...)
+}
+
+func (m *markdown) t(key string) string { return m.texts[key] }
+
+func (m *markdown) finding(n int, f findings.Finding) {
+	m.line("### %d. %s — %s", n, packageRef(f), escape(f.VulnID))
+	m.line("")
+	aliases := textNone
+	if len(f.Aliases) > 0 {
+		escaped := make([]string, len(f.Aliases))
+		for k, a := range f.Aliases {
+			escaped[k] = escape(a)
+		}
+		aliases = strings.Join(escaped, ", ")
+	}
+	kev := m.t(kKEVNo)
+	if f.Score.KEV {
+		kev = "**" + m.t(kKEVYes) + "**"
+	}
+	m.line("- **%s:** %s", m.t(kAliases), aliases)
+	m.line("- **%s:** %s", m.t(kFindingSummary), orNone(f.Summary))
+	m.line("- **%s:** %s", m.t(kSeverity), severityLabel(m.texts, f.Severity))
+	m.line("- **%s:** %s", m.t(kPriority), formatPriority(f.Score.Priority))
+	m.line("- **%s:** %s", m.t(kCVSS), formatCVSS(f.Score))
+	m.line("- **%s:** %s", m.t(kEPSS), formatEPSS(f.Score.EPSS))
+	m.line("- **%s:** %s", m.t(kKEV), kev)
+	m.line("- **%s:** %s", m.t(kStatus), statusLabel(m.texts, f.Status))
+	m.techniques(f.Techniques)
+	m.line("- **%s:**", m.t(kEvidence))
+	for _, e := range f.Evidence {
+		marker := ""
+		if e.Kind == findings.Model {
+			marker = "**[" + m.t(kModelOpinion) + "]** "
+		}
+		m.line("  - %s%s — %s: %s — %s: %s", marker, escape(string(e.Kind)),
+			m.t(kSource), orNone(e.Source), m.t(kDetail), orNone(e.Detail))
+	}
+	m.line("")
+}
+
+func (m *markdown) techniques(ts []findings.Technique) {
+	if len(ts) == 0 {
+		m.line("- **%s:** %s", m.t(kTechniques), textNone)
+		return
+	}
+	byFramework := map[findings.Framework][]string{}
+	var unknown []findings.Framework
+	for _, t := range ts {
+		if _, ok := frameworkLabels[t.Framework]; !ok && len(byFramework[t.Framework]) == 0 {
+			unknown = append(unknown, t.Framework)
+		}
+		byFramework[t.Framework] = append(byFramework[t.Framework], formatTechnique(t))
+	}
+	sort.Slice(unknown, func(i, j int) bool { return unknown[i] < unknown[j] })
+	m.line("- **%s:**", m.t(kTechniques))
+	for _, fw := range append(append([]findings.Framework(nil), frameworkOrder...), unknown...) {
+		items := byFramework[fw]
+		if len(items) == 0 {
+			continue
+		}
+		name, ok := frameworkLabels[fw]
+		if !ok {
+			name = escape(string(fw))
+		}
+		m.line("  - %s: %s", name, strings.Join(items, ", "))
+	}
+}
+
+func (m *markdown) paths(paths []graph.AttackPath, byID map[string]findings.Finding) {
+	m.line("%s", m.t(kPaths))
+	m.line("")
+	if len(paths) == 0 {
+		m.line("%s", m.t(kNoPaths))
+		m.line("")
+		return
+	}
+	for i, p := range paths {
+		m.line("### %s %d — %s: %s", m.t(kPath), i+1, m.t(kPriority), formatPriority(p.Priority))
+		m.line("")
+		states := make([]string, len(p.States))
+		for k, s := range p.States {
+			states[k] = escape(s)
+		}
+		m.line("- **%s:** %s", m.t(kStates), strings.Join(states, " → "))
+		for k, e := range p.Steps {
+			ref := orNone(e.Attrs["finding"])
+			if f, ok := byID[e.Attrs["finding"]]; ok {
+				ref = packageRef(f) + " — " + escape(f.VulnID)
+			}
+			m.line("  %d. %s → %s — %s: %s — %s: %s", k+1, escape(e.From), escape(e.To),
+				m.t(kTechnique), orNone(e.Attrs["technique"]), m.t(kFinding), ref)
+		}
+		m.line("")
+	}
+}
+
+func (m *markdown) coverage(c *orchestrator.Coverage) {
+	m.line("%s", m.t(kCoverage))
+	m.line("")
+	if c == nil {
+		m.line("%s", m.t(kNoCoverage))
+		m.line("")
+		return
+	}
+	m.line("| %s | %s | %s | %s |", m.t(kTacticCol), m.t(kNameCol), m.t(kReviewedCol), m.t(kCountCol))
+	m.line("| --- | --- | --- | ---: |")
+	for _, tc := range c.Tactics {
+		reviewed := m.t(kNo)
+		if tc.Reviewed {
+			reviewed = m.t(kYes)
+		}
+		m.line("| %s | %s | %s | %d |", escape(tc.ID), escape(tc.Name), reviewed, tc.Findings)
+	}
+	m.line("")
+}
+
+// WriteMarkdown writes the report in Spanish; see WriteMarkdownLang.
 func WriteMarkdown(w io.Writer, scan *orchestrator.Scan) error {
-	r, err := build(scan)
+	return WriteMarkdownLang(w, scan, ES)
+}
+
+// WriteMarkdownLang writes a human-readable report in lang (Spanish when
+// empty). The date comes from scan.StartedAt so the output is reproducible.
+func WriteMarkdownLang(w io.Writer, scan *orchestrator.Scan, lang Lang) error {
+	r, texts, err := build(scan, lang)
 	if err != nil {
 		return fmt.Errorf("write markdown report: %w", err)
 	}
-	var b bytes.Buffer
-	line := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
+	m := &markdown{texts: texts}
 
-	line("%s", textTitle)
-	line("")
-	line("- **%s:** %s", textTarget, orNone(r.Target))
-	line("- **%s:** %s", textScope, orNone(r.Scope))
-	line("- **%s:** %s", textDate, r.StartedAt.Format(dateLayout))
-	line("")
-	line("%s", textDisclaimer)
-	line("")
+	m.line("%s", m.t(kTitle))
+	m.line("")
+	m.line("- **%s:** %s", m.t(kTarget), orNone(r.Target))
+	m.line("- **%s:** %s", m.t(kScope), orNone(r.Scope))
+	m.line("- **%s:** %s", m.t(kDate), r.StartedAt.Format(dateLayout))
+	m.line("")
+	m.line("%s", m.t(kDisclaimer))
+	m.line("")
 
-	line("%s", textSummary)
-	line("")
-	line("| %s | %s |", textSeverityCol, textCountCol)
-	line("| --- | ---: |")
+	m.line("%s", m.t(kSummary))
+	m.line("")
+	m.line("| %s | %s |", m.t(kSeverityCol), m.t(kCountCol))
+	m.line("| --- | ---: |")
 	for _, sev := range severityOrder {
-		line("| %s | %d |", severityLabels[sev], r.Summary.BySeverity[sev])
+		m.line("| %s | %d |", severityLabel(texts, sev), r.Summary.BySeverity[sev])
 	}
-	line("| %s | %d |", textTotal, r.Summary.Total)
-	line("")
+	m.line("| %s | %d |", m.t(kTotal), r.Summary.Total)
+	m.line("")
+	m.line("- **%s:** %d", m.t(kKEVCount), r.Summary.KEV)
+	m.line("- **%s:** %d", m.t(kStatusSupporteds), r.Summary.ByStatus[findings.Supported])
+	m.line("- **%s:** %d", m.t(kStatusCandidates), r.Summary.ByStatus[findings.Candidate])
+	m.line("- **%s:** %d", m.t(kStatusUnsupports), r.Summary.ByStatus[findings.Unsupported])
+	m.line("")
 
-	line("%s", textFindings)
-	line("")
-	if len(r.Findings) == 0 {
-		line("%s", textNoFindings)
-		line("")
-	}
-	for i, f := range r.Findings {
-		line("### %d. %s — %s", i+1, packageRef(f), escape(f.VulnID))
-		line("")
-		aliases := textNone
-		if len(f.Aliases) > 0 {
-			escaped := make([]string, len(f.Aliases))
-			for k, a := range f.Aliases {
-				escaped[k] = escape(a)
-			}
-			aliases = strings.Join(escaped, ", ")
+	var active, discarded []findings.Finding
+	byID := make(map[string]findings.Finding, len(r.Findings))
+	for _, f := range r.Findings {
+		byID[f.ID] = f
+		if f.Status == findings.Unsupported {
+			discarded = append(discarded, f)
+		} else {
+			active = append(active, f)
 		}
-		line("- **%s:** %s", textAliases, aliases)
-		line("- **%s:** %s", textFindingSummary, orNone(f.Summary))
-		line("- **%s:** %s", textSeverity, severityLabel(f.Severity))
-		line("- **%s:** %s", textStatus, statusLabel(f.Status))
-		line("- **%s:**", textEvidence)
-		for _, e := range f.Evidence {
-			marker := ""
-			if e.Kind == findings.Model {
-				marker = "**[" + textModelOpinion + "]** "
-			}
-			line("  - %s%s — %s: %s — %s: %s", marker, escape(string(e.Kind)),
-				textSource, orNone(e.Source), textDetail, orNone(e.Detail))
-		}
-		line("")
 	}
 
-	line("%s", textNotAssessed)
-	line("")
+	m.line("%s", m.t(kFindings))
+	m.line("")
+	if len(active) == 0 {
+		m.line("%s", m.t(kNoFindings))
+		m.line("")
+	}
+	for i, f := range active {
+		m.finding(i+1, f)
+	}
+
+	m.paths(r.Paths, byID)
+	m.coverage(r.Coverage)
+
+	m.line("%s", m.t(kNotAssessed))
+	m.line("")
 	if len(r.Gaps) == 0 {
-		line("%s", textNoGaps)
+		m.line("%s", m.t(kNoGaps))
 	} else {
-		line("| %s | %s | %s |", textComponentCol, textAgentCol, textReasonCol)
-		line("| --- | --- | --- |")
+		m.line("| %s | %s | %s |", m.t(kComponentCol), m.t(kAgentCol), m.t(kReasonCol))
+		m.line("| --- | --- | --- |")
 		for _, g := range r.Gaps {
-			line("| %s | %s | %s |", escape(g.ComponentID), escape(g.Agent), escape(g.Reason))
+			m.line("| %s | %s | %s |", escape(g.ComponentID), escape(g.Agent), escape(g.Reason))
+		}
+	}
+	m.line("")
+
+	m.line("%s", m.t(kDiscarded))
+	m.line("")
+	if len(discarded) == 0 {
+		m.line("%s", m.t(kNoDiscarded))
+	} else {
+		m.line("%s", m.t(kDiscardedNote))
+		m.line("")
+		for i, f := range discarded {
+			m.finding(i+1, f)
 		}
 	}
 
-	if err := write(w, b.Bytes()); err != nil {
+	out := bytes.TrimRight(m.b.Bytes(), "\n")
+	if err := write(w, append(out, '\n')); err != nil {
 		return fmt.Errorf("write markdown report: %w", err)
 	}
 	return nil

@@ -1,0 +1,345 @@
+{
+  "language": "es",
+  "disclaimer": "**Aviso:** los hallazgos de este informe son **potenciales**: se basan en manifiestos, avisos públicos y rangos de versiones, y no han sido confirmados mediante explotación.",
+  "target": "github.com/example/app",
+  "scope": "repositorio github.com/example/app (solo análisis estático)",
+  "started_at": "2026-11-30T14:15:00Z",
+  "summary": {
+    "total": 5,
+    "by_severity": {
+      "critical": 2,
+      "high": 2,
+      "low": 0,
+      "medium": 0,
+      "none": 0,
+      "unknown": 1
+    },
+    "by_status": {
+      "candidate": 3,
+      "supported": 1,
+      "unsupported": 1
+    },
+    "kev": 1
+  },
+  "findings": [
+    {
+      "id": "f8c06b8ae28ae12c177182c32ca899b8",
+      "component_id": "pkg:golang/golang.org/x/net",
+      "ecosystem": "Go",
+      "package": "golang.org/x/net",
+      "version": "v0.6.0",
+      "vuln_id": "GO-2023-1571",
+      "aliases": [
+        "CVE-2022-41723",
+        "GHSA-vvpx-j8f3-3w6h"
+      ],
+      "summary": "Denial of service via crafted HTTP/2 stream",
+      "severity": "high",
+      "score": {
+        "cvss": 7.5,
+        "epss": 0.4321,
+        "kev": true,
+        "priority": 95
+      },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1499",
+          "name": "Endpoint Denial of Service"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-400",
+          "name": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "model",
+          "source": "triage-model",
+          "detail": "the vulnerable handler appears reachable",
+          "location": ""
+        },
+        {
+          "kind": "version_range",
+          "source": "osv",
+          "detail": "introduced 0, fixed v0.7.0",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osv"
+    },
+    {
+      "id": "a9f3b95134cc23f562901c61ba81234f",
+      "component_id": "pkg:npm/lodash",
+      "ecosystem": "npm",
+      "package": "lodash",
+      "version": "4.17.15",
+      "vuln_id": "GHSA-p6mc-m468-83gw",
+      "aliases": [
+        "CVE-2020-8203"
+      ],
+      "summary": "Prototype pollution in lodash",
+      "severity": "high",
+      "score": {
+        "cvss": 7.4,
+        "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+        "epss": 0.0123,
+        "priority": 44.9
+      },
+      "techniques": [
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-1",
+          "name": "Accessing Functionality Not Properly Constrained by ACLs"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-1321",
+          "name": "Prototype Pollution"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03:2021",
+          "name": "Injection"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "osv",
+          "detail": "affected \u003c 4.17.19",
+          "location": ""
+        },
+        {
+          "kind": "manifest",
+          "source": "package-lock.json",
+          "detail": "lodash 4.17.15",
+          "location": "package-lock.json:42"
+        }
+      ],
+      "status": "supported",
+      "agent": "osv"
+    },
+    {
+      "id": "cfc0eba2fc42a9549e83196d6790db3f",
+      "component_id": "pkg:npm/qs",
+      "ecosystem": "npm",
+      "package": "qs",
+      "version": "6.5.2",
+      "vuln_id": "GHSA-hrpp-h998-j3pp",
+      "severity": "critical",
+      "score": {},
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "osv",
+          "detail": "affected \u003c 6.5.3",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osv"
+    },
+    {
+      "id": "8f801a2839b1e1ba483141109548d24b",
+      "component_id": "pkg:npm/left-pad",
+      "ecosystem": "npm",
+      "package": "left-pad",
+      "version": "1.0.0",
+      "vuln_id": "EXAMPLE-0001",
+      "severity": "unknown",
+      "score": {},
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "osv",
+          "detail": "no CVSS score",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osv"
+    },
+    {
+      "id": "75a3781cf7ecc99da77b09bad7ec1b73",
+      "component_id": "pkg:npm/minimist",
+      "ecosystem": "npm",
+      "package": "minimist",
+      "version": "1.2.5",
+      "vuln_id": "GHSA-xvch-5gv4-984h",
+      "severity": "critical",
+      "score": {
+        "cvss": 9.8,
+        "priority": 60.2
+      },
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "osv",
+          "detail": "affected \u003c 1.2.6",
+          "location": ""
+        }
+      ],
+      "status": "unsupported",
+      "agent": "osv"
+    }
+  ],
+  "paths": [
+    {
+      "states": [
+        "state:none",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "finding": "f8c06b8ae28ae12c177182c32ca899b8",
+            "tactic": "TA0001",
+            "technique": "T1499"
+          }
+        }
+      ],
+      "priority": 95
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "finding": "a9f3b95134cc23f562901c61ba81234f",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "finding": "unknown-finding",
+            "tactic": "TA0001",
+            "technique": ""
+          }
+        }
+      ],
+      "priority": 44.9
+    }
+  ],
+  "coverage": {
+    "tactics": [
+      {
+        "id": "TA0043",
+        "name": "Reconnaissance",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0042",
+        "name": "Resource Development",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reviewed": true,
+        "findings": 2
+      },
+      {
+        "id": "TA0002",
+        "name": "Execution",
+        "reviewed": true,
+        "findings": 0
+      },
+      {
+        "id": "TA0003",
+        "name": "Persistence",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reviewed": true,
+        "findings": 0
+      },
+      {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reviewed": true,
+        "findings": 0
+      },
+      {
+        "id": "TA0007",
+        "name": "Discovery",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0008",
+        "name": "Lateral Movement",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0009",
+        "name": "Collection",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reviewed": false,
+        "findings": 0
+      },
+      {
+        "id": "TA0040",
+        "name": "Impact",
+        "reviewed": true,
+        "findings": 1
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "component_id": "pkg:npm/express",
+      "agent": "osv",
+      "reason": "unresolvable version range ^4"
+    },
+    {
+      "component_id": "pkg:pypi/requests",
+      "agent": "osv",
+      "reason": "ecosystem not mirrored"
+    }
+  ]
+}

@@ -7,11 +7,13 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
 )
 
@@ -22,7 +24,13 @@ func fixtureFindings() []findings.Finding {
 		{
 			ComponentID: "pkg:npm/lodash", Ecosystem: "npm", Package: "lodash", Version: "4.17.15",
 			VulnID: "GHSA-p6mc-m468-83gw", Aliases: []string{"CVE-2020-8203"},
-			Summary: "Prototype pollution in lodash", Severity: findings.High, Score: findings.Score{CVSS: 7.4},
+			Summary: "Prototype pollution in lodash", Severity: findings.High,
+			Score: findings.Score{CVSS: 7.4, CVSSVector: "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H", EPSS: 0.0123, Priority: 44.9},
+			Techniques: []findings.Technique{
+				{Framework: findings.CWE, ID: "CWE-1321", Name: "Prototype Pollution"},
+				{Framework: findings.CAPEC, ID: "CAPEC-1", Name: "Accessing Functionality Not Properly Constrained by ACLs"},
+				{Framework: findings.OWASP, ID: "A03:2021", Name: "Injection"},
+			},
 			Evidence: []findings.Evidence{
 				{Kind: findings.Manifest, Source: "package-lock.json", Detail: "lodash 4.17.15", Location: "package-lock.json:42"},
 				{Kind: findings.Advisory, Source: "osv", Detail: "affected < 4.17.19"},
@@ -32,7 +40,13 @@ func fixtureFindings() []findings.Finding {
 		{
 			ComponentID: "pkg:golang/golang.org/x/net", Ecosystem: "Go", Package: "golang.org/x/net", Version: "v0.6.0",
 			VulnID: "GO-2023-1571", Aliases: []string{"CVE-2022-41723", "GHSA-vvpx-j8f3-3w6h"},
-			Summary: "Denial of service via crafted HTTP/2 stream", Severity: findings.Critical,
+			Summary: "Denial of service via crafted HTTP/2 stream", Severity: findings.High,
+			Score: findings.Score{CVSS: 7.5, EPSS: 0.4321, KEV: true, Priority: 95},
+			Techniques: []findings.Technique{
+				{Framework: findings.CWE, ID: "CWE-400", Name: "Uncontrolled Resource Consumption"},
+				{Framework: findings.ATTACK, ID: "T1499", Name: "Endpoint Denial of Service"},
+				{Framework: findings.ATTACK, ID: "T1190", Name: "Exploit Public-Facing Application"},
+			},
 			Evidence: []findings.Evidence{
 				{Kind: findings.VersionRange, Source: "osv", Detail: "introduced 0, fixed v0.7.0"},
 				{Kind: findings.Model, Source: "triage-model", Detail: "the vulnerable handler appears reachable"},
@@ -41,7 +55,8 @@ func fixtureFindings() []findings.Finding {
 		},
 		{
 			ComponentID: "pkg:npm/minimist", Ecosystem: "npm", Package: "minimist", Version: "1.2.5",
-			VulnID: "GHSA-xvch-5gv4-984h", Severity: findings.Medium,
+			VulnID: "GHSA-xvch-5gv4-984h", Severity: findings.Critical,
+			Score:    findings.Score{CVSS: 9.8, Priority: 60.2},
 			Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: "affected < 1.2.6"}},
 			Status:   findings.Unsupported, Agent: "osv",
 		},
@@ -49,6 +64,12 @@ func fixtureFindings() []findings.Finding {
 			ComponentID: "pkg:npm/left-pad", Ecosystem: "npm", Package: "left-pad", Version: "1.0.0",
 			VulnID: "EXAMPLE-0001", Severity: findings.Unknown,
 			Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: "no CVSS score"}},
+			Status:   findings.Candidate, Agent: "osv",
+		},
+		{
+			ComponentID: "pkg:npm/qs", Ecosystem: "npm", Package: "qs", Version: "6.5.2",
+			VulnID: "GHSA-hrpp-h998-j3pp", Severity: findings.Critical,
+			Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: "affected < 6.5.3"}},
 			Status:   findings.Candidate, Agent: "osv",
 		},
 	}
@@ -59,6 +80,52 @@ func fixtureGaps() []findings.Gap {
 		{ComponentID: "pkg:pypi/requests", Agent: "osv", Reason: "ecosystem not mirrored"},
 		{ComponentID: "pkg:npm/express", Agent: "osv", Reason: "unresolvable version range ^4"},
 	}
+}
+
+func step(from, to, technique, findingID string) graph.Edge {
+	return graph.Edge{From: from, To: to, Kind: graph.AttackStep, Attrs: map[string]string{
+		"technique": technique, "tactic": "TA0001", "finding": findingID,
+	}}
+}
+
+func fixturePaths() []graph.AttackPath {
+	xnet := findings.NewID("pkg:golang/golang.org/x/net", "GO-2023-1571")
+	lodash := findings.NewID("pkg:npm/lodash", "GHSA-p6mc-m468-83gw")
+	return []graph.AttackPath{
+		{
+			States:   []string{"state:none", "state:impact"},
+			Steps:    []graph.Edge{step("state:none", "state:impact", "T1499", xnet)},
+			Priority: 95,
+		},
+		{
+			States: []string{"state:none", "state:foothold", "state:data"},
+			Steps: []graph.Edge{
+				step("state:none", "state:foothold", "T1190", lodash),
+				step("state:foothold", "state:data", "", "unknown-finding"),
+			},
+			Priority: 44.9,
+		},
+	}
+}
+
+func fixtureCoverage() *orchestrator.Coverage {
+	tactics := []struct{ id, name string }{
+		{"TA0043", "Reconnaissance"}, {"TA0042", "Resource Development"},
+		{"TA0001", "Initial Access"}, {"TA0002", "Execution"}, {"TA0003", "Persistence"},
+		{"TA0004", "Privilege Escalation"}, {"TA0005", "Defense Evasion"},
+		{"TA0006", "Credential Access"}, {"TA0007", "Discovery"}, {"TA0008", "Lateral Movement"},
+		{"TA0009", "Collection"}, {"TA0011", "Command and Control"},
+		{"TA0010", "Exfiltration"}, {"TA0040", "Impact"},
+	}
+	counts := map[string]int{"TA0001": 2, "TA0040": 1}
+	reviewed := map[string]bool{"TA0001": true, "TA0002": true, "TA0004": true, "TA0006": true, "TA0040": true}
+	c := &orchestrator.Coverage{}
+	for _, t := range tactics {
+		c.Tactics = append(c.Tactics, orchestrator.TacticCoverage{
+			ID: t.id, Name: t.name, Reviewed: reviewed[t.id], Findings: counts[t.id],
+		})
+	}
+	return c
 }
 
 func newScan(t *testing.T, fs []findings.Finding, gaps []findings.Gap) *orchestrator.Scan {
@@ -84,6 +151,14 @@ func newScan(t *testing.T, fs []findings.Finding, gaps []findings.Gap) *orchestr
 	}
 }
 
+func fullScan(t *testing.T, fs []findings.Finding, gaps []findings.Gap) *orchestrator.Scan {
+	t.Helper()
+	s := newScan(t, fs, gaps)
+	s.Paths = fixturePaths()
+	s.Coverage = fixtureCoverage()
+	return s
+}
+
 func reversed[T any](in []T) []T {
 	out := make([]T, len(in))
 	for i, v := range in {
@@ -92,7 +167,9 @@ func reversed[T any](in []T) []T {
 	return out
 }
 
-func render(t *testing.T, fn func(*bytes.Buffer, *orchestrator.Scan) error, scan *orchestrator.Scan) []byte {
+type writeFn func(*bytes.Buffer, *orchestrator.Scan) error
+
+func render(t *testing.T, fn writeFn, scan *orchestrator.Scan) []byte {
 	t.Helper()
 	var b bytes.Buffer
 	if err := fn(&b, scan); err != nil {
@@ -101,8 +178,13 @@ func render(t *testing.T, fn func(*bytes.Buffer, *orchestrator.Scan) error, scan
 	return b.Bytes()
 }
 
-func jsonFn(b *bytes.Buffer, s *orchestrator.Scan) error     { return WriteJSON(b, s) }
-func markdownFn(b *bytes.Buffer, s *orchestrator.Scan) error { return WriteMarkdown(b, s) }
+func jsonFn(lang Lang) writeFn {
+	return func(b *bytes.Buffer, s *orchestrator.Scan) error { return WriteJSONLang(b, s, lang) }
+}
+
+func markdownFn(lang Lang) writeFn {
+	return func(b *bytes.Buffer, s *orchestrator.Scan) error { return WriteMarkdownLang(b, s, lang) }
+}
 
 func checkGolden(t *testing.T, name string, got []byte) {
 	t.Helper()
@@ -123,66 +205,187 @@ func checkGolden(t *testing.T, name string, got []byte) {
 
 func TestGolden(t *testing.T) {
 	cases := []struct {
-		name     string
-		findings []findings.Finding
-		gaps     []findings.Gap
+		name string
+		scan func(*testing.T, []findings.Finding, []findings.Gap) *orchestrator.Scan
+		fs   []findings.Finding
+		gaps []findings.Gap
 	}{
-		{"full", fixtureFindings(), fixtureGaps()},
-		{"empty", nil, nil},
-	}
-	formats := []struct {
-		ext string
-		fn  func(*bytes.Buffer, *orchestrator.Scan) error
-	}{
-		{"json", jsonFn},
-		{"md", markdownFn},
+		{"full", fullScan, fixtureFindings(), fixtureGaps()},
+		{"empty", newScan, nil, nil},
 	}
 	for _, c := range cases {
-		for _, f := range formats {
-			t.Run(c.name+"."+f.ext, func(t *testing.T) {
-				first := render(t, f.fn, newScan(t, c.findings, c.gaps))
-				again := render(t, f.fn, newScan(t, c.findings, c.gaps))
-				shuffled := render(t, f.fn, newScan(t, reversed(c.findings), reversed(c.gaps)))
-				if !bytes.Equal(first, again) || !bytes.Equal(first, shuffled) {
-					t.Fatal("non-deterministic output")
-				}
-				if f.ext == "json" && (!json.Valid(first) || first[len(first)-1] != '\n') {
-					t.Fatal("invalid JSON or missing trailing newline")
-				}
-				checkGolden(t, c.name+".golden."+f.ext, first)
-			})
+		for _, lang := range []Lang{ES, EN} {
+			for ext, fn := range map[string]writeFn{"json": jsonFn(lang), "md": markdownFn(lang)} {
+				name := c.name + "." + string(lang) + ".golden." + ext
+				t.Run(name, func(t *testing.T) {
+					first := render(t, fn, c.scan(t, c.fs, c.gaps))
+					again := render(t, fn, c.scan(t, c.fs, c.gaps))
+					shuffled := render(t, fn, c.scan(t, reversed(c.fs), reversed(c.gaps)))
+					if !bytes.Equal(first, again) || !bytes.Equal(first, shuffled) {
+						t.Fatal("non-deterministic output")
+					}
+					if ext == "json" && (!json.Valid(first) || first[len(first)-1] != '\n') {
+						t.Fatal("invalid JSON or missing trailing newline")
+					}
+					checkGolden(t, name, first)
+				})
+			}
 		}
 	}
 }
 
+func TestLegacyFunctionsAreSpanish(t *testing.T) {
+	scan := fullScan(t, fixtureFindings(), fixtureGaps())
+	legacyMD := render(t, func(b *bytes.Buffer, s *orchestrator.Scan) error { return WriteMarkdown(b, s) }, scan)
+	legacyJSON := render(t, func(b *bytes.Buffer, s *orchestrator.Scan) error { return WriteJSON(b, s) }, scan)
+	if !bytes.Equal(legacyMD, render(t, markdownFn(ES), scan)) {
+		t.Error("WriteMarkdown differs from WriteMarkdownLang(ES)")
+	}
+	if !bytes.Equal(legacyJSON, render(t, jsonFn(ES), scan)) {
+		t.Error("WriteJSON differs from WriteJSONLang(ES)")
+	}
+	if !bytes.Equal(render(t, markdownFn(""), scan), legacyMD) {
+		t.Error("empty language is not Spanish")
+	}
+}
+
+func keys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func TestCatalogParity(t *testing.T) {
+	es, en := catalogs[ES], catalogs[EN]
+	for _, k := range keys(es) {
+		if _, ok := en[k]; !ok {
+			t.Errorf("key %q in es but not in en", k)
+		}
+	}
+	for _, k := range keys(en) {
+		if _, ok := es[k]; !ok {
+			t.Errorf("key %q in en but not in es", k)
+		}
+	}
+	for lang, c := range catalogs {
+		for k, v := range c {
+			if v == "" {
+				t.Errorf("%s: empty text for key %q", lang, k)
+			}
+		}
+		for _, k := range severityKeys {
+			if c[k] == "" {
+				t.Errorf("%s: missing severity key %q", lang, k)
+			}
+		}
+		for _, k := range statusKeys {
+			if c[k] == "" {
+				t.Errorf("%s: missing status key %q", lang, k)
+			}
+		}
+	}
+}
+
+func TestUnsupportedLanguage(t *testing.T) {
+	var b bytes.Buffer
+	scan := newScan(t, nil, nil)
+	if err := WriteMarkdownLang(&b, scan, "fr"); err == nil {
+		t.Error("markdown accepted unsupported language")
+	}
+	if err := WriteJSONLang(&b, scan, "fr"); err == nil {
+		t.Error("json accepted unsupported language")
+	}
+	if b.Len() != 0 {
+		t.Error("wrote output on error")
+	}
+}
+
+func indexOrFail(t *testing.T, s, sub string) int {
+	t.Helper()
+	i := strings.Index(s, sub)
+	if i < 0 {
+		t.Fatalf("missing %q in:\n%s", sub, s)
+	}
+	return i
+}
+
 func TestMarkdownContent(t *testing.T) {
-	md := string(render(t, markdownFn, newScan(t, fixtureFindings(), fixtureGaps())))
+	md := string(render(t, markdownFn(ES), fullScan(t, fixtureFindings(), fixtureGaps())))
 	for _, want := range []string{
 		"2026-11-30 14:15:00 UTC",
 		"**potenciales**",
-		"**[" + textModelOpinion + "]** model",
+		"- **Explotados activamente (KEV):** 1\n",
+		"- **Respaldados:** 1\n- **Candidatos:** 3\n- **No respaldados:** 1\n",
+		"**[" + catalogs[ES][kModelOpinion] + "]** model",
 		"CVE-2022-41723, GHSA-vvpx-j8f3-3w6h",
+		"- **CVSS:** 7.4 (CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H)\n",
+		"- **EPSS:** 43.21 %\n",
+		"  - ATT&CK: T1190 (Exploit Public-Facing Application), T1499 (Endpoint Denial of Service)\n",
+		"- **Estados:** state:none → state:foothold → state:data\n",
+		"técnica: T1499 — hallazgo: golang.org/x/net@v0.6.0 — GO-2023-1571",
+		"técnica: — — hallazgo: unknown-finding",
+		"| TA0001 | Initial Access | sí | 2 |",
+		"| TA0005 | Defense Evasion | no | 0 |",
 		"| pkg:npm/express | osv | unresolvable version range ^4 |",
 	} {
-		if !strings.Contains(md, want) {
-			t.Errorf("markdown missing %q", want)
-		}
+		indexOrFail(t, md, want)
 	}
-	order := []string{"GO-2023-1571", "GHSA-p6mc-m468-83gw", "GHSA-xvch-5gv4-984h", "EXAMPLE-0001"}
+
+	// Priority first (unprioritized last), then severity; unsupported in its own final section.
 	last := -1
-	for _, id := range order {
-		i := strings.Index(md, "— "+id)
+	for _, id := range []string{"— GO-2023-1571", "— GHSA-p6mc-m468-83gw", "— GHSA-hrpp-h998-j3pp", "— EXAMPLE-0001",
+		catalogs[ES][kPaths], catalogs[ES][kCoverage], catalogs[ES][kNotAssessed], catalogs[ES][kDiscarded], "— GHSA-xvch-5gv4-984h"} {
+		i := indexOrFail(t, md, id)
 		if i <= last {
-			t.Fatalf("finding %s out of severity order", id)
+			t.Fatalf("%q out of order", id)
 		}
 		last = i
 	}
 
-	empty := string(render(t, markdownFn, newScan(t, nil, nil)))
-	for _, want := range []string{textNoFindings, textNoGaps} {
-		if !strings.Contains(empty, want) {
-			t.Errorf("empty markdown missing %q", want)
+	for _, lang := range []Lang{ES, EN} {
+		empty := string(render(t, markdownFn(lang), newScan(t, nil, nil)))
+		for _, k := range []string{kNoFindings, kNoPaths, kNoCoverage, kNoGaps, kNoDiscarded} {
+			indexOrFail(t, empty, catalogs[lang][k])
 		}
+	}
+}
+
+func TestJSONContent(t *testing.T) {
+	scan := fullScan(t, fixtureFindings(), fixtureGaps())
+	for _, lang := range []Lang{ES, EN} {
+		var got struct {
+			Language   string             `json:"language"`
+			Disclaimer string             `json:"disclaimer"`
+			Summary    summary            `json:"summary"`
+			Findings   []findings.Finding `json:"findings"`
+			Paths      []graph.AttackPath `json:"paths"`
+			Coverage   *orchestrator.Coverage
+		}
+		if err := json.Unmarshal(render(t, jsonFn(lang), scan), &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.Language != string(lang) || got.Disclaimer == "" || strings.HasPrefix(got.Disclaimer, ">") {
+			t.Errorf("%s: language %q, disclaimer %q", lang, got.Language, got.Disclaimer)
+		}
+		if got.Summary.KEV != 1 || len(got.Paths) != 2 || got.Coverage == nil || len(got.Coverage.Tactics) != 14 {
+			t.Errorf("%s: summary/paths/coverage not carried: %+v", lang, got.Summary)
+		}
+		if n := len(got.Findings); n != 5 || got.Findings[0].VulnID != "GO-2023-1571" || got.Findings[n-1].Status != findings.Unsupported {
+			t.Errorf("%s: findings not in report order", lang)
+		}
+	}
+	var empty struct {
+		Paths    json.RawMessage `json:"paths"`
+		Coverage json.RawMessage `json:"coverage"`
+	}
+	if err := json.Unmarshal(render(t, jsonFn(EN), newScan(t, nil, nil)), &empty); err != nil {
+		t.Fatal(err)
+	}
+	if string(empty.Paths) != "[]" || string(empty.Coverage) != "null" {
+		t.Errorf("empty scan: paths %s, coverage %s", empty.Paths, empty.Coverage)
 	}
 }
 
@@ -202,30 +405,38 @@ func unescapedPipes(s string) int {
 
 func TestMarkdownEscapesExternalText(t *testing.T) {
 	hostile := "a | b\nc\r\nd `code` e\\"
-	f := fixtureFindings()[2]
+	f := fixtureFindings()[3]
 	f.Summary = hostile
 	f.Evidence = []findings.Evidence{{Kind: findings.Advisory, Source: "osv|x", Detail: hostile}}
+	f.Techniques = []findings.Technique{{Framework: findings.CWE, ID: "CWE-1", Name: hostile}}
+	f.Score.CVSSVector = hostile
 	gap := findings.Gap{ComponentID: "pkg:npm/x|y", Agent: "osv", Reason: hostile}
-	md := string(render(t, markdownFn, newScan(t, []findings.Finding{f}, []findings.Gap{gap})))
+	scan := newScan(t, []findings.Finding{f}, []findings.Gap{gap})
+	scan.Paths = []graph.AttackPath{{States: []string{"a|b", "c\nd"}, Steps: []graph.Edge{step("a|b", "c\nd", hostile, hostile)}}}
+	scan.Coverage = &orchestrator.Coverage{Tactics: []orchestrator.TacticCoverage{{ID: "TA|1", Name: hostile}}}
+	md := string(render(t, markdownFn(ES), scan))
 
-	wantSummary := "- **" + textFindingSummary + ":** a \\| b c d \\`code\\` e\\\\"
+	wantSummary := "- **" + catalogs[ES][kFindingSummary] + ":** a \\| b c d \\`code\\` e\\\\"
 	if !strings.Contains(md, wantSummary+"\n") {
 		t.Fatalf("summary not escaped on one line, want %q in:\n%s", wantSummary, md)
 	}
 	if strings.Contains(md, "`code`") || strings.Contains(md, "\r") {
 		t.Fatal("raw backticks or carriage return leaked into markdown")
 	}
-	var gapRow string
-	for _, l := range strings.Split(md, "\n") {
-		if strings.HasPrefix(l, "| pkg:npm/x") {
-			gapRow = l
+	rows := map[string]int{"| pkg:npm/x": 4, "| TA": 5}
+	for prefix, want := range rows {
+		var row string
+		for _, l := range strings.Split(md, "\n") {
+			if strings.HasPrefix(l, prefix) {
+				row = l
+			}
 		}
-	}
-	if gapRow == "" {
-		t.Fatalf("gap row missing or split across lines:\n%s", md)
-	}
-	if got := unescapedPipes(gapRow); got != 4 {
-		t.Fatalf("gap row has %d cell separators, want 4: %q", got, gapRow)
+		if row == "" {
+			t.Fatalf("row %q missing or split across lines:\n%s", prefix, md)
+		}
+		if got := unescapedPipes(row); got != want {
+			t.Fatalf("row has %d cell separators, want %d: %q", got, want, row)
+		}
 	}
 }
 
@@ -256,26 +467,28 @@ func (w failWriter) Write(p []byte) (int, error) {
 }
 
 func TestErrors(t *testing.T) {
-	writers := map[string]func(*bytes.Buffer, *orchestrator.Scan) error{"json": jsonFn, "md": markdownFn}
-	for name, fn := range writers {
-		var b bytes.Buffer
-		if err := fn(&b, nil); err == nil {
-			t.Errorf("%s: accepted nil scan", name)
-		}
-		if err := fn(&b, &orchestrator.Scan{ID: "x"}); err == nil {
-			t.Errorf("%s: accepted nil findings", name)
-		}
-		if b.Len() != 0 {
-			t.Errorf("%s: wrote output on error", name)
+	for _, lang := range []Lang{ES, EN} {
+		writers := map[string]writeFn{"json": jsonFn(lang), "md": markdownFn(lang)}
+		for name, fn := range writers {
+			var b bytes.Buffer
+			if err := fn(&b, nil); err == nil {
+				t.Errorf("%s/%s: accepted nil scan", lang, name)
+			}
+			if err := fn(&b, &orchestrator.Scan{ID: "x"}); err == nil {
+				t.Errorf("%s/%s: accepted nil findings", lang, name)
+			}
+			if b.Len() != 0 {
+				t.Errorf("%s/%s: wrote output on error", lang, name)
+			}
 		}
 	}
-	scan := newScan(t, fixtureFindings(), nil)
+	scan := fullScan(t, fixtureFindings(), nil)
 	for _, w := range []failWriter{{}, {short: true}} {
-		if err := WriteJSON(w, scan); err == nil {
-			t.Errorf("WriteJSON ignored writer failure (short=%v)", w.short)
+		if err := WriteJSONLang(w, scan, EN); err == nil {
+			t.Errorf("WriteJSONLang ignored writer failure (short=%v)", w.short)
 		}
-		if err := WriteMarkdown(w, scan); err == nil {
-			t.Errorf("WriteMarkdown ignored writer failure (short=%v)", w.short)
+		if err := WriteMarkdownLang(w, scan, EN); err == nil {
+			t.Errorf("WriteMarkdownLang ignored writer failure (short=%v)", w.short)
 		}
 	}
 }
