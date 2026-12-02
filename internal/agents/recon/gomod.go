@@ -9,10 +9,31 @@ import (
 	"go/token"
 	"io/fs"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 )
+
+var goVersionPattern = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?(?:(rc|beta)([1-9][0-9]*))?$`)
+
+// normalizeGoVersion maps Go release candidates and betas to semver prereleases.
+func normalizeGoVersion(version string) (string, bool) {
+	version = strings.TrimPrefix(version, "go")
+	m := goVersionPattern.FindStringSubmatch(version)
+	if m == nil {
+		return "", false
+	}
+	patch := m[3]
+	if patch == "" {
+		patch = "0"
+	}
+	version = m[1] + "." + m[2] + "." + patch
+	if m[4] != "" {
+		version += "-" + m[4] + "." + m[5]
+	}
+	return version, true
+}
 
 // modTokens recognizes quoted paths and comments without interpreting URLs as comments.
 func modTokens(line string) ([]string, string, error) {
@@ -59,6 +80,7 @@ func parseGo(data []byte) (project, error) {
 	type replacement struct{ name, version, to, toVersion string }
 	var replacements []replacement
 	var ignored []string
+	var goDirective, toolchain string
 	block := ""
 	scanner := bufio.NewScanner(bytes.NewReader(data))
 	scanner.Buffer(make([]byte, 4096), 1024*1024)
@@ -144,6 +166,11 @@ func parseGo(data []byte) (project, error) {
 			if len(fields) != 1 {
 				return fail()
 			}
+			if directive == "go" {
+				goDirective = fields[0]
+			} else {
+				toolchain = fields[0]
+			}
 		case "exclude":
 			if len(fields) != 2 {
 				return fail()
@@ -164,6 +191,21 @@ func parseGo(data []byte) (project, error) {
 	}
 	if p.name == "" {
 		return p, fmt.Errorf("go.mod: missing module directive")
+	}
+	declared, source := goDirective, "go_directive"
+	if toolchain != "" {
+		declared, source = toolchain, "toolchain"
+	}
+	if declared != "" && (source != "toolchain" || strings.HasPrefix(declared, "go")) {
+		if version, ok := normalizeGoVersion(declared); ok {
+			attrs := map[string]string{"version_source": source}
+			if source == "toolchain" {
+				attrs["declared"] = declared
+			} else {
+				attrs["note"] = "minimum declared Go version, not necessarily the version used to compile"
+			}
+			p.deps = append(p.deps, dependency{"stdlib", version, attrs})
+		}
 	}
 	for i := range p.deps {
 		d := &p.deps[i]

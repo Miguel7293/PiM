@@ -10,7 +10,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Miguel7293/PiM/internal/agents/osint"
+	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/graph"
+	"github.com/Miguel7293/PiM/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/store"
 )
 
 func requireNode(t *testing.T, g *graph.StructureGraph, id string, kind graph.NodeKind, attrs map[string]string) {
@@ -36,7 +40,8 @@ func TestScanGo(t *testing.T) {
 	requireNode(t, g, "dependency:go:example.com/transitive@v0.4.0", graph.Dependency, map[string]string{"indirect": "true"})
 	requireNode(t, g, "dependency:go:example.com/new@v1.1.0", graph.Dependency, map[string]string{"replaces": "example.com/old@v1.0.0"})
 	requireNode(t, g, "entrypoint:go:cmd/demo", graph.Entrypoint, nil)
-	if len(g.Nodes()) != 5 || len(g.Edges()) != 4 {
+	requireNode(t, g, "dependency:go:stdlib@1.23.0", graph.Dependency, map[string]string{"version_source": "go_directive"})
+	if len(g.Nodes()) != 6 || len(g.Edges()) != 5 {
 		t.Fatalf("unexpected graph: %+v %+v", g.Nodes(), g.Edges())
 	}
 	for _, e := range g.Edges() {
@@ -110,7 +115,7 @@ func TestBothManifests(t *testing.T) {
 	requireNode(t, g, "component:npm:app", graph.Component, nil)
 	requireNode(t, g, "entrypoint:go:.", graph.Entrypoint, nil)
 	requireNode(t, g, "entrypoint:npm:cli/main.js", graph.Entrypoint, nil)
-	if len(g.Nodes()) != 4 {
+	if len(g.Nodes()) != 5 {
 		t.Fatal(g.Nodes())
 	}
 	single, err := Scan(context.Background(), filepath.Join(root, "package.json"))
@@ -119,6 +124,81 @@ func TestBothManifests(t *testing.T) {
 	}
 	if len(single.Nodes()) != 2 {
 		t.Fatal("single manifest scanned sibling")
+	}
+}
+
+func TestGoStdlibVersions(t *testing.T) {
+	tests := []struct{ directives, version, source, declared string }{
+		{"go 1.25\ntoolchain go1.25.3\n", "1.25.3", "toolchain", "go1.25.3"},
+		{"go 1.25\n", "1.25.0", "go_directive", ""},
+		{"go 1.22rc1\n", "1.22.0-rc.1", "go_directive", ""},
+		{"toolchain go1.21\n", "1.21.0", "toolchain", "go1.21"},
+		{"", "", "", ""},
+		{"go 1.25\ntoolchain go1.22weird\n", "", "", ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.directives, func(t *testing.T) {
+			root := t.TempDir()
+			writeFixture(t, root, "go.mod", "module example/app\n"+tc.directives)
+			g, err := Scan(context.Background(), root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.version == "" {
+				if len(g.Nodes()) != 1 || len(g.Edges()) != 0 {
+					t.Fatal(g.Nodes(), g.Edges())
+				}
+				return
+			}
+			id := "dependency:go:stdlib@" + tc.version
+			requireNode(t, g, id, graph.Dependency, map[string]string{"version": tc.version, "version_source": tc.source, "declared": tc.declared, "scope": ""})
+			n, _ := g.Node(id)
+			if n.Label != "stdlib" || (tc.source == "go_directive" && !strings.Contains(n.Attrs["note"], "minimum declared")) {
+				t.Fatal(n)
+			}
+			if len(g.Edges()) != 1 || g.Edges()[0].From != "component:go:example/app" || g.Edges()[0].To != id || g.Edges()[0].Kind != graph.DependsOn {
+				t.Fatal(g.Edges())
+			}
+			first, _ := g.MarshalJSON()
+			again, err := Scan(context.Background(), root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			second, _ := again.MarshalJSON()
+			if !bytes.Equal(first, second) {
+				t.Fatal("unstable scan")
+			}
+		})
+	}
+}
+
+func TestStdlibOSINTIntegration(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	writeFixture(t, root, "go.mod", "module example/app\ngo 1.25\n")
+	g, err := Scan(ctx, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	pkg := store.Package{Ecosystem: "Go", Name: "stdlib"}
+	err = db.ReplaceOSV(ctx, "Go", func(add func(store.Vuln) error) error {
+		return add(store.Vuln{ID: "GO-TEST", Affected: []store.Affected{{Package: pkg, Versions: []string{"1.25.0"}}}})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &orchestrator.Scan{Structure: g, Findings: &findings.Set{}}
+	if err := osint.New(db).Run(ctx, s); err != nil {
+		t.Fatal(err)
+	}
+	all := s.Findings.All()
+	if len(all) != 1 || all[0].VulnID != "GO-TEST" || all[0].ComponentID != "dependency:go:stdlib@1.25.0" {
+		t.Fatal(all)
 	}
 }
 func TestScanErrors(t *testing.T) {
