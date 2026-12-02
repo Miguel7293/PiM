@@ -131,8 +131,9 @@ type AI struct {
 }
 
 // LoadModel reads a model configuration file and returns the verifier's
-// model and how it runs. Errors never quote the file's contents.
-func LoadModel(path string) (models.Model, AI, error) {
+// model and how it runs. Keys are read with getenv only; nil reads none.
+// Errors never quote the file's contents.
+func LoadModel(path string, getenv func(string) string) (models.Model, AI, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, AI{}, errors.New("open model configuration")
@@ -142,11 +143,47 @@ func LoadModel(path string) (models.Model, AI, error) {
 	if err != nil {
 		return nil, AI{}, fmt.Errorf("model configuration: %w", err)
 	}
-	registry, err := models.NewRegistry(cfg, models.RegistryOptions{})
+	if getenv == nil {
+		// models falls back to os.Getenv on nil, which must be opted into.
+		getenv = func(string) string { return "" }
+	}
+	registry, err := models.NewRegistry(cfg, models.RegistryOptions{Getenv: getenv})
 	if err != nil {
 		return nil, AI{}, fmt.Errorf("model configuration: %w", err)
 	}
 	return registry.For("verifier"), describe(cfg, "verifier"), nil
+}
+
+// envKeyNames are the only keys a scan may take from the process
+// environment when the encrypted store does not hold them.
+var envKeyNames = map[string]bool{"ANTHROPIC_API_KEY": true, "OPENAI_API_KEY": true}
+
+// IsEnvKeyName reports whether name is ANTHROPIC_API_KEY or OPENAI_API_KEY.
+func IsEnvKeyName(name string) bool { return envKeyNames[name] }
+
+// SecretGetter is the read side of secrets.Store.
+type SecretGetter interface {
+	Get(name string) (string, bool, error)
+}
+
+// KeyLookup returns a getenv for LoadModel that reads the encrypted store,
+// and the environment only for the two names of IsEnvKeyName: a model
+// configuration must not be able to send arbitrary process variables to a
+// model endpoint. A stored key that cannot be decrypted yields "".
+func KeyLookup(store SecretGetter) func(string) string {
+	return func(name string) string {
+		value, ok, err := store.Get(name)
+		if ok {
+			if err != nil {
+				return ""
+			}
+			return value
+		}
+		if IsEnvKeyName(name) {
+			return os.Getenv(name)
+		}
+		return ""
+	}
 }
 
 func describe(cfg *models.Config, agent string) AI {

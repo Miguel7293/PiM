@@ -33,6 +33,9 @@ type Options struct {
 	// ModelsPath is the model configuration used by scans with ai "config";
 	// empty rejects those scans.
 	ModelsPath string
+	// Getenv reads the keys of those models (see scanrun.KeyLookup); nil
+	// reads none.
+	Getenv func(string) string
 	// Workers is how many scans run at once (default 1); the rest wait in a
 	// queue of QueueSize (default 32).
 	Workers   int
@@ -46,6 +49,7 @@ type Options struct {
 type Service struct {
 	store      *store.SQLiteStore
 	modelsPath string
+	getenv     func(string) string
 	execute    Executor
 	now        func() time.Time
 
@@ -116,6 +120,7 @@ func New(opts Options) (*Service, error) {
 	s := &Service{
 		store:      opts.Store,
 		modelsPath: opts.ModelsPath,
+		getenv:     opts.Getenv,
 		execute:    opts.Execute,
 		now:        func() time.Time { return opts.Now().UTC() },
 		queue:      make(chan *job, opts.QueueSize),
@@ -194,7 +199,7 @@ func (s *Service) Submit(ctx context.Context, req createRequest) (string, error)
 		if s.modelsPath == "" {
 			return "", errNoModels
 		}
-		if model, ai, err = scanrun.LoadModel(s.modelsPath); err != nil {
+		if model, ai, err = scanrun.LoadModel(s.modelsPath, s.getenv); err != nil {
 			return "", errBadModels
 		}
 	default:

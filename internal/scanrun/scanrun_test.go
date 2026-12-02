@@ -137,16 +137,16 @@ func TestLoadModel(t *testing.T) {
 		{`{"models":{"local":{"provider":"ollama","model":"m","base_url":"http://127.0.0.1:1"}},"agents":{"default":["local"]}}`, AI{"local", "Ollama"}},
 		{`{"models":{"c":{"provider":"anthropic","model":"m","key_env":"PIM_TEST_KEY"}},"agents":{"verifier":["c"],"default":["c"]}}`, AI{"cloud", "Anthropic"}},
 	} {
-		model, ai, err := LoadModel(write("models.json", tt.config))
+		model, ai, err := LoadModel(write("models.json", tt.config), nil)
 		if err != nil || model == nil || ai != tt.want {
 			t.Fatalf("LoadModel = %v, %+v, %v; want %+v", model, ai, err, tt.want)
 		}
 	}
 	secret := write("secret.json", `{"models":{"key":"secret-value"}}`)
-	if _, _, err := LoadModel(secret); err == nil || strings.Contains(err.Error(), "secret-value") {
+	if _, _, err := LoadModel(secret, nil); err == nil || strings.Contains(err.Error(), "secret-value") {
 		t.Fatalf("secret config: %v", err)
 	}
-	if _, _, err := LoadModel(filepath.Join(dir, "missing.json")); err == nil || strings.Contains(err.Error(), dir) {
+	if _, _, err := LoadModel(filepath.Join(dir, "missing.json"), nil); err == nil || strings.Contains(err.Error(), dir) {
 		t.Fatalf("missing config: %v", err)
 	}
 }

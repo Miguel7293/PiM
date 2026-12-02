@@ -27,10 +27,12 @@ import (
 	"github.com/Miguel7293/PiM/internal/agents/verifier"
 	"github.com/Miguel7293/PiM/internal/api"
 	"github.com/Miguel7293/PiM/internal/api/scans"
+	"github.com/Miguel7293/PiM/internal/api/settings"
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/models"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
+	"github.com/Miguel7293/PiM/internal/scanrun"
 	"github.com/Miguel7293/PiM/internal/secrets"
 	"github.com/Miguel7293/PiM/internal/sources"
 	"github.com/Miguel7293/PiM/internal/sources/epss"
@@ -323,11 +325,33 @@ func serve(ctx context.Context, stdout io.Writer) error {
 		return err
 	}
 	defer db.Close()
-	runner, err := scans.New(scans.Options{Store: db, ModelsPath: os.Getenv("PIM_MODELS")})
+	secretStore, err := secrets.Open("")
+	if err != nil {
+		return fmt.Errorf("abrir almacen de secretos: %w", err)
+	}
+	// The settings screen edits the same file the scans read, so a saved
+	// configuration applies to the next scan.
+	modelsPath := os.Getenv("PIM_MODELS")
+	if modelsPath == "" {
+		modelsPath = filepath.Join(os.Getenv("PIM_DATA_DIR"), "models.json")
+	}
+	// Scans read keys from the encrypted store, and from the environment
+	// only for the two provider key names.
+	runner, err := scans.New(scans.Options{Store: db, ModelsPath: modelsPath, Getenv: scanrun.KeyLookup(secretStore)})
 	if err != nil {
 		return err
 	}
 	defer runner.Close()
+	settingsService, err := settings.New(settings.Options{
+		Store:      db,
+		DBPath:     filepath.Join(os.Getenv("PIM_DATA_DIR"), "pim.db"),
+		Secrets:    secretStore,
+		ModelsPath: modelsPath,
+	})
+	if err != nil {
+		return err
+	}
+	defer settingsService.Close()
 	secret := make([]byte, 32)
 	if _, err = rand.Read(secret); err != nil {
 		return fmt.Errorf("generar token: %w", err)
@@ -336,6 +360,7 @@ func serve(ctx context.Context, stdout io.Writer) error {
 	server, err := api.NewServer(os.Getenv("PIM_ADDR"), api.Config{
 		Token:       token,
 		API:         runner.Handler(),
+		Settings:    settingsService.Handler(),
 		AllowRemote: os.Getenv("PIM_ALLOW_REMOTE") == "1",
 		Warn:        os.Stderr,
 	})
@@ -360,6 +385,7 @@ func serve(ctx context.Context, stdout io.Writer) error {
 		// Stopping the scans first ends their event streams, which Shutdown
 		// would otherwise wait for.
 		runner.Close()
+		settingsService.Close()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		if err = server.Shutdown(shutdownCtx); err != nil {

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -440,5 +441,59 @@ func TestStoredScanRoundTrip(t *testing.T) {
 	}
 	if _, err := decodeStored([]byte(`{`)); err == nil {
 		t.Fatal("decoded invalid JSON")
+	}
+}
+
+type recordingTransport struct{ seen chan string }
+
+func (rt recordingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	rt.seen <- r.URL.Host + "|" + r.Header.Get("Authorization")
+	body := `{"choices":[{"message":{"content":"OK"}}]}`
+	return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+}
+
+// The scan's model reads its key through Options.Getenv, as "pim serve"
+// wires it to the encrypted store, and not from the environment.
+func TestScanModelReadsKeysThroughGetenv(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "env-openai")
+	rt := recordingTransport{seen: make(chan string, 1)}
+	previous := http.DefaultTransport
+	http.DefaultTransport = rt
+	t.Cleanup(func() { http.DefaultTransport = previous })
+
+	cfg := filepath.Join(t.TempDir(), "models.json")
+	if err := os.WriteFile(cfg, []byte(`{"models":{"x":{"provider":"openai","model":"m","key_env":"OPENAI_API_KEY"}},"agents":{"default":["x"]}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got := make(chan models.Model, 1)
+	execute := func(ctx context.Context, scan *orchestrator.Scan, model models.Model, sink orchestrator.Sink) error {
+		got <- model
+		return nil
+	}
+	s := openStore(t, filepath.Join(t.TempDir(), "pim.db"))
+	svc, err := New(Options{Store: s, Execute: execute, ModelsPath: cfg, Getenv: func(name string) string {
+		if name == "OPENAI_API_KEY" {
+			return "sk-from-store"
+		}
+		return ""
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer svc.Close()
+	if _, err := svc.Submit(context.Background(), createRequest{Target: project(t), Authorized: true, AI: "config"}); err != nil {
+		t.Fatal(err)
+	}
+	var model models.Model
+	select {
+	case model = <-got:
+	case <-time.After(10 * time.Second):
+		t.Fatal("scan did not run")
+	}
+	if _, err := model.Complete(context.Background(), "p"); err != nil {
+		t.Fatal(err)
+	}
+	if sent := <-rt.seen; sent != "api.openai.com|Bearer sk-from-store" {
+		t.Fatalf("sent %q", sent)
 	}
 }

@@ -22,6 +22,9 @@ type Config struct {
 	// API serves the routes under /api/ once a request has passed the
 	// checks; nil answers them with 404.
 	API http.Handler
+	// Settings serves /api/settings and below, behind the same checks as
+	// API; nil leaves those paths to API.
+	Settings http.Handler
 	// AllowRemote permits binding to an address other than loopback, as a
 	// container needs; "pim serve" sets it only when PIM_ALLOW_REMOTE=1.
 	AllowRemote bool
@@ -119,6 +122,16 @@ func newHandler(ui fs.FS, cfg Config) http.Handler {
 	if api == nil {
 		api = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "not found")
+		})
+	}
+	if cfg.Settings != nil {
+		settings, rest := cfg.Settings, api
+		api = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/api/settings" || strings.HasPrefix(r.URL.Path, "/api/settings/") {
+				settings.ServeHTTP(w, r)
+				return
+			}
+			rest.ServeHTTP(w, r)
 		})
 	}
 	mux.Handle("GET /", uiHandler{files: ui})
