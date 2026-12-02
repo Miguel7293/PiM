@@ -26,6 +26,7 @@ export function ComponentsCard({ components }: { components: ComponentImpact[] }
         { key: 'high', header: t('severity.high'), align: 'right', render: (c) => c.counts.high },
         { key: 'medium', header: t('severity.medium'), align: 'right', render: (c) => c.counts.medium },
         { key: 'low', header: t('severity.low'), align: 'right', render: (c) => c.counts.low },
+        { key: 'unknown', header: t('severity.unknown'), align: 'right', render: (c) => c.counts.unknown },
       ]}
     />
   );

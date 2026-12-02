@@ -153,7 +153,7 @@ describe('scan flow', () => {
     let done = false;
     api.on('POST', /^\/api\/scans$/, () => json({ id: scanId, status: 'queued' }, 202));
     api.on('GET', /^\/api\/scans\/[0-9a-f]{32}$/, () =>
-      json(done ? scanView('completed', { duration_ms: 4000, summary: { findings: 3, counts: { critical: 1, high: 1, medium: 1, low: 0 }, kev: 0, gaps: 0, paths: 1 } }) : scanView('queued')),
+      json(done ? scanView('completed', { duration_ms: 4000, summary: { findings: 3, counts: { critical: 1, high: 1, medium: 1, low: 0, unknown: 0 }, kev: 0, gaps: 0, paths: 1 } }) : scanView('queued')),
     );
     api.on('GET', /\/events$/, (req) => {
       const events = [
@@ -215,7 +215,7 @@ describe('scan flow', () => {
 
   it('lists recent scans with their status and links to each one', async () => {
     getFakeApi().on('GET', /^\/api\/scans$/, () =>
-      json({ scans: [scanView('completed', { duration_ms: 72000, summary: { findings: 4, counts: { critical: 0, high: 1, medium: 2, low: 1 }, kev: 0, gaps: 0, paths: 0 } })] }),
+      json({ scans: [scanView('completed', { duration_ms: 72000, summary: { findings: 4, counts: { critical: 0, high: 1, medium: 2, low: 1, unknown: 0 }, kev: 0, gaps: 0, paths: 0 } })] }),
     );
     renderApp('/activity');
     const link = await screen.findByRole('link', { name: 'shop' });

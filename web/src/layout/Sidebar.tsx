@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
-import { getSampleScan } from '../api/sample';
+import { useDashboard } from '../features/dashboard/useDashboard';
 import { useI18n } from '../i18n/useI18n';
+import { useProjects } from '../project/useProjects';
 import { Icon } from './icons';
 import { LogoMark, Wordmark } from './Logo';
 import { analysisNav, operationNav, type NavItem } from './routes';
@@ -23,9 +24,15 @@ function NavEntry({ item, count }: { item: NavItem; count?: number }) {
   );
 }
 
+/** The findings entry, counting the selected project's latest scan. */
+function FindingsNavEntry({ item, projectId }: { item: NavItem; projectId: string }) {
+  const state = useDashboard(projectId);
+  return <NavEntry item={item} count={state.status === 'ready' ? state.data.findings_total : undefined} />;
+}
+
 export function Sidebar() {
   const { t } = useI18n();
-  const findingsCount = getSampleScan().findings?.findings.length ?? 0;
+  const projects = useProjects();
   return (
     <nav className="pim-sidebar" aria-label={t('nav.label')}>
       <Link to="/" className="pim-logo" aria-label={t('app.home')}>
@@ -36,9 +43,14 @@ export function Sidebar() {
         </span>
       </Link>
       <span className="pim-nav__section">{t('nav.analysis')}</span>
-      {analysisNav.map((item) => (
-        <NavEntry key={item.path} item={item} count={item.path === '/findings' ? findingsCount : undefined} />
-      ))}
+      {analysisNav.map((item) =>
+        item.path === '/findings' && projects.status === 'ready' && projects.selected ? (
+          // Keyed by project so the count reloads when the selection changes.
+          <FindingsNavEntry key={`${item.path}:${projects.selected}`} item={item} projectId={projects.selected} />
+        ) : (
+          <NavEntry key={item.path} item={item} />
+        ),
+      )}
       <span className="pim-nav__section pim-nav__section--spaced">{t('nav.operation')}</span>
       {operationNav.map((item) => (
         <NavEntry key={item.path} item={item} />

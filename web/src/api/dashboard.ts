@@ -20,7 +20,13 @@ export type RatedSeverity = 'critical' | 'high' | 'medium' | 'low';
 
 export const RATED_SEVERITIES: readonly RatedSeverity[] = ['critical', 'high', 'medium', 'low'];
 
-export type SeverityCounts = Record<RatedSeverity, number>;
+/** Rated severities plus "unknown": findings whose advisory has no rating. */
+export type CountedSeverity = RatedSeverity | 'unknown';
+
+/** Bottom to top of a stacked chart: unknown goes last, on top. */
+export const COUNTED_SEVERITIES: readonly CountedSeverity[] = [...RATED_SEVERITIES, 'unknown'];
+
+export type SeverityCounts = Record<CountedSeverity, number>;
 
 export interface DashboardProject {
   id: string;
@@ -73,6 +79,7 @@ export interface RiskPoint {
   version: string;
   vuln_id: string;
   severity: Severity;
+  /** 0 when the advisory has no CVSS score (Go sends the zero value). */
   cvss: number;
   epss: number;
   kev: boolean;
@@ -177,5 +184,10 @@ export function getDashboard(projectId: string, signal?: AbortSignal): Promise<D
 }
 
 export function totalCount(counts: SeverityCounts): number {
-  return RATED_SEVERITIES.reduce((sum, severity) => sum + counts[severity], 0);
+  return COUNTED_SEVERITIES.reduce((sum, severity) => sum + (counts[severity] ?? 0), 0);
+}
+
+/** Whether a risk point has a CVSS score and so a place on the CVSS axis. */
+export function hasCvss(point: RiskPoint): boolean {
+  return point.cvss > 0;
 }

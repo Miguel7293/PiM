@@ -5,7 +5,7 @@ import { severityColor } from '../../design/components/SeverityBadge';
 import type { MessageKey } from '../../i18n/catalogs';
 import { useI18n } from '../../i18n/useI18n';
 import { useFormat } from './format';
-import { riskLevel } from './labels';
+import { riskLevel, riskScale } from './labels';
 
 type Tone = 'neutral' | 'good' | 'bad';
 
@@ -59,6 +59,9 @@ export function KpiRow({ data }: { data: DashboardData }) {
           <span className="pim-kpi__label">{t('dashboard.risk.title')}</span>
           <span className="pim-dash-risk__level">{t(`dashboard.riskLevel.${level}`)}</span>
           <span className="pim-dash-help">{t('dashboard.risk.help')}</span>
+          <span className="pim-dash-help" data-testid="risk-scale">
+            {t('dashboard.risk.scale', { bands: riskScale(t) })}
+          </span>
           <span className={`pim-kpi__delta pim-kpi__delta--${risk.tone}`}>{risk.note}</span>
         </div>
       </div>

@@ -44,10 +44,27 @@ export function mirrorDescription(t: T, id: string): string {
   return lookup(t, `mirror.${id}.desc`, '');
 }
 
+/**
+ * Documented bands of the 0-100 project risk, lowest first. The level word
+ * under the ring and the scale printed next to it both come from here.
+ */
+export const RISK_BANDS: readonly { level: RatedSeverity; min: number; max: number }[] = [
+  { level: 'low', min: 0, max: 39 },
+  { level: 'medium', min: 40, max: 69 },
+  { level: 'high', min: 70, max: 89 },
+  { level: 'critical', min: 90, max: 100 },
+];
+
 /** Risk 0-100 to the level word shown under the ring. */
 export function riskLevel(score: number): RatedSeverity {
-  if (score >= 90) return 'critical';
-  if (score >= 70) return 'high';
-  if (score >= 40) return 'medium';
-  return 'low';
+  let level: RatedSeverity = 'low';
+  for (const band of RISK_BANDS) if (score >= band.min) level = band.level;
+  return level;
+}
+
+/** "0–39 Low · 40–69 Medium · …" in the current language. */
+export function riskScale(t: T): string {
+  return RISK_BANDS.map((band) =>
+    t('dashboard.risk.band', { min: band.min, max: band.max, level: t(`dashboard.riskLevel.${band.level}`) }),
+  ).join(' · ');
 }

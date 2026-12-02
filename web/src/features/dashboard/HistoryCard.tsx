@@ -30,6 +30,7 @@ export function HistoryCard({ history }: { history: HistoryEntry[] }) {
         { key: 'high', header: t('severity.high'), align: 'right', render: (e) => e.counts.high },
         { key: 'medium', header: t('severity.medium'), align: 'right', render: (e) => e.counts.medium },
         { key: 'low', header: t('severity.low'), align: 'right', render: (e) => e.counts.low },
+        { key: 'unknown', header: t('severity.unknown'), align: 'right', render: (e) => e.counts.unknown },
         { key: 'total', header: t('table.total'), align: 'right', render: (e) => totalCount(e.counts) },
       ]}
     />

@@ -61,7 +61,7 @@ function priority(f: SampleFinding): number {
 }
 
 function countBySeverity(list: { severity: RatedSeverity }[]): SeverityCounts {
-  const counts: SeverityCounts = { critical: 0, high: 0, medium: 0, low: 0 };
+  const counts: SeverityCounts = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 };
   for (const f of list) counts[f.severity] += 1;
   return counts;
 }
@@ -70,13 +70,13 @@ const current = countBySeverity(findings);
 
 // Older scans, oldest first; the latest scan is appended from `findings`.
 const pastScans: [string, SeverityCounts][] = [
-  ['2026-10-26T09:30:00Z', { critical: 3, high: 7, medium: 11, low: 5 }],
-  ['2026-11-02T09:30:00Z', { critical: 3, high: 7, medium: 10, low: 5 }],
-  ['2026-11-09T09:30:00Z', { critical: 3, high: 6, medium: 10, low: 4 }],
-  ['2026-11-16T09:30:00Z', { critical: 2, high: 6, medium: 10, low: 4 }],
-  ['2026-11-20T09:30:00Z', { critical: 2, high: 6, medium: 9, low: 4 }],
-  ['2026-11-24T09:30:00Z', { critical: 2, high: 5, medium: 9, low: 4 }],
-  ['2026-11-28T09:30:00Z', { critical: 2, high: 5, medium: 9, low: 4 }],
+  ['2026-10-26T09:30:00Z', { critical: 3, high: 7, medium: 11, low: 5, unknown: 0 }],
+  ['2026-11-02T09:30:00Z', { critical: 3, high: 7, medium: 10, low: 5, unknown: 0 }],
+  ['2026-11-09T09:30:00Z', { critical: 3, high: 6, medium: 10, low: 4, unknown: 0 }],
+  ['2026-11-16T09:30:00Z', { critical: 2, high: 6, medium: 10, low: 4, unknown: 0 }],
+  ['2026-11-20T09:30:00Z', { critical: 2, high: 6, medium: 9, low: 4, unknown: 0 }],
+  ['2026-11-24T09:30:00Z', { critical: 2, high: 5, medium: 9, low: 4, unknown: 0 }],
+  ['2026-11-28T09:30:00Z', { critical: 2, high: 5, medium: 9, low: 4, unknown: 0 }],
 ];
 
 const latestScan = { id: 'scan-0008', started_at: '2026-12-01T09:42:00Z', duration_ms: 72_000 };
@@ -246,9 +246,9 @@ const mirrors: MirrorStatus[] = [
 
 const recentScans: RecentScan[] = [
   { id: latestScan.id, project: 'juice-shop', ecosystem: 'npm', started_at: latestScan.started_at, ai_mode: 'local', ai_provider: 'Ollama', counts: current, outcome: 'completed' },
-  { id: 'scan-pim-0003', project: 'pim', ecosystem: 'Go', started_at: '2026-11-30T18:05:00Z', ai_mode: 'none', counts: { critical: 0, high: 0, medium: 0, low: 0 }, outcome: 'no_findings' },
-  { id: 'scan-pagos-0011', project: 'api-pagos', ecosystem: 'Go', started_at: '2026-11-28T11:20:00Z', ai_mode: 'cloud', ai_provider: 'Anthropic', counts: { critical: 0, high: 2, medium: 4, low: 0 }, outcome: 'warnings' },
-  { id: 'scan-portal-0002', project: 'portal-web', ecosystem: 'npm', started_at: '2026-11-27T16:48:00Z', ai_mode: 'local', ai_provider: 'Ollama', counts: { critical: 0, high: 0, medium: 0, low: 0 }, outcome: 'failed' },
+  { id: 'scan-pim-0003', project: 'pim', ecosystem: 'Go', started_at: '2026-11-30T18:05:00Z', ai_mode: 'none', counts: { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 }, outcome: 'no_findings' },
+  { id: 'scan-pagos-0011', project: 'api-pagos', ecosystem: 'Go', started_at: '2026-11-28T11:20:00Z', ai_mode: 'cloud', ai_provider: 'Anthropic', counts: { critical: 0, high: 2, medium: 4, low: 0, unknown: 0 }, outcome: 'warnings' },
+  { id: 'scan-portal-0002', project: 'portal-web', ecosystem: 'npm', started_at: '2026-11-27T16:48:00Z', ai_mode: 'local', ai_provider: 'Ollama', counts: { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 }, outcome: 'failed' },
 ];
 
 function last(series: number[]): number {
