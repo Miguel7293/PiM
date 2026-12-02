@@ -10,10 +10,9 @@
  * Every series is ordered oldest to newest and has one value per entry of
  * `history`, so the last value is the latest scan's.
  *
- * Until 019 exists getDashboard serves the typed sample in dashboardSample.ts;
- * wiring the API only changes the body of getDashboard.
+ * dashboardSample.ts holds a typed example of this object for tests.
  */
-import { sampleDashboard } from './dashboardSample';
+import { apiJSON } from './client';
 import type { AttackPath, Finding, Severity, TacticCoverage } from './types';
 
 /** The four rated severities that charts and counters break down. */
@@ -169,9 +168,12 @@ export interface DashboardData {
   recent_scans: RecentScan[];
 }
 
-/** Dashboard of a project. Today it serves sample data; 019 makes it a fetch. */
-export async function getDashboard(projectId: string): Promise<DashboardData> {
-  return sampleDashboard(projectId);
+/**
+ * Dashboard of a project. Rejects with ApiError 404 when the project is
+ * unknown or has no completed scan yet.
+ */
+export function getDashboard(projectId: string, signal?: AbortSignal): Promise<DashboardData> {
+  return apiJSON(`/api/projects/${encodeURIComponent(projectId)}/dashboard`, { signal });
 }
 
 export function totalCount(counts: SeverityCounts): number {

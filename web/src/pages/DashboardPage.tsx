@@ -1,18 +1,55 @@
 import { Link } from 'react-router-dom';
-import { sampleProjects } from '../api/sample';
+import { buttonClass } from '../design/components/Button';
+import { Card } from '../design/components/Card';
 import { EmptyState } from '../design/components/EmptyState';
 import { Notice } from '../design/components/Notice';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { useFormat } from '../features/dashboard/format';
 import { useDashboard } from '../features/dashboard/useDashboard';
 import { useI18n } from '../i18n/useI18n';
+import { useProjects } from '../project/useProjects';
 import { PageHeader } from './PageHeader';
 
-// The top bar's project picker is not shared yet; the dashboard shows the
-// first project until project selection is wired to the API (019).
-const projectId = sampleProjects[0]?.id ?? '';
-
 export function DashboardPage() {
+  const { t } = useI18n();
+  const projects = useProjects();
+
+  if (projects.status === 'ready' && projects.projects.length === 0) {
+    return (
+      <>
+        <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
+        <Card>
+          <EmptyState
+            title={t('dashboard.noProjects')}
+            description={t('dashboard.noProjectsHint')}
+            action={
+              <Link to="/scans/new" className={buttonClass('primary')}>
+                {t('nav.newScan')}
+              </Link>
+            }
+          />
+        </Card>
+      </>
+    );
+  }
+  if (projects.status !== 'ready') {
+    return (
+      <>
+        <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
+        {projects.status === 'loading' ? (
+          <p className="pim-note" role="status">
+            {t('common.loading')}
+          </p>
+        ) : (
+          <EmptyState title={t('dashboard.loadError')} description={t('dashboard.loadErrorHint')} />
+        )}
+      </>
+    );
+  }
+  return <ProjectDashboard key={projects.selected} projectId={projects.selected} />;
+}
+
+function ProjectDashboard({ projectId }: { projectId: string }) {
   const { t } = useI18n();
   const f = useFormat();
   const state = useDashboard(projectId);
@@ -28,11 +65,24 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title={t('dashboard.title')} subtitle={subtitle} />
-      <Notice sampleData action={<Link to="/reports">{t('dashboard.fullReport')}</Link>} />
+      <Notice action={<Link to="/reports">{t('dashboard.fullReport')}</Link>} />
       {state.status === 'loading' && (
         <p className="pim-note" role="status">
           {t('common.loading')}
         </p>
+      )}
+      {state.status === 'empty' && (
+        <Card>
+          <EmptyState
+            title={t('dashboard.noScans')}
+            description={t('dashboard.noScansHint')}
+            action={
+              <Link to="/activity" className={buttonClass('secondary')}>
+                {t('nav.activity')}
+              </Link>
+            }
+          />
+        </Card>
       )}
       {state.status === 'error' && (
         <EmptyState title={t('dashboard.loadError')} description={t('dashboard.loadErrorHint')} />

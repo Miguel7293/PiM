@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { catalogs } from '../i18n/catalogs';
-import { getDashboard, totalCount } from './dashboard';
+import { totalCount } from './dashboard';
+import { sampleDashboard } from './dashboardSample';
+
+const getDashboard = async (id: string) => sampleDashboard(id);
 
 describe('sample dashboard', () => {
-  it('is served for the requested project', async () => {
+  it('belongs to the requested project', async () => {
     expect((await getDashboard('pim')).project.id).toBe('pim');
   });
 

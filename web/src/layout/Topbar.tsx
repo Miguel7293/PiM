@@ -1,28 +1,32 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
-import { sampleProjects } from '../api/sample';
 import { buttonClass } from '../design/components/Button';
 import { Select } from '../design/components/Select';
 import { LANGS } from '../i18n/catalogs';
 import { useI18n } from '../i18n/useI18n';
+import { useProjects } from '../project/useProjects';
 import { useTheme } from '../theme/useTheme';
 import { Icon } from './icons';
 
 export function Topbar() {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme } = useTheme();
-  const [project, setProject] = useState(sampleProjects[0]?.id ?? '');
+  const { projects, selected, select } = useProjects();
   const searchId = useId();
 
   return (
     <header className="pim-topbar">
       <div className="pim-topbar__project">
-        <Select
-          label={t('topbar.project')}
-          value={project}
-          onChange={setProject}
-          options={sampleProjects.map((p) => ({ value: p.id, label: `${p.name} · ${p.ecosystem}` }))}
-        />
+        {projects.length > 0 ? (
+          <Select
+            label={t('topbar.project')}
+            value={selected}
+            onChange={select}
+            options={projects.map((p) => ({ value: p.id, label: p.ecosystem ? `${p.name} · ${p.ecosystem}` : p.name }))}
+          />
+        ) : (
+          <span className="pim-note">{t('topbar.noProjects')}</span>
+        )}
       </div>
       <div className="pim-search" role="search">
         <Icon name="search" size={15} />
