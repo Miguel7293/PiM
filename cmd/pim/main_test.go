@@ -3,6 +3,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"io"
@@ -25,6 +26,63 @@ func fixture(t *testing.T) string {
 	}
 	return dir
 }
+
+func TestAllMirrorsAndPrioritizedScan(t *testing.T) {
+	var archive bytes.Buffer
+	z := zip.NewWriter(&archive)
+	w, err := z.Create("v.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	io.WriteString(w, `{"id":"OSV-TEST-1","aliases":["CVE-2025-1234"],"affected":[{"package":{"ecosystem":"npm","name":"example"},"versions":["1.0.0"]}]}`)
+	if err = z.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var compressed bytes.Buffer
+	g := gzip.NewWriter(&compressed)
+	io.WriteString(g, "#model_version:v1,score_date:2026-01-01\ncve,epss,percentile\nCVE-2025-1234,0.5,0.9\n")
+	if err = g.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/npm/all.zip":
+			w.Write(archive.Bytes())
+		case "/nvd":
+			io.WriteString(w, `{"startIndex":0,"totalResults":1,"vulnerabilities":[{"cve":{"id":"CVE-2025-1234","metrics":{"cvssMetricV31":[{"source":"nvd@nist.gov","type":"Primary","cvssData":{"baseScore":9.8,"vectorString":"CVSS:3.1/test"}}]}}}]}`)
+		case "/kev":
+			io.WriteString(w, `{"count":1,"vulnerabilities":[{"cveID":"CVE-2025-1234","dateAdded":"2026-01-01","knownRansomwareCampaignUse":"Known"}]}`)
+		case "/epss":
+			w.Write(compressed.Bytes())
+		default:
+			t.Errorf("unexpected request: %s", r.URL.Path)
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	db := filepath.Join(t.TempDir(), "mirror.db")
+	var out, stderr bytes.Buffer
+	args := []string{"mirror", "update", "--db", db, "--ecosystem", "npm", "--osv-url", server.URL, "--nvd-url", server.URL + "/nvd", "--kev-url", server.URL + "/kev", "--epss-url", server.URL + "/epss"}
+	if err := run(context.Background(), args, &out, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"osv", "nvd", "kev", "epss"} {
+		if !strings.Contains(out.String(), name+": actualizado") {
+			t.Fatal(out.String())
+		}
+	}
+	out.Reset()
+	stderr.Reset()
+	if err := run(context.Background(), []string{"scan", fixture(t), "--db", db}, &out, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Crítica") || !strings.Contains(out.String(), "OSV-TEST-1") {
+		t.Fatal(out.String())
+	}
+	if strings.Contains(stderr.String(), "espejo nvd vacio") {
+		t.Fatal(stderr.String())
+	}
+}
 func TestMirrorAndScan(t *testing.T) {
 	var archive bytes.Buffer
 	z := zip.NewWriter(&archive)
@@ -46,7 +104,7 @@ func TestMirrorAndScan(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "mirror.db")
 	target := fixture(t)
 	var out, stderr bytes.Buffer
-	if err := run(context.Background(), []string{"mirror", "update", "--db", db, "--ecosystem", "npm", "--osv-url", server.URL}, &out, &stderr); err != nil {
+	if err := run(context.Background(), []string{"mirror", "update", "--db", db, "--ecosystem", "npm", "--source", "osv", "--osv-url", server.URL}, &out, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(stderr.String(), "proyecto") {

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/hex"
 	"errors"
 	"flag"
@@ -17,12 +18,16 @@ import (
 	"time"
 
 	"github.com/Miguel7293/PiM/internal/agents/osint"
+	"github.com/Miguel7293/PiM/internal/agents/prioritize"
 	"github.com/Miguel7293/PiM/internal/agents/recon"
 	"github.com/Miguel7293/PiM/internal/agents/reporter"
 	"github.com/Miguel7293/PiM/internal/api"
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
 	"github.com/Miguel7293/PiM/internal/sources"
+	"github.com/Miguel7293/PiM/internal/sources/epss"
+	"github.com/Miguel7293/PiM/internal/sources/kev"
+	"github.com/Miguel7293/PiM/internal/sources/nvd"
 	"github.com/Miguel7293/PiM/internal/store"
 	"github.com/Miguel7293/PiM/internal/version"
 )
@@ -84,6 +89,13 @@ func mirror(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	db := f.String("db", "", "ruta de la base")
 	ecosystems := f.String("ecosystem", "Go,npm", "ecosistemas")
 	url := f.String("osv-url", "", "")
+	source := f.String("source", "osv,nvd,kev,epss", "fuentes")
+	nvdURL := f.String("nvd-url", "", "")
+	kevURL := f.String("kev-url", "", "")
+	epssURL := f.String("epss-url", "", "")
+	f.Usage = func() {
+		fmt.Fprintln(stderr, "Uso: pim mirror update [--db PATH] [--ecosystem Go,npm] [--source osv,nvd,kev,epss]")
+	}
 	if err := f.Parse(args); err != nil {
 		return err
 	}
@@ -97,20 +109,47 @@ func mirror(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 			return fmt.Errorf("ecosistema desconocido: %s", name)
 		}
 	}
+	selected := strings.Split(*source, ",")
+	seen := map[string]bool{}
+	for i, name := range selected {
+		name = strings.TrimSpace(strings.ToLower(name))
+		if name != "osv" && name != "nvd" && name != "kev" && name != "epss" {
+			return fmt.Errorf("fuente desconocida: %s", name)
+		}
+		if seen[name] {
+			return fmt.Errorf("fuente duplicada: %s", name)
+		}
+		seen[name] = true
+		selected[i] = name
+	}
 	s, err := store.Open(*db)
 	if err != nil {
 		return err
 	}
 	defer s.Close()
 	fmt.Fprintln(stderr, "Solo se descarga la base pública; no se envía ningún dato del proyecto.")
-	for _, name := range names {
+	for _, sourceName := range selected {
 		start := time.Now()
-		err := (sources.OSVBulk{BaseURL: *url}).Ingest(ctx, s, name)
-		if err != nil {
-			fmt.Fprintf(stdout, "%s: error (%s)\n", name, time.Since(start).Round(time.Millisecond))
-			return fmt.Errorf("actualizar %s: %w", name, err)
+		var err error
+		switch sourceName {
+		case "osv":
+			for _, name := range names {
+				if err = (sources.OSVBulk{BaseURL: *url}).Ingest(ctx, s, name); err != nil {
+					break
+				}
+			}
+		case "nvd":
+			err = (nvd.Client{URL: *nvdURL}).Ingest(ctx, s)
+		case "kev":
+			err = (kev.Client{URL: *kevURL}).Ingest(ctx, s)
+		case "epss":
+			err = (epss.Client{URL: *epssURL}).Ingest(ctx, s)
 		}
-		fmt.Fprintf(stdout, "%s: actualizado (%s)\n", name, time.Since(start).Round(time.Millisecond))
+		if err != nil {
+			fmt.Fprintf(stdout, "%s: error (%s)\n", sourceName, time.Since(start).Round(time.Millisecond))
+			return fmt.Errorf("actualizar %s: %w", sourceName, err)
+		}
+		fmt.Fprintf(stdout, "%s: actualizado (%s)\n", sourceName, time.Since(start).Round(time.Millisecond))
 	}
 	return nil
 }
@@ -164,8 +203,26 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	defer s.Close()
 	result := &orchestrator.Scan{ID: hex.EncodeToString(id), Target: absolute, Scope: *scope, StartedAt: time.Now().UTC(), Structure: structure, Findings: &findings.Set{}}
-	if err = orchestrator.RunSequential(ctx, result, eventSink{stderr}, osint.New(s)); err != nil {
+	if err = orchestrator.RunSequential(ctx, result, eventSink{stderr}, osint.New(s), prioritize.New(s)); err != nil {
 		return err
+	}
+	path := *db
+	if path == "" {
+		path = filepath.Join(os.Getenv("PIM_DATA_DIR"), "pim.db")
+	}
+	connection, err := sql.Open("sqlite", path)
+	if err != nil {
+		return fmt.Errorf("abrir espejos: %w", err)
+	}
+	defer connection.Close()
+	for _, table := range []string{"nvd", "kev", "epss"} {
+		var populated bool
+		if err := connection.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM "+table+" LIMIT 1)").Scan(&populated); err != nil {
+			return fmt.Errorf("consultar espejo %s: %w", table, err)
+		}
+		if !populated {
+			fmt.Fprintf(stderr, "espejo %s vacio; ejecuta \"pim mirror update\"\n", table)
+		}
 	}
 	for _, gap := range result.Findings.Gaps() {
 		if gap.Reason == "ecosystem not mirrored" {
