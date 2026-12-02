@@ -106,7 +106,8 @@ func parseGo(data []byte) (project, error) {
 				return fail()
 			}
 			seen[fields[0]] = true
-			attrs := map[string]string{}
+			// go.mod requirements are exact module versions (MVS), not ranges.
+			attrs := map[string]string{"version_source": "manifest"}
 			if words := strings.Fields(comment); len(words) > 0 && words[0] == "indirect" {
 				attrs["indirect"] = "true"
 			}

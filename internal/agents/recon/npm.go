@@ -47,7 +47,8 @@ func parseNPM(data []byte) (project, error) {
 				}
 				continue
 			}
-			p.deps = append(p.deps, dependency{name, version, map[string]string{"scope": group.scope}})
+			p.deps = append(p.deps, dependency{name, version, map[string]string{
+				"scope": group.scope, "declared": version, "version_source": "manifest"}})
 		}
 	}
 	addEntry := func(s string) error {
@@ -84,4 +85,13 @@ func parseNPM(data []byte) (project, error) {
 	}
 	sort.Strings(p.entries)
 	return p, nil
+}
+
+// withNPMLock resolves exact versions from the package-lock.json in dir, if any.
+func withNPMLock(p project, dir string) (project, error) {
+	pkgs, ok, err := readNPMLock(dir)
+	if err != nil || !ok {
+		return p, err
+	}
+	return applyNPMLock(p, pkgs), nil
 }

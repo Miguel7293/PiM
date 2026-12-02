@@ -1,0 +1,6 @@
+{
+  "name": "lockv2",
+  "workspaces": ["packages/tool"],
+  "dependencies": {"alpha": "^1.0.0", "aliased": "npm:real@^2.0.0"},
+  "devDependencies": {"beta": "^1.0.0"}
+}

@@ -1,0 +1,5 @@
+{
+  "name": "lockv1",
+  "dependencies": {"alpha": "^1.0.0", "local": "file:packages/local"},
+  "devDependencies": {"beta": "^2.0.0"}
+}

@@ -1,0 +1,203 @@
+{
+  "nodes": [
+    {
+      "id": "component:npm:lockdemo",
+      "kind": "component",
+      "label": "lockdemo",
+      "attrs": {
+        "ecosystem": "npm"
+      }
+    },
+    {
+      "id": "dependency:npm:@scope/eps@1.0.0",
+      "kind": "dependency",
+      "label": "@scope/eps",
+      "attrs": {
+        "ecosystem": "npm",
+        "indirect": "true",
+        "scope": "dev",
+        "version": "1.0.0",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "dependency:npm:alpha@1.2.5",
+      "kind": "dependency",
+      "label": "alpha",
+      "attrs": {
+        "declared": "^1.2.0",
+        "ecosystem": "npm",
+        "scope": "prod",
+        "version": "1.2.5",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "dependency:npm:beta@3.0.1",
+      "kind": "dependency",
+      "label": "beta",
+      "attrs": {
+        "declared": "^3.0.0",
+        "ecosystem": "npm",
+        "scope": "dev",
+        "version": "3.0.1",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "dependency:npm:delta@1.0.4",
+      "kind": "dependency",
+      "label": "delta",
+      "attrs": {
+        "ecosystem": "npm",
+        "indirect": "true",
+        "scope": "prod",
+        "version": "1.0.4",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "dependency:npm:gamma@1.5.0",
+      "kind": "dependency",
+      "label": "gamma",
+      "attrs": {
+        "ecosystem": "npm",
+        "indirect": "true",
+        "scope": "prod,dev",
+        "version": "1.5.0",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "dependency:npm:gamma@2.1.0",
+      "kind": "dependency",
+      "label": "gamma",
+      "attrs": {
+        "ecosystem": "npm",
+        "indirect": "true",
+        "scope": "prod",
+        "version": "2.1.0",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "dependency:npm:missing@^9.0.0",
+      "kind": "dependency",
+      "label": "missing",
+      "attrs": {
+        "declared": "^9.0.0",
+        "ecosystem": "npm",
+        "scope": "prod",
+        "version": "^9.0.0",
+        "version_source": "manifest"
+      }
+    },
+    {
+      "id": "dependency:npm:zeta@1.1.0",
+      "kind": "dependency",
+      "label": "zeta",
+      "attrs": {
+        "ecosystem": "npm",
+        "indirect": "true",
+        "scope": "prod",
+        "version": "1.1.0",
+        "version_source": "lockfile"
+      }
+    },
+    {
+      "id": "entrypoint:npm:index.js",
+      "kind": "entrypoint",
+      "label": "index.js",
+      "attrs": {
+        "ecosystem": "npm"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "component:npm:lockdemo",
+      "to": "dependency:npm:alpha@1.2.5",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod"
+      }
+    },
+    {
+      "from": "component:npm:lockdemo",
+      "to": "dependency:npm:beta@3.0.1",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "dev"
+      }
+    },
+    {
+      "from": "component:npm:lockdemo",
+      "to": "dependency:npm:missing@^9.0.0",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod"
+      }
+    },
+    {
+      "from": "component:npm:lockdemo",
+      "to": "dependency:npm:zeta@1.1.0",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod"
+      }
+    },
+    {
+      "from": "component:npm:lockdemo",
+      "to": "entrypoint:npm:index.js",
+      "kind": "exposes"
+    },
+    {
+      "from": "dependency:npm:@scope/eps@1.0.0",
+      "to": "dependency:npm:gamma@1.5.0",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod,dev"
+      }
+    },
+    {
+      "from": "dependency:npm:alpha@1.2.5",
+      "to": "dependency:npm:delta@1.0.4",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod"
+      }
+    },
+    {
+      "from": "dependency:npm:alpha@1.2.5",
+      "to": "dependency:npm:gamma@2.1.0",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod"
+      }
+    },
+    {
+      "from": "dependency:npm:beta@3.0.1",
+      "to": "dependency:npm:@scope/eps@1.0.0",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "dev"
+      }
+    },
+    {
+      "from": "dependency:npm:beta@3.0.1",
+      "to": "dependency:npm:delta@1.0.4",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod"
+      }
+    },
+    {
+      "from": "dependency:npm:delta@1.0.4",
+      "to": "dependency:npm:gamma@1.5.0",
+      "kind": "depends_on",
+      "attrs": {
+        "scope": "prod,dev"
+      }
+    }
+  ]
+}

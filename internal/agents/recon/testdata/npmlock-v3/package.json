@@ -1,0 +1,7 @@
+{
+  "name": "lockdemo",
+  "workspaces": ["packages/util"],
+  "dependencies": {"alpha": "^1.2.0", "missing": "^9.0.0"},
+  "devDependencies": {"beta": "^3.0.0"},
+  "main": "index.js"
+}

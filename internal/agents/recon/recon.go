@@ -23,9 +23,13 @@ type project struct {
 	attrs           map[string]string
 	deps            []dependency
 	entries         []string
+	// parents maps a dependency's name@version to the name@version of each
+	// dependency requiring it ("" is the component). Missing keys mean the component.
+	parents map[string][]string
 }
 
-// Scan accepts a repository root or a single manifest. It never resolves versions.
+// Scan accepts a repository root or a single manifest. npm versions come from a
+// sibling package-lock.json when present; nothing is fetched or executed.
 func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("scan %q: %w", target, err)
@@ -67,6 +71,9 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 			}
 		} else {
 			p, err = parseNPM(data)
+			if err == nil {
+				p, err = withNPMLock(p, filepath.Dir(path))
+			}
 		}
 		if err != nil {
 			return nil, fmt.Errorf("scan manifest %q: %w", path, err)
@@ -92,27 +99,43 @@ func addProject(g *graph.StructureGraph, p project) error {
 	if err := g.AddNode(graph.Node{ID: id, Kind: graph.Component, Label: p.name, Attrs: p.attrs}); err != nil {
 		return err
 	}
-	for _, d := range p.deps {
-		depID := "dependency:" + p.ecosystem + ":" + d.name + "@" + d.version
+	depID := func(key string) string { return "dependency:" + p.ecosystem + ":" + key }
+	for i := range p.deps {
+		d := &p.deps[i]
 		if d.attrs == nil {
 			d.attrs = map[string]string{}
 		}
 		d.attrs["ecosystem"] = p.ecosystem
 		d.attrs["version"] = d.version
+		to := depID(d.name + "@" + d.version)
+		if old, ok := g.Node(to); ok {
+			// Replacements can make multiple requirements share one dependency ID.
+			if old.Attrs["scope"] != d.attrs["scope"] {
+				return fmt.Errorf("conflicting dependency scopes for %q", to)
+			}
+		} else if err := g.AddNode(graph.Node{ID: to, Kind: graph.Dependency, Label: d.name, Attrs: d.attrs}); err != nil {
+			return err
+		}
+	}
+	// Edges go in a second pass: a parent dependency may come later in p.deps.
+	for _, d := range p.deps {
+		key := d.name + "@" + d.version
 		edgeAttrs := map[string]string{}
 		if scope := d.attrs["scope"]; scope != "" {
 			edgeAttrs["scope"] = scope
 		}
-		if old, ok := g.Node(depID); ok {
-			// Replacements can make multiple requirements share one dependency ID.
-			if old.Attrs["scope"] != d.attrs["scope"] {
-				return fmt.Errorf("conflicting dependency scopes for %q", depID)
-			}
-		} else if err := g.AddNode(graph.Node{ID: depID, Kind: graph.Dependency, Label: d.name, Attrs: d.attrs}); err != nil {
-			return err
+		parents, ok := p.parents[key]
+		if !ok {
+			parents = []string{""}
 		}
-		if err := g.AddEdge(graph.Edge{From: id, To: depID, Kind: graph.DependsOn, Attrs: edgeAttrs}); err != nil {
-			return err
+		for _, parent := range parents {
+			from := id
+			if parent != "" {
+				from = depID(parent)
+			}
+			if err := g.AddEdge(graph.Edge{From: from, To: depID(key), Kind: graph.DependsOn, Attrs: edgeAttrs}); err != nil {
+				return err
+			}
 		}
 	}
 	seen := map[string]bool{}

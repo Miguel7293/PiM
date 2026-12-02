@@ -32,7 +32,7 @@ func TestScanGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireNode(t, g, "component:go:example.com/demo", graph.Component, map[string]string{"ecosystem": "go", "ignored_replacements": "example.com/direct => ../local"})
-	requireNode(t, g, "dependency:go:example.com/direct@v1.2.3", graph.Dependency, map[string]string{"version": "v1.2.3", "ecosystem": "go"})
+	requireNode(t, g, "dependency:go:example.com/direct@v1.2.3", graph.Dependency, map[string]string{"version": "v1.2.3", "ecosystem": "go", "version_source": "manifest"})
 	requireNode(t, g, "dependency:go:example.com/transitive@v0.4.0", graph.Dependency, map[string]string{"indirect": "true"})
 	requireNode(t, g, "dependency:go:example.com/new@v1.1.0", graph.Dependency, map[string]string{"replaces": "example.com/old@v1.0.0"})
 	requireNode(t, g, "entrypoint:go:cmd/demo", graph.Entrypoint, nil)
@@ -65,7 +65,7 @@ func TestScanNPM(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireNode(t, g, "component:npm:demo", graph.Component, nil)
-	requireNode(t, g, "dependency:npm:alpha@^1.2.3", graph.Dependency, map[string]string{"ecosystem": "npm", "version": "^1.2.3", "scope": "prod"})
+	requireNode(t, g, "dependency:npm:alpha@^1.2.3", graph.Dependency, map[string]string{"ecosystem": "npm", "version": "^1.2.3", "scope": "prod", "version_source": "manifest", "declared": "^1.2.3"})
 	requireNode(t, g, "dependency:npm:beta@>=3 <4", graph.Dependency, map[string]string{"scope": "dev"})
 	requireNode(t, g, "dependency:npm:shared@~2.0.0", graph.Dependency, map[string]string{"scope": "prod,dev"})
 	requireNode(t, g, "entrypoint:npm:src/index.js", graph.Entrypoint, nil)
