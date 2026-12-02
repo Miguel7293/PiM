@@ -1,0 +1,359 @@
+/*
+ * Chart components. Colours come from tokens.css only: the sequential blue
+ * scale is the accent mixed into the surface, so it follows the theme. Its
+ * text colours were checked for AA on every step in both themes.
+ */
+:root,
+:root[data-theme='dark'] {
+  --chart-seq-1: color-mix(in srgb, var(--color-accent-bright) 22%, var(--color-surface));
+  --chart-seq-2: color-mix(in srgb, var(--color-accent-bright) 42%, var(--color-surface));
+  --chart-seq-3: color-mix(in srgb, var(--color-accent-bright) 64%, var(--color-surface));
+  --chart-seq-4: var(--color-accent-bright);
+  --chart-seq-text: var(--color-text-strong);
+  --chart-seq-text-4: var(--color-bg);
+}
+
+:root[data-theme='light'] {
+  --chart-seq-1: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
+  --chart-seq-2: color-mix(in srgb, var(--color-accent) 32%, var(--color-surface));
+  --chart-seq-3: color-mix(in srgb, var(--color-accent) 56%, var(--color-surface));
+  --chart-seq-4: var(--color-accent);
+  --chart-seq-text: var(--color-text-strong);
+  --chart-seq-text-4: var(--color-accent-on);
+}
+
+.pim-chart {
+  position: relative;
+  min-width: 0;
+}
+
+.pim-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.pim-chart__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.pim-chart__axis-line {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.pim-chart__guide {
+  stroke: var(--color-border);
+  stroke-dasharray: 3 4;
+}
+
+.pim-chart__tick {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.pim-chart__axis-title {
+  fill: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.pim-chart__value {
+  fill: var(--color-text-soft);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+}
+
+.pim-chart__label {
+  fill: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.pim-chart__hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.pim-chart__hit:focus {
+  outline: none;
+}
+
+.pim-chart__hit:focus-visible {
+  stroke: var(--color-focus);
+  stroke-width: 2;
+}
+
+.pim-chart__hover {
+  fill: transparent;
+}
+
+.pim-chart__hover--active {
+  fill: var(--color-surface-hover);
+}
+
+.pim-chart__zone {
+  fill: var(--color-count-bg);
+}
+
+.pim-chart__zone-label {
+  fill: var(--color-count-text);
+  font-size: 10.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.pim-chart__point {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.pim-chart__point--ring {
+  stroke: var(--color-text-strong);
+}
+
+.pim-chart__point:focus {
+  outline: none;
+}
+
+.pim-chart__point:focus-visible {
+  stroke: var(--color-focus);
+  stroke-width: 3;
+}
+
+.pim-chart__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-tooltip {
+  position: absolute;
+  z-index: 2;
+  min-width: 140px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  font-variant-numeric: tabular-nums;
+}
+
+.pim-tooltip__title {
+  font-weight: var(--weight-bold);
+  margin-bottom: 2px;
+}
+
+.pim-tooltip__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pim-tooltip__row > span:nth-child(2) {
+  color: var(--color-text-soft);
+}
+
+.pim-tooltip__value {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.pim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-soft);
+}
+
+.pim-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pim-legend__swatch {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.pim-legend__swatch--dashed {
+  width: 14px;
+  border: 1px dashed var(--color-text-muted);
+  background: transparent;
+}
+
+.pim-legend__swatch--ring {
+  border-radius: 50%;
+  border: 2px solid var(--color-text-strong);
+  background: var(--color-text-muted);
+}
+
+.pim-view-toggle {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.pim-sparkline {
+  display: block;
+  width: 100%;
+  height: 26px;
+}
+
+.pim-sparkline polyline {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pim-ring {
+  flex: none;
+}
+
+.pim-ring__track {
+  fill: none;
+  stroke: var(--color-border);
+}
+
+.pim-ring__value {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.pim-ring__text {
+  fill: var(--color-text-strong);
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pim-segbar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  min-width: 0;
+}
+
+.pim-segbar__seg {
+  border-radius: 2px;
+}
+
+.pim-segbar--empty {
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.pim-barlist {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pim-barlist__row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 28px;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.pim-barlist__id {
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+}
+
+.pim-barlist__track {
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pim-barlist__bar {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--chart-seq-2);
+}
+
+.pim-barlist__name {
+  position: relative;
+  padding-left: 6px;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pim-barlist__value {
+  text-align: right;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pim-seq-0 {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.pim-seq-1 {
+  background: var(--chart-seq-1);
+  color: var(--chart-seq-text);
+}
+
+.pim-seq-2 {
+  background: var(--chart-seq-2);
+  color: var(--chart-seq-text);
+}
+
+.pim-seq-3 {
+  background: var(--chart-seq-3);
+  color: var(--chart-seq-text);
+}
+
+.pim-seq-4 {
+  background: var(--chart-seq-4);
+  color: var(--chart-seq-text-4);
+}
+
+.pim-seq-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pim-seq-legend__steps {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.pim-seq-legend__step {
+  width: 22px;
+  height: 10px;
+  border-radius: 2px;
+}
