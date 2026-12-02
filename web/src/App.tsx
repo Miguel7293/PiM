@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { GraphsPage } from './features/graphs/GraphsPage';
+import { ReportPage } from './features/report/ReportPage';
 import { ActivityPage } from './features/scan/ActivityPage';
 import { NewScanPage } from './features/scan/NewScanPage';
 import { ScanProgressPage } from './features/scan/ScanProgressPage';
@@ -8,7 +9,6 @@ import { I18nProvider } from './i18n/I18nProvider';
 import { AppLayout } from './layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { FindingsPage } from './pages/FindingsPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProjectProvider } from './project/ProjectProvider';
 import { SessionGate } from './session/SessionGate';
 import { ThemeProvider } from './theme/ThemeProvider';
@@ -25,7 +25,7 @@ export function App() {
                 <Route index element={<DashboardPage />} />
                 <Route path="findings" element={<FindingsPage />} />
                 <Route path="paths" element={<GraphsPage />} />
-                <Route path="reports" element={<PlaceholderPage title="reports.title" subtitle="reports.subtitle" />} />
+                <Route path="reports" element={<ReportPage />} />
                 <Route path="scans/new" element={<NewScanPage />} />
                 <Route path="activity" element={<ActivityPage />} />
                 <Route path="activity/:id" element={<ScanProgressPage />} />
