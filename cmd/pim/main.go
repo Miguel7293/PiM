@@ -72,7 +72,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		if len(args) != 1 {
 			return fmt.Errorf("version: argumentos inesperados")
 		}
-		_, err := fmt.Fprintln(stdout, version.Version)
+		_, err := fmt.Fprintf(stdout, "version: %s\ncommit: %s\ndate: %s\n", version.Version, version.Commit, version.Date)
 		return err
 	case "mirror":
 		if len(args) < 2 || args[1] != "update" {

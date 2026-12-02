@@ -1,0 +1,11 @@
+.git
+.gitignore
+dist
+web/node_modules
+web/dist
+.env
+.env.*
+data
+*.db
+*.sqlite
+*.sqlite3
