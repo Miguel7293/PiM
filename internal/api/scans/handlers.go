@@ -327,8 +327,8 @@ func (s *Service) report(w http.ResponseWriter, r *http.Request, id string) {
 	if lang == "" {
 		lang = reporter.ES
 	}
-	if format != "md" && format != "json" {
-		WriteError(w, http.StatusBadRequest, `format must be "md" or "json"`)
+	if format != "md" && format != "json" && format != "html" {
+		WriteError(w, http.StatusBadRequest, `format must be "md", "json" or "html"`)
 		return
 	}
 	if lang != reporter.ES && lang != reporter.EN {
@@ -351,7 +351,10 @@ func (s *Service) report(w http.ResponseWriter, r *http.Request, id string) {
 	}
 	var out bytes.Buffer
 	contentType := "text/markdown; charset=utf-8"
-	if format == "json" {
+	if format == "html" {
+		contentType = "text/html; charset=utf-8"
+		err = reporter.WriteHTML(&out, scan, lang)
+	} else if format == "json" {
 		contentType = "application/json; charset=utf-8"
 		err = reporter.WriteJSONLang(&out, scan, lang)
 	} else {
@@ -362,6 +365,9 @@ func (s *Service) report(w http.ResponseWriter, r *http.Request, id string) {
 		return
 	}
 	w.Header().Set("Content-Type", contentType)
+	if format == "html" {
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="pim-report-%s.html"`, id))
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(out.Bytes())
 }

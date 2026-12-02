@@ -55,7 +55,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -202,7 +202,7 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if *lang != "es" && *lang != "en" {
 		return fmt.Errorf("%w: idioma desconocido: %s", errUsage, *lang)
 	}
-	if *format != "md" && *format != "json" {
+	if *format != "md" && *format != "json" && *format != "html" {
 		return fmt.Errorf("formato desconocido: %s", *format)
 	}
 	absolute, err := filepath.Abs(target)
@@ -286,6 +286,12 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		}
 		defer file.Close()
 		stdout = file
+	}
+	if *format == "html" {
+		if *out == "" {
+			fmt.Fprintln(stderr, "el informe HTML se escribe en stdout")
+		}
+		return reporter.WriteHTML(stdout, result, reporter.Lang(*lang))
 	}
 	if *format == "json" {
 		var report bytes.Buffer
