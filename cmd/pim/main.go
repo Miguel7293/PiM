@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -17,12 +19,16 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Miguel7293/PiM/internal/agents/attackgraph"
 	"github.com/Miguel7293/PiM/internal/agents/osint"
 	"github.com/Miguel7293/PiM/internal/agents/prioritize"
 	"github.com/Miguel7293/PiM/internal/agents/recon"
 	"github.com/Miguel7293/PiM/internal/agents/reporter"
+	"github.com/Miguel7293/PiM/internal/agents/verifier"
 	"github.com/Miguel7293/PiM/internal/api"
 	"github.com/Miguel7293/PiM/internal/findings"
+	"github.com/Miguel7293/PiM/internal/graph"
+	"github.com/Miguel7293/PiM/internal/models"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
 	"github.com/Miguel7293/PiM/internal/sources"
 	"github.com/Miguel7293/PiM/internal/sources/epss"
@@ -47,7 +53,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json] [--out ARCHIVO]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json] [--out ARCHIVO] [--models ARCHIVO]\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -173,6 +179,7 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	scope := f.String("scope", "", "alcance")
 	format := f.String("format", "md", "formato")
 	out := f.String("out", "", "archivo de salida")
+	modelFile := f.String("models", os.Getenv("PIM_MODELS"), "configuracion de modelos")
 	if err := f.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -203,7 +210,29 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	defer s.Close()
 	result := &orchestrator.Scan{ID: hex.EncodeToString(id), Target: absolute, Scope: *scope, StartedAt: time.Now().UTC(), Structure: structure, Findings: &findings.Set{}}
-	if err = orchestrator.RunSequential(ctx, result, eventSink{stderr}, osint.New(s), prioritize.New(s)); err != nil {
+	var model models.Model
+	if *modelFile != "" {
+		file, err := os.Open(*modelFile)
+		if err != nil {
+			return fmt.Errorf("abrir configuracion de modelos: %w", err)
+		}
+		cfg, err := models.LoadConfig(file)
+		file.Close()
+		if err != nil {
+			return fmt.Errorf("configuracion de modelos: %w", err)
+		}
+		registry, err := models.NewRegistry(cfg, models.RegistryOptions{})
+		if err != nil {
+			return fmt.Errorf("configuracion de modelos: %w", err)
+		}
+		model = registry.For("verifier")
+	}
+	// These tactics are the transitions supported by the attackgraph agent.
+	reviewable := []string{"TA0001", "TA0006", "TA0004", "TA0005", "TA0112", "TA0002", "TA0009", "TA0010", "TA0040"}
+	pipeline := orchestrator.Pipeline{Collectors: []orchestrator.Agent{osint.New(s), prioritize.New(s)}, Analyzer: attackgraph.New(), Verifier: verifier.New(model), Paths: func(s *orchestrator.Scan) []graph.AttackPath {
+		return attackgraph.Paths(s, attackgraph.DefaultMaxPaths, attackgraph.DefaultMaxLen)
+	}, Reviewable: reviewable}
+	if err = pipeline.Run(ctx, result, eventSink{stderr}); err != nil {
 		return err
 	}
 	path := *db
@@ -239,7 +268,26 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		stdout = file
 	}
 	if *format == "json" {
-		return reporter.WriteJSON(stdout, result)
+		var report bytes.Buffer
+		if err := reporter.WriteJSON(&report, result); err != nil {
+			return err
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(report.Bytes(), &fields); err != nil {
+			return fmt.Errorf("leer informe: %w", err)
+		}
+		paths, err := json.Marshal(result.Paths)
+		if err != nil {
+			return fmt.Errorf("serializar rutas: %w", err)
+		}
+		coverage, err := json.Marshal(result.Coverage)
+		if err != nil {
+			return fmt.Errorf("serializar cobertura: %w", err)
+		}
+		fields["paths"], fields["coverage"] = paths, coverage
+		encoder := json.NewEncoder(stdout)
+		encoder.SetIndent("", "  ")
+		return encoder.Encode(fields)
 	}
 	return reporter.WriteMarkdown(stdout, result)
 }
