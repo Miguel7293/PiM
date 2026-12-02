@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { GraphsPage } from './features/graphs/GraphsPage';
 import { ActivityPage } from './features/scan/ActivityPage';
 import { NewScanPage } from './features/scan/NewScanPage';
 import { ScanProgressPage } from './features/scan/ScanProgressPage';
@@ -23,7 +24,7 @@ export function App() {
               <Route element={<AppLayout />}>
                 <Route index element={<DashboardPage />} />
                 <Route path="findings" element={<FindingsPage />} />
-                <Route path="paths" element={<PlaceholderPage title="paths.title" subtitle="paths.subtitle" />} />
+                <Route path="paths" element={<GraphsPage />} />
                 <Route path="reports" element={<PlaceholderPage title="reports.title" subtitle="reports.subtitle" />} />
                 <Route path="scans/new" element={<NewScanPage />} />
                 <Route path="activity" element={<ActivityPage />} />
