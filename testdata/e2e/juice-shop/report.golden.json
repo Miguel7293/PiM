@@ -53,6 +53,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1539",
           "name": "Steal Web Session Cookie"
         },
@@ -181,6 +186,11 @@
           "framework": "ATTACK",
           "id": "T1036.001",
           "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -315,6 +325,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1564.009",
           "name": "Resource Forking"
         },
@@ -400,6 +415,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-444",
           "name": "Inconsistent Interpretation of HTTP Requests"
@@ -471,6 +491,11 @@
         "priority": 56.6
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1574.010",
@@ -547,6 +572,11 @@
         "priority": 55.4
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-1289",
@@ -632,6 +662,11 @@
           "framework": "ATTACK",
           "id": "T1134.001",
           "name": "Token Impersonation/Theft"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -781,6 +816,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1553.002",
           "name": "Code Signing"
         },
@@ -876,6 +916,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-295",
           "name": "Improper Certificate Validation"
@@ -965,6 +1010,11 @@
           "framework": "ATTACK",
           "id": "T1134.001",
           "name": "Token Impersonation/Theft"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -1103,6 +1153,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-331",
           "name": "Insufficient Entropy"
@@ -1195,6 +1250,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1564.009",
           "name": "Resource Forking"
         },
@@ -1283,6 +1343,11 @@
           "framework": "ATTACK",
           "id": "T1027.009",
           "name": "Embedded Payloads"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -1396,6 +1461,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
@@ -1465,6 +1535,11 @@
           "framework": "ATTACK",
           "id": "T1036.001",
           "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -1554,6 +1629,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1553.002",
           "name": "Code Signing"
         },
@@ -1634,6 +1714,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
@@ -1709,6 +1794,11 @@
         "priority": 46.5
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1499",
@@ -1799,6 +1889,11 @@
           "framework": "ATTACK",
           "id": "T1185",
           "name": "Browser Session Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -1933,6 +2028,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1548",
           "name": "Abuse Elevation Control Mechanism"
         },
@@ -2048,6 +2148,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
@@ -2113,6 +2218,11 @@
         "priority": 45.5
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -2240,6 +2350,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -2305,6 +2420,11 @@
         "priority": 45.4
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-1284",
@@ -2376,6 +2496,11 @@
         "priority": 45.3
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -2509,6 +2634,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1498.001",
           "name": "Direct Network Flood"
         },
@@ -2640,6 +2770,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1498.001",
           "name": "Direct Network Flood"
         },
@@ -2760,6 +2895,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -2825,6 +2965,11 @@
         "priority": 45.2
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1499",
@@ -2908,6 +3053,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1499",
           "name": "Endpoint Denial of Service"
         },
@@ -2988,6 +3138,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-835",
           "name": "Loop with Unreachable Exit Condition"
@@ -3053,6 +3208,11 @@
         "priority": 45.2
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -3176,6 +3336,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1498.001",
           "name": "Direct Network Flood"
         },
@@ -3282,6 +3447,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1499",
           "name": "Endpoint Denial of Service"
         },
@@ -3361,6 +3531,11 @@
         "priority": 45.2
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1499",
@@ -3443,6 +3618,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-401",
           "name": "Missing Release of Memory after Effective Lifetime"
@@ -3515,6 +3695,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-787",
           "name": "Out-of-bounds Write"
@@ -3586,6 +3771,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-704",
           "name": "Incorrect Type Conversion or Cast"
@@ -3651,6 +3841,11 @@
         "priority": 45.2
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1574.010",
@@ -3728,6 +3923,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-347",
           "name": "Improper Verification of Cryptographic Signature"
@@ -3798,6 +3998,11 @@
         "priority": 45.1
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -3940,6 +4145,11 @@
           "name": "Data from Local System"
         },
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CAPEC",
           "id": "CAPEC-204",
           "name": "Lifting Sensitive Data Embedded in Cache"
@@ -4011,6 +4221,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -4081,6 +4296,11 @@
         "priority": 45.1
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-754",
@@ -4155,6 +4375,11 @@
           "framework": "ATTACK",
           "id": "T1036.001",
           "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -4322,6 +4547,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1547.009",
           "name": "Shortcut Modification"
         },
@@ -4433,6 +4663,11 @@
           "framework": "ATTACK",
           "id": "T1027.009",
           "name": "Embedded Payloads"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -4550,6 +4785,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1547.009",
           "name": "Shortcut Modification"
         },
@@ -4653,6 +4893,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
@@ -4727,6 +4972,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
@@ -4786,6 +5036,11 @@
         "priority": 43.1
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1499",
@@ -4863,6 +5118,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
@@ -4932,6 +5192,11 @@
         "priority": 42.6
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -5057,6 +5322,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-158",
           "name": "Improper Neutralization of Null Byte or NUL Character"
@@ -5116,6 +5386,11 @@
         "priority": 41.6
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-918",
@@ -5187,6 +5462,11 @@
         "priority": 39.9
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1574.010",
@@ -5275,6 +5555,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1574.010",
           "name": "Services File Permissions Weakness"
         },
@@ -5350,6 +5635,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-444",
           "name": "Inconsistent Interpretation of HTTP Requests"
@@ -5424,6 +5714,11 @@
           "framework": "ATTACK",
           "id": "T1027",
           "name": "Obfuscated Files or Information"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -5530,6 +5825,11 @@
           "framework": "ATTACK",
           "id": "T1185",
           "name": "Browser Session Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -5659,6 +5959,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1548",
           "name": "Abuse Elevation Control Mechanism"
         },
@@ -5768,6 +6073,11 @@
         "priority": 38
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -5911,6 +6221,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1547.009",
           "name": "Shortcut Modification"
         },
@@ -6026,6 +6341,11 @@
           "name": "Obfuscated Files or Information"
         },
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CAPEC",
           "id": "CAPEC-267",
           "name": "Leverage Alternate Encoding"
@@ -6112,6 +6432,11 @@
           "name": "Obfuscated Files or Information"
         },
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CAPEC",
           "id": "CAPEC-267",
           "name": "Leverage Alternate Encoding"
@@ -6188,6 +6513,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
@@ -6253,6 +6583,11 @@
         "priority": 37.1
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-79",
@@ -6325,6 +6660,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
@@ -6395,6 +6735,11 @@
         "priority": 36.8
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-22",
@@ -6467,6 +6812,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
@@ -6537,6 +6887,11 @@
         "priority": 36.7
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-79",
@@ -6609,6 +6964,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -6680,6 +7040,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-27",
           "name": "Path Traversal: 'dir/../../filename'"
@@ -6745,6 +7110,11 @@
         "priority": 35.5
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-93",
@@ -6816,6 +7186,11 @@
         "priority": 35.5
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-176",
@@ -6898,6 +7273,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
@@ -6968,6 +7348,11 @@
         "priority": 34.2
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1499",
@@ -7045,6 +7430,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
@@ -7116,6 +7506,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
@@ -7180,6 +7575,13 @@
         "epss": 0.01977,
         "priority": 32.6
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -7240,6 +7642,11 @@
         "priority": 32.5
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-79",
@@ -7312,6 +7719,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
@@ -7381,6 +7793,13 @@
         "epss": 0.01775,
         "priority": 32.5
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -7450,6 +7869,11 @@
           "framework": "ATTACK",
           "id": "T1027.009",
           "name": "Embedded Payloads"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "ATTACK",
@@ -7559,6 +7983,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1574.006",
           "name": "Dynamic Linker Hijacking"
         },
@@ -7664,6 +8093,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -7734,6 +8168,11 @@
         "priority": 32
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1574.010",
@@ -7816,6 +8255,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -7886,6 +8330,11 @@
         "priority": 32
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1499",
@@ -7968,6 +8417,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
@@ -8039,6 +8493,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-835",
           "name": "Loop with Unreachable Exit Condition"
@@ -8108,6 +8567,11 @@
           "framework": "ATTACK",
           "id": "T1070",
           "name": "Indicator Removal"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "CAPEC",
@@ -8186,6 +8650,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
@@ -8255,6 +8724,11 @@
           "framework": "ATTACK",
           "id": "T1070",
           "name": "Indicator Removal"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
         },
         {
           "framework": "CAPEC",
@@ -8328,6 +8802,13 @@
       "score": {
         "priority": 30
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -8372,6 +8853,13 @@
       "score": {
         "priority": 30
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -8416,6 +8904,13 @@
       "score": {
         "priority": 30
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -8460,6 +8955,13 @@
       "score": {
         "priority": 30
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -8504,6 +9006,13 @@
       "score": {
         "priority": 30
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -8548,6 +9057,13 @@
       "score": {
         "priority": 30
       },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -8596,6 +9112,11 @@
         "priority": 28.3
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-116",
@@ -8668,6 +9189,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
@@ -8738,6 +9264,11 @@
         "priority": 22.4
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "ATTACK",
           "id": "T1498.001",
@@ -8860,6 +9391,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-367",
           "name": "Time-of-check Time-of-use (TOCTOU) Race Condition"
@@ -8925,6 +9461,11 @@
         "priority": 22.3
       },
       "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
         {
           "framework": "CWE",
           "id": "CWE-183",
@@ -8997,6 +9538,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-444",
           "name": "Inconsistent Interpretation of HTTP Requests"
@@ -9068,6 +9614,11 @@
       },
       "techniques": [
         {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-705",
           "name": "Incorrect Control Flow Scoping"
@@ -9124,6 +9675,13 @@
       "summary": "Command Injection in marsdb",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -9163,6 +9721,13 @@
       "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -9202,6 +9767,13 @@
       "summary": "Moderate severity vulnerability that affects moment",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -9241,6 +9813,13 @@
       "summary": "Duplicate Advisory: ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -9280,6 +9859,13 @@
       "summary": "Duplicate Advisory: uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -9319,6 +9905,13 @@
       "summary": "Out-of-bounds Read in base64url",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
       "evidence": [
         {
           "kind": "advisory",
@@ -12482,7 +13075,888 @@
       "agent": "osint"
     }
   ],
-  "paths": [],
+  "paths": [
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-141",
+            "finding": "bd581809b252f190726950fb3f88bbd1",
+            "tactic": "TA0009",
+            "technique": "T1557.002"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-141",
+            "finding": "fe48a667b3a60d24f4d8c1904f5f5fbe",
+            "tactic": "TA0009",
+            "technique": "T1557.002"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-204",
+            "finding": "4009475001a452b48ae9e851ceeddad8",
+            "tactic": "TA0009",
+            "technique": "T1005"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-593",
+            "finding": "1edc7f026339ca3bcb76dff9900b4473",
+            "tactic": "TA0009",
+            "technique": "T1185"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-593",
+            "finding": "523276a756d627f1df0b7097b0d334a1",
+            "tactic": "TA0009",
+            "technique": "T1185"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-593",
+            "finding": "67cf7d2a55837ff048d148ed5bb29156",
+            "tactic": "TA0009",
+            "technique": "T1185"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-593",
+            "finding": "6f6b33b77725ef23c5c7e3b4c8700a0f",
+            "tactic": "TA0009",
+            "technique": "T1185"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-647",
+            "finding": "ecac2a012a2b4c75f70e2abd8f09203a",
+            "tactic": "TA0009",
+            "technique": "T1005"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-94",
+            "finding": "1edc7f026339ca3bcb76dff9900b4473",
+            "tactic": "TA0009",
+            "technique": "T1557"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-94",
+            "finding": "523276a756d627f1df0b7097b0d334a1",
+            "tactic": "TA0009",
+            "technique": "T1557"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-94",
+            "finding": "67cf7d2a55837ff048d148ed5bb29156",
+            "tactic": "TA0009",
+            "technique": "T1557"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-94",
+            "finding": "6f6b33b77725ef23c5c7e3b4c8700a0f",
+            "tactic": "TA0009",
+            "technique": "T1557"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:data"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:data",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-94",
+            "finding": "fe48a667b3a60d24f4d8c1904f5f5fbe",
+            "tactic": "TA0009",
+            "technique": "T1557"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "103b880f33668d90bbbc4ccf28ab3bbb",
+            "tactic": "TA0040",
+            "technique": "T1498.001"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "103b880f33668d90bbbc4ccf28ab3bbb",
+            "tactic": "TA0040",
+            "technique": "T1499"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "46fd383ecbe6dfc1a60b887be07392a2",
+            "tactic": "TA0040",
+            "technique": "T1498.001"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "95765c662bdbbb6adaa1cc02a1bec4b5",
+            "tactic": "TA0040",
+            "technique": "T1498.001"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "95765c662bdbbb6adaa1cc02a1bec4b5",
+            "tactic": "TA0040",
+            "technique": "T1499"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "a2b2efef397cfa4b256d69d18426c875",
+            "tactic": "TA0040",
+            "technique": "T1498.001"
+          }
+        }
+      ],
+      "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "a2b2efef397cfa4b256d69d18426c875",
+            "tactic": "TA0040",
+            "technique": "T1499"
+          }
+        }
+      ],
+      "priority": 62.1
+    }
+  ],
   "coverage": {
     "tactics": [
       {
@@ -12501,7 +13975,7 @@
         "id": "TA0001",
         "name": "Initial Access",
         "reviewed": true,
-        "findings": 0
+        "findings": 113
       },
       {
         "id": "TA0002",

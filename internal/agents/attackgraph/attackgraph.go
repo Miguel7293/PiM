@@ -23,6 +23,16 @@
 //
 // Stealth and Defense Impairment are the tactics ATT&CK split Defense Evasion
 // into. Other tactics have no transition and are ignored.
+//
+// Initial Access has a second basis that does not go through a CWE. A finding
+// that is supported (not merely a candidate) on a production dependency which
+// an entry-point-exposing component reaches in the structure graph describes a
+// vulnerable dependency running inside a public-facing application: the typical
+// case of T1190, Exploit Public-Facing Application. Such a finding adds a
+// none -> foothold step with technique T1190 and Attrs["basis"]="exposed
+// dependency", which tells it apart from the Initial Access steps derived from
+// a CWE. This exists because library CWEs almost never map to Initial Access
+// on their own, so without it no path could ever leave state:none.
 package attackgraph
 
 import (
@@ -52,6 +62,17 @@ const (
 	DefaultMaxLen   = 6
 )
 
+// TechniqueInitialAccess (T1190, Exploit Public-Facing Application) labels the
+// none -> foothold step added for an exposed production dependency; it belongs
+// to the Initial Access tactic (TA0001).
+const TechniqueInitialAccess = "T1190"
+
+const (
+	tacticInitialAccess = "TA0001"
+	nameInitialAccess   = "Exploit Public-Facing Application"
+	basisExposed        = "exposed dependency"
+)
+
 var states = []graph.Node{
 	{ID: StateNone, Kind: graph.AttackState, Label: "Internet, no access"},
 	{ID: StateFoothold, Kind: graph.AttackState, Label: "Initial access to the application"},
@@ -63,6 +84,10 @@ var states = []graph.Node{
 
 type transition struct{ from, to string }
 
+// transitions maps an ATT&CK tactic to the state changes it enables. The
+// none -> foothold change of Initial Access (TA0001) is also added directly,
+// without a tactic lookup, for an exposed production dependency (see Run and
+// the package comment on T1190).
 var transitions = map[string][]transition{
 	"TA0001": {{StateNone, StateFoothold}},
 	"TA0006": {{StateFoothold, StatePrivileged}},
@@ -107,12 +132,28 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 			return fmt.Errorf("attackgraph: %w", err)
 		}
 	}
+	exposed := exposedDeps(scan.Structure)
 	for _, f := range scan.Findings.All() {
 		if err := ctx.Err(); err != nil {
 			return fmt.Errorf("attackgraph: %w", err)
 		}
 		if f.Status == findings.Unsupported || devOnly(scan.Structure, f.ComponentID) {
 			continue
+		}
+		var used []findings.Technique
+		// Initial access by exposure: a supported finding on a production
+		// dependency that a public-facing component reaches is T1190. This is
+		// independent of any CWE, so it is added before the CWE-derived steps.
+		if f.Status == findings.Supported && exposed[f.ComponentID] {
+			if err := g.AddEdge(graph.Edge{From: StateNone, To: StateFoothold, Kind: graph.AttackStep, Attrs: map[string]string{
+				"technique": TechniqueInitialAccess,
+				"tactic":    tacticInitialAccess,
+				"finding":   f.ID,
+				"basis":     basisExposed,
+			}}); err != nil {
+				return fmt.Errorf("attackgraph: %w", err)
+			}
+			used = append(used, findings.Technique{Framework: findings.ATTACK, ID: TechniqueInitialAccess, Name: nameInitialAccess})
 		}
 		var cwes []string
 		for _, t := range f.Techniques {
@@ -124,11 +165,12 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 			if err := scan.Findings.AddGap(findings.Gap{ComponentID: f.ComponentID, Agent: a.Name(), Reason: "no CWE to map"}); err != nil {
 				return fmt.Errorf("attackgraph: %w", err)
 			}
-			continue
-		}
-		used, err := addSteps(g, f.ID, cwes)
-		if err != nil {
-			return fmt.Errorf("attackgraph: finding %s: %w", f.ID, err)
+		} else {
+			steps, err := addSteps(g, f.ID, cwes)
+			if err != nil {
+				return fmt.Errorf("attackgraph: finding %s: %w", f.ID, err)
+			}
+			used = append(used, steps...)
 		}
 		if len(used) == 0 {
 			continue
@@ -161,6 +203,44 @@ func Paths(scan *orchestrator.Scan, maxPaths, maxLen int) []graph.AttackPath {
 		}
 	}
 	return scan.Attack.Paths(maxPaths, maxLen, func(e graph.Edge) float64 { return prio[e.Attrs["finding"]] })
+}
+
+// exposedDeps returns the set of dependency node IDs that a component exposing
+// at least one entrypoint reaches through depends_on edges. These are the
+// dependencies that run behind a public-facing entry point, transitive
+// dependencies included. It never returns nil.
+func exposedDeps(structure *graph.StructureGraph) map[string]bool {
+	reached := map[string]bool{}
+	if structure == nil {
+		return reached
+	}
+	exposing := map[string]bool{}
+	dependsOn := map[string][]string{}
+	for _, e := range structure.Edges() {
+		switch e.Kind {
+		case graph.Exposes:
+			if n, ok := structure.Node(e.To); ok && n.Kind == graph.Entrypoint {
+				exposing[e.From] = true
+			}
+		case graph.DependsOn:
+			dependsOn[e.From] = append(dependsOn[e.From], e.To)
+		}
+	}
+	stack := make([]string, 0, len(exposing))
+	for c := range exposing {
+		stack = append(stack, c)
+	}
+	for len(stack) > 0 {
+		from := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for _, to := range dependsOn[from] {
+			if !reached[to] {
+				reached[to] = true
+				stack = append(stack, to)
+			}
+		}
+	}
+	return reached
 }
 
 // devOnly reports whether the component is a dependency used only in

@@ -242,6 +242,79 @@ func TestMalformedManifests(t *testing.T) {
 		}
 	}
 }
+func TestNodeScriptFile(t *testing.T) {
+	valid := map[string]string{
+		"node build/app":                      "build/app",
+		"node build/app.js":                   "build/app.js",
+		"node --enable-source-maps build/app": "build/app",
+		"node   src/server.js --port 3000":    "src/server.js",
+		"npm run build && node build/app":     "build/app",
+		"tsc && node dist":                    "dist",
+	}
+	for script, want := range valid {
+		if got, ok := nodeScriptFile(script); !ok || got != want {
+			t.Errorf("nodeScriptFile(%q) = %q,%v; want %q,true", script, got, ok, want)
+		}
+	}
+	ignored := []string{
+		"",
+		"npm run build:server",
+		"ts-node app.ts",
+		"nodemon app.js",
+		`concurrently --kill-others "tsx app.ts" "cd frontend && npm start"`,
+		"node",
+		"node --inspect",
+		"NODE_ENV=production node app.js", // an env prefix hides node
+	}
+	for _, script := range ignored {
+		if got, ok := nodeScriptFile(script); ok {
+			t.Errorf("nodeScriptFile(%q) = %q,true; want ignored", script, got)
+		}
+	}
+}
+
+func TestNPMScriptEntrypoints(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "package.json", `{"name":"svc","dependencies":{"express":"^4"},`+
+		`"scripts":{"start":"node build/app","serve":"node --watch src/server.js","test":"node test.js"}}`)
+	g, err := Scan(context.Background(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireNode(t, g, "entrypoint:npm:build/app", graph.Entrypoint, map[string]string{"ecosystem": "npm", "source": "scripts.start"})
+	requireNode(t, g, "entrypoint:npm:src/server.js", graph.Entrypoint, map[string]string{"source": "scripts.serve"})
+	if _, ok := g.Node("entrypoint:npm:test.js"); ok {
+		t.Fatal("only start and serve scripts become entrypoints")
+	}
+}
+
+func TestNPMMainBeatsScriptEntrypoint(t *testing.T) {
+	root := t.TempDir()
+	// A declared main and a start script that run the same file collapse to one
+	// entrypoint, and the explicit main wins (no script source attribute).
+	writeFixture(t, root, "package.json", `{"name":"svc","main":"build/app","scripts":{"start":"node build/app"}}`)
+	g, err := Scan(context.Background(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, ok := g.Node("entrypoint:npm:build/app")
+	if !ok {
+		t.Fatal("missing entrypoint")
+	}
+	if _, has := n.Attrs["source"]; has {
+		t.Fatalf("main entrypoint should carry no source: %+v", n.Attrs)
+	}
+	count := 0
+	for _, e := range g.Edges() {
+		if e.Kind == graph.Exposes {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatalf("exposes edges = %d, want 1", count)
+	}
+}
+
 func TestGoQuotedPathsAndReplacements(t *testing.T) {
 	input := "module \"example/app\" // comment\nrequire (\n\"example/a\" v1.0.0 // indirect\nexample/b v2.0.0\n)\nreplace (\nexample/a => example/fork v3.0.0\nexample/a v1.0.0 => example/specific v4.0.0\nexample/b v1.0.0 => example/unused v5.0.0\n)\n"
 	p, err := parseGo([]byte(input))

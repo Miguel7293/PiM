@@ -179,6 +179,116 @@ func TestRunFixture(t *testing.T) {
 	}
 }
 
+// TestInitialAccessExposedDependency covers the T1190 step added for a
+// supported finding on an exposed production dependency, and the cases that
+// must not add it: a candidate finding, a dev dependency, and a production
+// dependency whose component exposes no entry point.
+func TestInitialAccessExposedDependency(t *testing.T) {
+	s := &graph.StructureGraph{}
+	for _, n := range []graph.Node{
+		{ID: "app", Kind: graph.Component, Label: "app"},
+		{ID: "lib", Kind: graph.Component, Label: "lib"},
+		{ID: "entry", Kind: graph.Entrypoint, Label: "server.js"},
+		{ID: "dep:prod", Kind: graph.Dependency, Label: "prod", Attrs: map[string]string{"scope": "prod"}},
+		{ID: "dep:trans", Kind: graph.Dependency, Label: "trans", Attrs: map[string]string{"scope": "prod"}},
+		{ID: "dep:dev", Kind: graph.Dependency, Label: "dev", Attrs: map[string]string{"scope": "dev"}},
+		{ID: "dep:noentry", Kind: graph.Dependency, Label: "noentry", Attrs: map[string]string{"scope": "prod"}},
+	} {
+		if err := s.AddNode(n); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, e := range []graph.Edge{
+		{From: "app", To: "entry", Kind: graph.Exposes},
+		{From: "app", To: "dep:prod", Kind: graph.DependsOn},
+		{From: "app", To: "dep:dev", Kind: graph.DependsOn},
+		{From: "dep:prod", To: "dep:trans", Kind: graph.DependsOn}, // transitive, still exposed
+		{From: "lib", To: "dep:noentry", Kind: graph.DependsOn},    // lib exposes nothing
+	} {
+		if err := s.AddEdge(e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	set := &findings.Set{}
+	// id -> whether it must gain a T1190 initial-access step.
+	cases := []struct {
+		id        string
+		component string
+		status    findings.Status
+		want      bool
+	}{
+		{"F-SUP-PROD", "dep:prod", findings.Supported, true},
+		{"F-SUP-TRANS", "dep:trans", findings.Supported, true},
+		{"F-CAND-PROD", "dep:prod", findings.Candidate, false},
+		{"F-SUP-DEV", "dep:dev", findings.Supported, false},
+		{"F-SUP-NOENTRY", "dep:noentry", findings.Supported, false},
+	}
+	for _, c := range cases {
+		if err := set.Add(findings.Finding{ID: c.id, ComponentID: c.component, VulnID: c.id, Severity: findings.High,
+			Status: c.status, Agent: "osint", Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "OSV", Detail: c.id}}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	scan := &orchestrator.Scan{ID: "scan", Structure: s, Findings: set}
+	if err := New().Run(context.Background(), scan); err != nil {
+		t.Fatal(err)
+	}
+
+	gotEdge := map[string]bool{}
+	for _, e := range scan.Attack.Edges() {
+		if e.From != StateNone || e.To != StateFoothold {
+			continue
+		}
+		if e.Attrs["basis"] != basisExposed {
+			t.Fatalf("initial-access step without basis: %+v", e)
+		}
+		if e.Attrs["technique"] != TechniqueInitialAccess || e.Attrs["tactic"] != tacticInitialAccess {
+			t.Fatalf("unexpected initial-access step: %+v", e)
+		}
+		gotEdge[e.Attrs["finding"]] = true
+	}
+	for _, c := range cases {
+		if gotEdge[c.id] != c.want {
+			t.Errorf("%s: T1190 edge = %v, want %v", c.id, gotEdge[c.id], c.want)
+		}
+		f, ok := findByID(scan.Findings.All(), c.id)
+		if !ok {
+			t.Fatalf("missing finding %s", c.id)
+		}
+		if hasTechnique(f, TechniqueInitialAccess) != c.want {
+			t.Errorf("%s: T1190 technique = %v, want %v", c.id, hasTechnique(f, TechniqueInitialAccess), c.want)
+		}
+	}
+
+	// A second run adds no duplicate T1190 technique.
+	before, _ := scan.Findings.MarshalJSON()
+	if err := New().Run(context.Background(), scan); err != nil {
+		t.Fatal(err)
+	}
+	after, _ := scan.Findings.MarshalJSON()
+	if !bytes.Equal(before, after) {
+		t.Fatal("second run changed findings")
+	}
+}
+
+func findByID(all []findings.Finding, id string) (findings.Finding, bool) {
+	for _, f := range all {
+		if f.ID == id {
+			return f, true
+		}
+	}
+	return findings.Finding{}, false
+}
+
+func hasTechnique(f findings.Finding, id string) bool {
+	for _, t := range f.Techniques {
+		if t.Framework == findings.ATTACK && t.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
 func TestDeterministic(t *testing.T) {
 	var want []byte
 	rng := rand.New(rand.NewSource(1))

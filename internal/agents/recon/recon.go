@@ -18,11 +18,18 @@ type dependency struct {
 	name, version string
 	attrs         map[string]string
 }
+
+// entrypoint is a path the component exposes. source records how it was
+// discovered: "" for a Go main package or an npm "main"/"bin" field, or
+// "scripts.<name>" for an npm script that launches a file with node.
+type entrypoint struct {
+	path, source string
+}
 type project struct {
 	name, ecosystem string
 	attrs           map[string]string
 	deps            []dependency
-	entries         []string
+	entries         []entrypoint
 	// parents maps a dependency's name@version to the name@version of each
 	// dependency requiring it ("" is the component). Missing keys mean the component.
 	parents map[string][]string
@@ -67,7 +74,11 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 		if filepath.Base(path) == "go.mod" {
 			p, err = parseGo(data)
 			if err == nil {
-				p.entries, err = goEntrypoints(ctx, filepath.Dir(path))
+				var paths []string
+				paths, err = goEntrypoints(ctx, filepath.Dir(path))
+				for _, entry := range paths {
+					p.entries = append(p.entries, entrypoint{path: entry})
+				}
 			}
 		} else {
 			p, err = parseNPM(data)
@@ -140,12 +151,16 @@ func addProject(g *graph.StructureGraph, p project) error {
 	}
 	seen := map[string]bool{}
 	for _, entry := range p.entries {
-		entryID := "entrypoint:" + p.ecosystem + ":" + entry
+		entryID := "entrypoint:" + p.ecosystem + ":" + entry.path
 		if seen[entryID] {
 			continue
 		}
 		seen[entryID] = true
-		if err := g.AddNode(graph.Node{ID: entryID, Kind: graph.Entrypoint, Label: entry, Attrs: map[string]string{"ecosystem": p.ecosystem}}); err != nil {
+		attrs := map[string]string{"ecosystem": p.ecosystem}
+		if entry.source != "" {
+			attrs["source"] = entry.source
+		}
+		if err := g.AddNode(graph.Node{ID: entryID, Kind: graph.Entrypoint, Label: entry.path, Attrs: attrs}); err != nil {
 			return err
 		}
 		if err := g.AddEdge(graph.Edge{From: id, To: entryID, Kind: graph.Exposes}); err != nil {

@@ -84,9 +84,10 @@
       "reason": "no CWE to map"
     }
   ],
-  "attack_paths": 0,
-  "tactics_with_findings_count": 9,
+  "attack_paths": 20,
+  "tactics_with_findings_count": 10,
   "tactics_with_findings": [
+    "TA0001",
     "TA0002",
     "TA0003",
     "TA0004",

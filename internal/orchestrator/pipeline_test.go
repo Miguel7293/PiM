@@ -21,13 +21,17 @@ func testFinding(t *testing.T, set *findings.Set, id string, status findings.Sta
 
 func TestPipelineRounds(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		used bool
-		max  int
-		want []string
+		name    string
+		promote bool // the verifier moves a verdict this round
+		max     int
+		want    []string
 	}{
-		{"used", true, 2, []string{"collect", "analyze", "verify", "analyze", "verify"}},
-		{"unused", false, 2, []string{"collect", "analyze", "verify"}},
+		// A changed verdict makes the graph stale, so the analyzer runs again;
+		// the verifier reads only evidence and structure, so it does not repeat.
+		{"promoted", true, 2, []string{"collect", "analyze", "verify", "analyze"}},
+		// No verdict moves: nothing to rebuild, so neither agent repeats.
+		{"stable", false, 2, []string{"collect", "analyze", "verify"}},
+		// The MaxRounds cap stops the extra analyzer pass even when a verdict moved.
 		{"limit", true, 1, []string{"collect", "analyze", "verify"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -38,16 +42,12 @@ func TestPipelineRounds(t *testing.T) {
 				return fakeAgent{name, func(_ context.Context, s *Scan) error { calls = append(calls, name); fn(s); return nil }}
 			}
 			collector := agent("collect", func(*Scan) {})
-			analyzer := agent("analyze", func(s *Scan) {
-				s.Attack = &graph.AttackGraph{}
-				if tc.used {
-					s.Attack.AddNode(graph.Node{ID: "a", Kind: graph.AttackState})
-					s.Attack.AddNode(graph.Node{ID: "b", Kind: graph.AttackState})
-					s.Attack.AddEdge(graph.Edge{From: "a", To: "b", Kind: graph.AttackStep, Attrs: map[string]string{"finding": "f"}})
-				}
-			})
+			analyzer := agent("analyze", func(s *Scan) { s.Attack = &graph.AttackGraph{} })
 			verifier := agent("verify", func(s *Scan) {
-				if err := s.Findings.Update("f", func(f *findings.Finding) { f.Status = findings.Unsupported }); err != nil {
+				if !tc.promote {
+					return
+				}
+				if err := s.Findings.Update("f", func(f *findings.Finding) { f.Status = findings.Supported }); err != nil {
 					t.Fatal(err)
 				}
 			})
@@ -59,14 +59,16 @@ func TestPipelineRounds(t *testing.T) {
 			if !reflect.DeepEqual(calls, tc.want) || len(s.Paths) != 1 || s.Coverage == nil {
 				t.Fatalf("calls %v", calls)
 			}
+			// Progress is emitted exactly when the analyzer is rerun.
+			wantProgress := tc.promote && tc.max > 1
 			progress := false
 			for _, e := range sink.events {
 				if e.Kind == Progress {
 					progress = true
 				}
 			}
-			if progress != tc.used {
-				t.Fatalf("progress %v", progress)
+			if progress != wantProgress {
+				t.Fatalf("progress %v, want %v", progress, wantProgress)
 			}
 		})
 	}
