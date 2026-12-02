@@ -71,6 +71,9 @@ const (
 	ReasonNodeMissing        = "el nodo del hallazgo no existe en el grafo de estructura"
 	ReasonUnreachable        = "ningun componente depende del nodo del hallazgo"
 	ReasonSupported          = "aviso y rango de versiones estructurados; alcanzable en produccion"
+	ReasonGoDirective        = "version minima declarada en go.mod (directiva go), no necesariamente la usada para compilar; " +
+		"el aviso solo aplica si se compila con esa version u otra afectada. " +
+		"Fije toolchain en go.mod para un analisis exacto"
 )
 
 // Decide applies the rules in order:
@@ -78,7 +81,27 @@ const (
 //  2. The finding's node must be reachable through depends_on edges from a
 //     component. Paths that need a dev-only edge do not reach production.
 //  3. Otherwise the finding is supported.
+//  4. A supported finding whose node takes its version from the go directive
+//     is downgraded to candidate: that is only the minimum Go version, and
+//     the binary is usually built with a newer toolchain.
 func Decide(f findings.Finding, g *graph.StructureGraph) Decision {
+	d := decide(f, g)
+	if d.Status != findings.Supported {
+		return d
+	}
+	if n, _ := g.Node(f.ComponentID); n.Attrs["version_source"] == "go_directive" {
+		detail := ReasonGoDirective
+		if d.Reachability != nil {
+			detail += "; " + d.Reachability.Detail
+		}
+		return Decision{Status: findings.Candidate, Reason: ReasonGoDirective, Reachability: &findings.Evidence{
+			Kind: findings.Reachability, Source: name, Detail: detail,
+		}}
+	}
+	return d
+}
+
+func decide(f findings.Finding, g *graph.StructureGraph) Decision {
 	if !hasStructured(f, findings.Advisory) || !hasStructured(f, findings.VersionRange) {
 		return Decision{Status: findings.Unsupported, Reason: ReasonNoStructuredSource}
 	}
