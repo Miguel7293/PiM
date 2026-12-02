@@ -15,13 +15,16 @@ Maps the attack surface, cross-references it with known vulnerabilities and deli
 
 <br/>
 
-![Status](https://img.shields.io/badge/status-design%20phase-64748B?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.0.0--rc-2563EB?style=flat-square)
 ![Type](https://img.shields.io/badge/type-vulnerability%20assessment-2563EB?style=flat-square)
 ![Deployment](https://img.shields.io/badge/deployment-self--hosted-0F172A?style=flat-square)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-2563EB?style=flat-square)](LICENSE)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Miguel%20Llusca-1E3A8A?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/miguel-angel-llusca-surco/)
 
 [Overview](#what-is-pim) ·
+[Installation](#installation) ·
+[Quick start](#quick-start) ·
+[Docs](#documentation) ·
 [Architecture](#multi-agent-architecture) ·
 [PoM](#pom--offensive-validation-optional) ·
 [Methodologies](#methodologies) ·
@@ -57,6 +60,103 @@ finding is mapped to a standard methodology (MITRE ATT&CK, CWE/CAPEC or OWASP).
 | Offensive tools run real exploits (legal and operational risk) | Read and report only: **passive** analysis |
 | Uploading your vulnerability map to a third-party cloud is unacceptable | **100% self-hosted**, with locally mirrored vulnerability databases and optional local AI |
 | Automated reports don't say what was left unchecked | Measures **coverage** against the methodology: what was reviewed and what was not |
+
+---
+
+## Installation
+
+PiM is a single binary with the web interface embedded. Pick one way:
+
+**1. Prebuilt binary from the build script.** Requires Git, Go 1.25+ and
+Node.js 22+. It builds the web UI and then `pim` for Windows (amd64), Linux
+(amd64, arm64) and macOS (arm64) into `dist/`, with a `SHA256SUMS` file.
+
+```sh
+./scripts/build.sh          # Linux / macOS
+```
+
+```powershell
+.\scripts\build.ps1         # Windows
+```
+
+**2. Docker.** The image stores everything in the `/data` volume and runs
+`pim serve`. **Publish the port only on loopback:**
+
+```sh
+docker build -t pim .
+docker run --rm --entrypoint /pim -v pim-data:/data pim mirror update
+docker run --rm -p 127.0.0.1:8787:8787 -v pim-data:/data \
+  -v "$PWD/my-app:/src/my-app:ro" pim
+```
+
+The server prints `http://0.0.0.0:8787/#token=…`: open it as
+`http://127.0.0.1:8787/#token=…`. Projects to scan must be mounted into the
+container (above, `/src/my-app`).
+
+**3. From source.** Requires Go 1.25+ and Node.js 22+.
+
+```sh
+cd web && npm ci && npm run build && cd ..
+go build -o pim ./cmd/pim
+```
+
+Without the `npm run build` step the binary still works, but the web
+interface only shows a page explaining how to build it.
+
+> [!TIP]
+> Set `PIM_DATA_DIR` to a fixed directory (e.g. `~/.pim`): the mirror, the
+> encryption key and the model configuration live there. Otherwise they are
+> created in the current directory. Back up `secret.key` separately.
+
+## Quick start
+
+```sh
+export PIM_DATA_DIR="$HOME/.pim"   # PowerShell: $env:PIM_DATA_DIR = "$HOME\.pim"
+
+pim mirror update                  # 1. download OSV (Go, npm), NVD, KEV and EPSS
+pim scan ./my-app                  # 2. Markdown report on stdout
+pim scan ./my-app --format html --lang en --out report.html
+pim serve                          # 3. web interface
+```
+
+1. `pim mirror update` downloads the public databases into the local mirror.
+   It sends no data about your projects. The first run downloads everything;
+   later runs refresh it.
+2. `pim scan` analyzes a directory that contains a `go.mod` or a
+   `package.json`, prints each agent's progress on stderr and writes the
+   report (`md`, `json` or `html`, in Spanish or English).
+3. `pim serve` prints a line like
+   `http://127.0.0.1:8787/#token=3f9c…`. Open **that exact URL** (it carries
+   the session token, which changes on every start). From the interface you
+   can start a scan of a local path, follow each agent live, browse findings
+   with their evidence, see the attack paths, and configure AI models, keys
+   and mirrors in **Settings**.
+
+No AI model is needed: without one, every result comes from deterministic
+rules. To add one, see [docs/ai-models.md](docs/ai-models.md).
+
+### Supported in v1
+
+| Ecosystem | What PiM reads |
+|---|---|
+| **Go** | `go.mod` (modules, `replace`) and the Go toolchain version (`toolchain`, or the `go` directive as a minimum) |
+| **npm** | `package.json` + `package-lock.json` v1, v2 or v3 (exact and transitive versions) |
+
+**Limitations:** only dependency analysis (SCA) of Go and npm; no analysis of
+your own source code, no network or black-box scanning, no PyPI, Maven,
+`yarn.lock` or `pnpm-lock.yaml`. Without a `package-lock.json`, npm ranges are
+not looked up and appear as coverage gaps. Findings are **potential**: they
+are not confirmed by exploitation. Details in
+[docs/how-it-works.md](docs/how-it-works.md).
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/usage.md](docs/usage.md) | Every command and flag, exit codes, environment variables, web interface |
+| [docs/ai-models.md](docs/ai-models.md) | `models.json`, providers, model per agent, failover, key rules, hardware for local models |
+| [docs/security.md](docs/security.md) | Threat model, session token, what data leaves and when, key backup, reporting vulnerabilities |
+| [docs/how-it-works.md](docs/how-it-works.md) | Agent pipeline, graphs, verifier, prioritization formula, coverage, Juice Shop reference result |
 
 ---
 
@@ -196,6 +296,8 @@ To compensate for weaker local models:
 - **Failover and rotation:** an ordered list of fallback models in case of errors or rate limits.
 - **Documented requirements:** recommended local models and the hardware they need.
 
+Configuration, failover and security rules: [docs/ai-models.md](docs/ai-models.md).
+
 ---
 
 ## Final report
@@ -231,7 +333,8 @@ from false positives. A potential finding becomes **confirmed**, **refuted** or
 **inconclusive**.
 
 > PoM is designed to grow into a standalone program later. For now it lives as
-> an opt-in module within PiM.
+> an opt-in module within PiM. **It is not implemented in v1** (see the
+> [roadmap](#roadmap)).
 
 ### How PoM works
 
@@ -302,23 +405,40 @@ flowchart LR
 ## Deployment and security
 
 - Self-hosted in the organization's own environment.
-- Interface bound to `localhost` by default.
+- Interface bound to `localhost` by default, protected by a per-session token
+  and `Host`/`Origin` checks.
 - Keys and secrets encrypted at rest; the encryption key is backed up separately.
+
+Threat model, what data leaves and when, and how to report a vulnerability:
+[docs/security.md](docs/security.md).
 
 ---
 
 ## Roadmap
 
-PiM is in the **design phase**. There are no installation instructions yet.
+PiM works end to end in **v1.0.0-rc**: white-box analysis of Go and npm
+dependencies, from manifests to a SOC-style report and a web interface.
 
-- [ ] Define the approach: white box (with source code) or black box
-- [ ] Define the main methodology for each type of target
-- [ ] Choose the language and implementation stack
-- [x] Define the license model
-- [ ] Set up a safe test environment (DVWA, OWASP Juice Shop)
-- [ ] Prototype the reconnaissance agent and the structure graph
-- [ ] Local mirror of NVD / OSV / KEV / EPSS
-- [ ] First end-to-end SOC-style report
+**Done**
+
+- [x] Define the license model (AGPL-3.0)
+- [x] Choose the language and implementation stack (Go + embedded React web UI, SQLite)
+- [x] White box first: static analysis of the project's manifests and lockfiles
+- [x] Methodologies: MITRE ATT&CK, CWE + CAPEC and OWASP Top 10 mapping
+- [x] Reconnaissance agent and structure graph (Go, npm)
+- [x] Local mirror of OSV / NVD / KEV / EPSS
+- [x] OSINT, prioritization (CVSS · EPSS · KEV), attack graph and verifier agents
+- [x] Swappable AI models with model per agent and failover (Anthropic, OpenAI-compatible, Ollama)
+- [x] End-to-end SOC-style report (Markdown, JSON, HTML; Spanish and English) with coverage
+- [x] Test environment: end-to-end test against OWASP Juice Shop
+- [x] Local web interface: dashboard, scans, findings, attack paths, settings
+
+**Pending**
+
+- [ ] Black box: analysis of deployed systems without source code
+- [ ] More ecosystems: PyPI, Maven and others; `yarn.lock` and `pnpm-lock.yaml`
+- [ ] Reports page in the web interface
+- [ ] PoM — optional offensive validation in sandboxes
 
 ---
 
@@ -329,6 +449,8 @@ the **explicit authorization** of their owner. Scanning third-party systems
 without permission may be a crime (in Peru, Law No. 30096 on Computer Crimes,
 and equivalent laws in other countries). The authors are not responsible for
 unauthorized use.
+
+See also [docs/security.md](docs/security.md).
 
 ---
 
@@ -394,6 +516,102 @@ OWASP).
 | Las herramientas ofensivas ejecutan exploits reales (riesgo legal y operativo) | Solo lee y reporta: análisis **pasivo** |
 | Subir tu mapa de vulnerabilidades a una nube de terceros es inaceptable | **100 % autoalojado**, con bases de vulnerabilidades en espejo local e IA local opcional |
 | Los reportes automáticos no dicen qué quedó sin revisar | Mide la **cobertura** contra la metodología: qué se revisó y qué no |
+
+### Instalación
+
+PiM es un único binario con la interfaz web incrustada. Elige una forma:
+
+**1. Binario precompilado con el script de build.** Requiere Git, Go 1.25+ y
+Node.js 22+. Compila la interfaz web y luego `pim` para Windows (amd64), Linux
+(amd64, arm64) y macOS (arm64) en `dist/`, con un archivo `SHA256SUMS`.
+
+```sh
+./scripts/build.sh          # Linux / macOS
+```
+
+```powershell
+.\scripts\build.ps1         # Windows
+```
+
+**2. Docker.** La imagen guarda todo en el volumen `/data` y ejecuta
+`pim serve`. **Publica el puerto solo en loopback:**
+
+```sh
+docker build -t pim .
+docker run --rm --entrypoint /pim -v pim-data:/data pim mirror update
+docker run --rm -p 127.0.0.1:8787:8787 -v pim-data:/data \
+  -v "$PWD/mi-app:/src/mi-app:ro" pim
+```
+
+El servidor imprime `http://0.0.0.0:8787/#token=…`: ábrela como
+`http://127.0.0.1:8787/#token=…`. Los proyectos a escanear deben montarse en
+el contenedor (arriba, `/src/mi-app`).
+
+**3. Desde el código fuente.** Requiere Go 1.25+ y Node.js 22+.
+
+```sh
+cd web && npm ci && npm run build && cd ..
+go build -o pim ./cmd/pim
+```
+
+Sin el paso `npm run build` el binario funciona igual, pero la interfaz web
+solo muestra una página que explica cómo compilarla.
+
+> [!TIP]
+> Fija `PIM_DATA_DIR` a un directorio estable (p. ej. `~/.pim`): ahí viven el
+> espejo, la llave de cifrado y la configuración de modelos. Si no, se crean
+> en el directorio actual. Respalda `secret.key` por separado.
+
+### Inicio rápido
+
+```sh
+export PIM_DATA_DIR="$HOME/.pim"   # PowerShell: $env:PIM_DATA_DIR = "$HOME\.pim"
+
+pim mirror update                  # 1. descarga OSV (Go, npm), NVD, KEV y EPSS
+pim scan ./mi-app                  # 2. informe Markdown por stdout
+pim scan ./mi-app --format html --lang es --out informe.html
+pim serve                          # 3. interfaz web
+```
+
+1. `pim mirror update` descarga las bases públicas al espejo local. No envía
+   ningún dato de tus proyectos. La primera vez lo descarga todo; las
+   siguientes lo refrescan.
+2. `pim scan` analiza un directorio que contenga un `go.mod` o un
+   `package.json`, muestra el progreso de cada agente por stderr y escribe el
+   informe (`md`, `json` o `html`, en español o inglés).
+3. `pim serve` imprime una línea como
+   `http://127.0.0.1:8787/#token=3f9c…`. Abre **esa URL exacta** (lleva el
+   token de sesión, que cambia en cada arranque). Desde la interfaz puedes
+   lanzar el escaneo de una ruta local, seguir cada agente en vivo, revisar
+   los hallazgos con su evidencia, ver las rutas de ataque y configurar
+   modelos de IA, claves y espejos en **Ajustes**.
+
+No hace falta ningún modelo de IA: sin él, todos los resultados salen de
+reglas deterministas. Para añadir uno, ver
+[docs/ai-models.md](docs/ai-models.md).
+
+#### Soportado en la v1
+
+| Ecosistema | Qué lee PiM |
+|---|---|
+| **Go** | `go.mod` (módulos, `replace`) y la versión del toolchain de Go (`toolchain`, o la directiva `go` como mínimo) |
+| **npm** | `package.json` + `package-lock.json` v1, v2 o v3 (versiones exactas y transitivas) |
+
+**Limitaciones:** solo análisis de dependencias (SCA) de Go y npm; sin
+análisis de tu propio código, sin escaneo de red ni de caja negra, sin PyPI,
+Maven, `yarn.lock` ni `pnpm-lock.yaml`. Sin `package-lock.json`, los rangos de
+npm no se buscan y aparecen como huecos de cobertura. Los hallazgos son
+**potenciales**: no están confirmados mediante explotación. Detalles en
+[docs/how-it-works.md](docs/how-it-works.md).
+
+### Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/usage.md](docs/usage.md) | Todos los comandos y flags, códigos de salida, variables de entorno, interfaz web |
+| [docs/ai-models.md](docs/ai-models.md) | `models.json`, proveedores, modelo por agente, failover, reglas de claves, hardware para modelos locales |
+| [docs/security.md](docs/security.md) | Modelo de amenazas, token de sesión, qué datos salen y cuándo, respaldo de la llave, reporte de vulnerabilidades |
+| [docs/how-it-works.md](docs/how-it-works.md) | Pipeline de agentes, grafos, verificador, fórmula de priorización, cobertura, resultado de referencia con Juice Shop |
 
 ### Principios
 
@@ -523,6 +741,8 @@ Para compensar modelos locales más débiles:
 - **Failover y rotación:** lista ordenada de modelos de respaldo ante fallos o límites.
 - **Requisitos documentados:** modelos locales recomendados y el hardware que necesitan.
 
+Configuración, failover y reglas de seguridad: [docs/ai-models.md](docs/ai-models.md).
+
 ### Informe final
 
 - Hallazgos clasificados por técnica de la metodología.
@@ -554,7 +774,8 @@ falsos positivos. Un hallazgo potencial pasa a estar **confirmado**,
 **descartado** o **no concluyente**.
 
 > PoM está pensado para convertirse en un programa independiente más adelante.
-> Por ahora vive como un módulo opcional dentro de PiM.
+> Por ahora vive como un módulo opcional dentro de PiM. **No está implementado
+> en la v1** (ver la [hoja de ruta](#hoja-de-ruta)).
 
 #### Cómo funciona PoM
 
@@ -623,21 +844,39 @@ flowchart LR
 ### Despliegue y seguridad
 
 - Autoalojado en el entorno de la organización.
-- Interfaz enlazada solo a `localhost` por defecto.
+- Interfaz enlazada solo a `localhost` por defecto, protegida con un token por
+  sesión y comprobaciones de `Host`/`Origin`.
 - Claves y secretos cifrados en reposo; la llave de cifrado se respalda por separado.
+
+Modelo de amenazas, qué datos salen y cuándo, y cómo reportar una
+vulnerabilidad: [docs/security.md](docs/security.md).
 
 ### Hoja de ruta
 
-PiM está en **fase de diseño**. Aún no hay instrucciones de instalación.
+PiM funciona de extremo a extremo en la **v1.0.0-rc**: análisis de caja
+blanca de las dependencias de Go y npm, desde los manifiestos hasta un informe
+estilo SOC y una interfaz web.
 
-- [ ] Definir el enfoque: caja blanca (con código fuente) o caja negra
-- [ ] Definir la metodología principal según el tipo de objetivo
-- [ ] Elegir lenguaje y stack de implementación
-- [x] Definir el modelo de licencia
-- [ ] Montar un entorno de pruebas seguro (DVWA, OWASP Juice Shop)
-- [ ] Prototipo del agente de reconocimiento y del grafo de estructura
-- [ ] Espejo local de NVD / OSV / KEV / EPSS
-- [ ] Primer informe estilo SOC de extremo a extremo
+**Hecho**
+
+- [x] Definir el modelo de licencia (AGPL-3.0)
+- [x] Elegir lenguaje y stack de implementación (Go + interfaz web React incrustada, SQLite)
+- [x] Caja blanca primero: análisis estático de manifiestos y lockfiles del proyecto
+- [x] Metodologías: mapeo a MITRE ATT&CK, CWE + CAPEC y OWASP Top 10
+- [x] Agente de reconocimiento y grafo de estructura (Go, npm)
+- [x] Espejo local de OSV / NVD / KEV / EPSS
+- [x] Agentes de OSINT, priorización (CVSS · EPSS · KEV), grafo de ataque y verificador
+- [x] Modelos de IA intercambiables con modelo por agente y failover (Anthropic, compatibles con OpenAI, Ollama)
+- [x] Informe estilo SOC de extremo a extremo (Markdown, JSON, HTML; español e inglés) con cobertura
+- [x] Entorno de pruebas: prueba de extremo a extremo contra OWASP Juice Shop
+- [x] Interfaz web local: panel, escaneos, hallazgos, rutas de ataque, ajustes
+
+**Pendiente**
+
+- [ ] Caja negra: análisis de sistemas desplegados sin código fuente
+- [ ] Más ecosistemas: PyPI, Maven y otros; `yarn.lock` y `pnpm-lock.yaml`
+- [ ] Página de informes en la interfaz web
+- [ ] PoM — validación ofensiva opcional en sandboxes
 
 ### Uso responsable
 
@@ -646,6 +885,8 @@ propios o con **autorización expresa** de su titular. Analizar sistemas de
 terceros sin permiso puede constituir delito (en Perú, Ley N.º 30096 de Delitos
 Informáticos, y normativa equivalente en otros países). Los autores no se
 responsabilizan por usos no autorizados.
+
+Ver también [docs/security.md](docs/security.md).
 
 ### Sobre el nombre
 
