@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { allFindings, debug, expressJwt, fixtureScan, jwt, lodash, marked, minimist } from './fixture';
+import {
+  DEFAULT_FILTERS,
+  compareVersions,
+  facetCounts,
+  filterFindings,
+  findingsInPaths,
+  fixedIn,
+  groupTechniques,
+  relationOf,
+  sortFindings,
+  type Filters,
+} from './model';
+
+const ids = (list: { id: string }[]) => list.map((f) => f.id);
+const with_ = (partial: Partial<Filters>): Filters => ({ ...DEFAULT_FILTERS, ...partial });
+
+describe('filters', () => {
+  it('hide findings the verifier dismissed by default', () => {
+    expect(ids(filterFindings(allFindings, DEFAULT_FILTERS))).not.toContain(marked.id);
+    expect(ids(filterFindings(allFindings, with_({ showDismissed: true })))).toContain(marked.id);
+  });
+
+  it('count every option, unknown severity included', () => {
+    const c = facetCounts(allFindings, DEFAULT_FILTERS);
+    expect(c.severity).toEqual({ all: 5, critical: 2, high: 1, medium: 0, low: 1, unknown: 1 });
+    expect(c.status).toEqual({ all: 5, candidate: 4, supported: 1, unsupported: 0 });
+    expect(c.kev).toEqual({ all: 5, kev: 1 });
+    expect(c.framework).toEqual({ all: 5, CWE: 2, CAPEC: 1, ATTACK: 2, OWASP: 2 });
+    expect(c.dismissed).toBe(1);
+  });
+
+  it('counts "none" severity as unknown', () => {
+    const none = { ...minimist, id: 'none', severity: 'none' as const };
+    expect(facetCounts([none], DEFAULT_FILTERS).severity.unknown).toBe(1);
+    expect(ids(filterFindings([none], with_({ severity: 'unknown' })))).toEqual(['none']);
+  });
+
+  it('search matches package, ID and alias, case-insensitively', () => {
+    expect(ids(filterFindings(allFindings, with_({ query: 'LODASH' })))).toEqual([lodash.id]);
+    expect(ids(filterFindings(allFindings, with_({ query: 'ghsa-c7hr' })))).toEqual([jwt.id]);
+    expect(ids(filterFindings(allFindings, with_({ query: 'CVE-2021-44906' })))).toEqual([minimist.id]);
+  });
+
+  it('combine filters and search, and count each facet against the others', () => {
+    // "CVE-20" matches the aliases of jwt, lodash, minimist and express-jwt.
+    const filters = with_({ query: 'CVE-20', severity: 'critical' });
+    expect(ids(filterFindings(allFindings, filters)).sort()).toEqual([expressJwt.id, jwt.id].sort());
+    let c = facetCounts(allFindings, filters);
+    expect(c.severity).toEqual({ all: 4, critical: 2, high: 1, medium: 0, low: 0, unknown: 1 });
+    expect(c.kev).toEqual({ all: 2, kev: 1 });
+    expect(c.status).toMatchObject({ candidate: 1, supported: 1 });
+
+    const narrowed = { ...filters, status: 'supported' as const };
+    expect(ids(filterFindings(allFindings, narrowed))).toEqual([jwt.id]);
+    c = facetCounts(allFindings, narrowed);
+    expect(c.severity).toMatchObject({ all: 1, critical: 1 });
+    expect(c.status).toMatchObject({ all: 2, candidate: 1, supported: 1 });
+    expect(c.framework).toMatchObject({ all: 1, OWASP: 1, CWE: 1 });
+  });
+
+  it('dismissed counter follows the search and the other facets', () => {
+    expect(facetCounts(allFindings, with_({ query: 'marked' })).dismissed).toBe(1);
+    expect(facetCounts(allFindings, with_({ query: 'lodash' })).dismissed).toBe(0);
+    expect(facetCounts(allFindings, with_({ severity: 'critical' })).dismissed).toBe(0);
+  });
+
+  it('framework and KEV filters', () => {
+    expect(ids(filterFindings(allFindings, with_({ framework: 'ATTACK' }))).sort()).toEqual([jwt.id, lodash.id].sort());
+    expect(ids(filterFindings(allFindings, with_({ kev: 'kev' })))).toEqual([jwt.id]);
+  });
+});
+
+describe('sortFindings', () => {
+  const visible = filterFindings(allFindings, DEFAULT_FILTERS);
+
+  it('by priority (default), unknown last', () => {
+    expect(ids(sortFindings(visible, 'priority'))).toEqual([jwt.id, expressJwt.id, lodash.id, debug.id, minimist.id]);
+  });
+
+  it('by CVSS, EPSS and package', () => {
+    expect(ids(sortFindings(visible, 'cvss'))).toEqual([jwt.id, expressJwt.id, lodash.id, debug.id, minimist.id]);
+    expect(ids(sortFindings(visible, 'epss'))).toEqual([minimist.id, jwt.id, expressJwt.id, lodash.id, debug.id]);
+    expect(ids(sortFindings(visible, 'package'))).toEqual([debug.id, expressJwt.id, jwt.id, lodash.id, minimist.id]);
+  });
+
+  it('does not change its input', () => {
+    const copy = [...visible];
+    sortFindings(visible, 'package');
+    expect(visible).toEqual(copy);
+  });
+});
+
+describe('detail helpers', () => {
+  it('fixedIn takes the lowest fixed version of the range evidence', () => {
+    expect(fixedIn(jwt)).toBe('4.2.2');
+    expect(fixedIn(lodash)).toBe('4.17.21');
+    expect(fixedIn(debug)).toBeUndefined();
+    expect(fixedIn(minimist)).toBeUndefined();
+  });
+
+  it('compareVersions orders numerically', () => {
+    expect(compareVersions('4.17.21', '4.2.2')).toBeGreaterThan(0);
+    expect(compareVersions('v1.10.0', '1.9.9')).toBeGreaterThan(0);
+    expect(compareVersions('1.2', '1.2.0')).toBeLessThan(0);
+    expect(compareVersions('1.0.0', '1.0.0')).toBe(0);
+  });
+
+  it('relationOf reads direct, transitive and dev from the structure', () => {
+    expect(relationOf(fixtureScan.structure, jwt.component_id)).toEqual({ direct: true, dev: false });
+    expect(relationOf(fixtureScan.structure, lodash.component_id)).toEqual({ direct: false, dev: false });
+    expect(relationOf(fixtureScan.structure, debug.component_id)).toEqual({ direct: true, dev: true });
+    expect(relationOf(fixtureScan.structure, minimist.component_id)).toBeUndefined();
+    expect(relationOf(null, jwt.component_id)).toBeUndefined();
+  });
+
+  it('findingsInPaths collects the findings path steps cite', () => {
+    expect([...findingsInPaths(fixtureScan.paths)]).toEqual([jwt.id]);
+    expect(findingsInPaths(undefined).size).toBe(0);
+  });
+
+  it('groupTechniques groups by framework in order, without duplicates', () => {
+    expect(groupTechniques(jwt.techniques).map(([fw, list]) => [fw, list.map((t) => t.id)])).toEqual([
+      ['CWE', ['CWE-327']],
+      ['CAPEC', ['CAPEC-115']],
+      ['ATTACK', ['T1550']],
+      ['OWASP', ['A07']],
+    ]);
+    expect(groupTechniques(undefined)).toEqual([]);
+  });
+});

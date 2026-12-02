@@ -1,40 +1,101 @@
-import { useState } from 'react';
-import { getSampleScan } from '../api/sample';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { buttonClass } from '../design/components/Button';
 import { Card } from '../design/components/Card';
 import { EmptyState } from '../design/components/EmptyState';
 import { Notice } from '../design/components/Notice';
-import { Tabs } from '../design/components/Tabs';
+import { useFormat } from '../features/dashboard/format';
+import { FindingsView } from '../features/findings/FindingsView';
+import { useLatestScan } from '../features/findings/useLatestScan';
 import { useI18n } from '../i18n/useI18n';
-import { FindingsTable } from './FindingsTable';
+import { useProjects } from '../project/useProjects';
 import { PageHeader } from './PageHeader';
 
-const filters = ['all', 'critical', 'high', 'medium', 'low'] as const;
-type Filter = (typeof filters)[number];
-
-// Skeleton of the findings list (task 024 adds detail, search and evidence).
 export function FindingsPage() {
   const { t } = useI18n();
-  const [filter, setFilter] = useState<Filter>('all');
-  const findings = getSampleScan().findings?.findings ?? [];
-  const visible = filter === 'all' ? findings : findings.filter((f) => f.severity === filter);
+  const projects = useProjects();
+  const project = projects.projects.find((p) => p.id === projects.selected);
+
+  if (projects.status === 'ready' && !project) {
+    return (
+      <Frame>
+        <NoScans title={t('findings.noProjects')} />
+      </Frame>
+    );
+  }
+  if (projects.status !== 'ready' || !project) {
+    return (
+      <Frame>
+        {projects.status === 'loading' ? (
+          <Loading />
+        ) : (
+          <EmptyState title={t('findings.loadError')} description={t('findings.loadErrorHint')} />
+        )}
+      </Frame>
+    );
+  }
+  return <ProjectFindings key={project.id} projectId={project.id} projectName={project.name} />;
+}
+
+function ProjectFindings({ projectId, projectName }: { projectId: string; projectName: string }) {
+  const { t } = useI18n();
+  const fmt = useFormat();
+  const state = useLatestScan(projectId);
+
+  const subtitle =
+    state.status === 'ready'
+      ? t('findings.summary', {
+          count: state.scan.findings?.findings.length ?? 0,
+          project: projectName,
+          date: fmt.dateTime(state.view.started_at ?? state.view.created_at),
+        })
+      : undefined;
 
   return (
+    <Frame subtitle={subtitle}>
+      {state.status === 'loading' && <Loading />}
+      {state.status === 'empty' && <NoScans title={t('findings.noScans')} />}
+      {state.status === 'error' && (
+        <EmptyState title={t('findings.loadError')} description={t('findings.loadErrorHint')} />
+      )}
+      {state.status === 'ready' && <FindingsView scan={state.scan} />}
+    </Frame>
+  );
+}
+
+function Frame({ subtitle, children }: { subtitle?: string; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
     <>
-      <PageHeader title={t('findings.title')} subtitle={t('findings.subtitle')} />
-      <Notice sampleData />
-      <Card>
-        <Tabs
-          label={t('findings.filter')}
-          value={filter}
-          onChange={(id) => setFilter(id as Filter)}
-          tabs={filters.map((id) => ({ id, label: id === 'all' ? t('findings.all') : t(`severity.${id}`) }))}
-        />
-        {visible.length > 0 ? (
-          <FindingsTable caption={t('findings.title')} findings={visible} />
-        ) : (
-          <EmptyState title={t('findings.empty')} description={t('findings.emptyHint')} />
-        )}
-      </Card>
+      <PageHeader title={t('findings.title')} subtitle={subtitle ?? t('findings.subtitle')} />
+      <Notice />
+      {children}
     </>
+  );
+}
+
+function Loading() {
+  const { t } = useI18n();
+  return (
+    <p className="pim-note" role="status">
+      {t('common.loading')}
+    </p>
+  );
+}
+
+function NoScans({ title }: { title: string }) {
+  const { t } = useI18n();
+  return (
+    <Card>
+      <EmptyState
+        title={title}
+        description={t('findings.noScansHint')}
+        action={
+          <Link to="/scans/new" className={buttonClass('primary')}>
+            {t('nav.newScan')}
+          </Link>
+        }
+      />
+    </Card>
   );
 }

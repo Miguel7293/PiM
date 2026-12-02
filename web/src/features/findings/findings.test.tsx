@@ -1,0 +1,272 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import type { ScanView } from '../../api/scans';
+import { I18nProvider } from '../../i18n/I18nProvider';
+import { json } from '../../test/fakeApi';
+import { getFakeApi, renderApp, resetPrefs } from '../../test/render';
+import { FindingsView } from './FindingsView';
+import { debug, fixtureScan, jwt, lodash } from './fixture';
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname + location.search}</output>;
+}
+
+/** The view alone, at path, with the current URL readable from the probe. */
+function renderView(path = '/findings') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <I18nProvider>
+        <Routes>
+          <Route
+            path="/findings"
+            element={
+              <>
+                <FindingsView scan={fixtureScan} />
+                <LocationProbe />
+              </>
+            }
+          />
+        </Routes>
+      </I18nProvider>
+    </MemoryRouter>,
+  );
+}
+
+const location = () => screen.getByTestId('location').textContent;
+const list = () => screen.getByRole('list', { name: 'Lista de hallazgos' });
+const rows = () => within(list()).getAllByRole('button');
+const rowPackages = () => rows().map((r) => r.querySelector('.pim-finding-row__pkg')?.textContent);
+const group = (name: string) => screen.getByRole('group', { name });
+const chip = (groupName: string, label: RegExp) => within(group(groupName)).getByRole('button', { name: label });
+const detail = () => screen.getByRole('complementary', { name: 'Detalle del hallazgo' });
+
+function scanView(id: string, status: ScanView['status']): ScanView {
+  return {
+    id,
+    project_id: 'juice-shop',
+    target: '/src/juice-shop',
+    scope: 'static',
+    ai_mode: 'none',
+    status,
+    created_at: '2026-12-01T09:40:00Z',
+    started_at: '2026-12-01T09:42:00Z',
+  };
+}
+
+describe('findings list', () => {
+  beforeEach(resetPrefs);
+  afterEach(cleanup);
+
+  it('lists by priority and hides dismissed findings until asked', () => {
+    renderView();
+    expect(rowPackages()).toEqual([
+      'jsonwebtoken@0.4.0',
+      'express-jwt@0.1.3',
+      'lodash@4.17.20',
+      'debug@2.6.8',
+      'minimist@1.2.0',
+    ]);
+    expect(screen.getByText('Mostrando 5 de 6')).toBeTruthy();
+    expect(within(group('Filtrar por estado')).queryByRole('button', { name: /^Descartado/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Mostrar descartados (1)' }));
+    expect(rowPackages()).toContain('marked@0.3.5');
+    expect(chip('Filtrar por estado', /^Descartado/).textContent).toBe('Descartado1');
+  });
+
+  it('filters show counters and aria-pressed, combined with the search', () => {
+    renderView();
+    const critical = chip('Filtrar por severidad', /^Crítica/);
+    expect(critical.textContent).toBe('Crítica2');
+    expect(chip('Filtrar por severidad', /^Desconocida/).textContent).toBe('Desconocida1');
+    expect(chip('Filtrar por severidad', /^Media/).textContent).toBe('Media0');
+    expect(chip('Filtrar por severidad', /^Todas/).getAttribute('aria-pressed')).toBe('true');
+    expect(critical.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(critical);
+    expect(critical.getAttribute('aria-pressed')).toBe('true');
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'express-jwt@0.1.3']);
+    expect(chip('Filtrar por explotación activa', /^Explotadas/).textContent).toBe('Explotadas (KEV)1');
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar hallazgos' }), { target: { value: 'CVE-2015' } });
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0']);
+    expect(chip('Filtrar por severidad', /^Todas/).textContent).toBe('Todas1');
+    expect(chip('Filtrar por estado', /^Con evidencia/).textContent).toBe('Con evidencia1');
+    expect(chip('Filtrar por estado', /^Potencial/).textContent).toBe('Potencial0');
+
+    fireEvent.click(chip('Filtrar por estado', /^Potencial/));
+    expect(screen.queryByRole('list', { name: 'Lista de hallazgos' })).toBeNull();
+    expect(screen.getByText('No hay hallazgos con este filtro.')).toBeTruthy();
+  });
+
+  it('filters by methodology framework', () => {
+    renderView();
+    const attack = chip('Filtrar por marco de metodología', /^MITRE ATT&CK/);
+    expect(attack.textContent).toBe('MITRE ATT&CK2');
+    fireEvent.click(attack);
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'lodash@4.17.20']);
+  });
+
+  it('sorts by CVSS, EPSS and package', () => {
+    renderView();
+    const sort = screen.getByLabelText('Ordenar por');
+    fireEvent.change(sort, { target: { value: 'epss' } });
+    expect(rowPackages()[0]).toBe('minimist@1.2.0');
+    fireEvent.change(sort, { target: { value: 'package' } });
+    expect(rowPackages()).toEqual(['debug@2.6.8', 'express-jwt@0.1.3', 'jsonwebtoken@0.4.0', 'lodash@4.17.20', 'minimist@1.2.0']);
+    fireEvent.change(sort, { target: { value: 'cvss' } });
+    expect(rowPackages().at(-1)).toBe('minimist@1.2.0');
+  });
+
+  it('arrow keys move through the list', () => {
+    renderView();
+    const [first, second] = rows();
+    first!.focus();
+    fireEvent.keyDown(first!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(second);
+    fireEvent.keyDown(second!, { key: 'End' });
+    expect(document.activeElement).toBe(rows().at(-1));
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toBe(first);
+  });
+});
+
+describe('finding detail', () => {
+  beforeEach(resetPrefs);
+  afterEach(cleanup);
+
+  it('opens from the list, puts the ID in the URL and manages focus', () => {
+    renderView();
+    expect(within(detail()).getByText('Selecciona un hallazgo para ver su evidencia y qué hacer.')).toBeTruthy();
+
+    const row = rows().find((r) => r.dataset.finding === lodash.id)!;
+    fireEvent.click(row);
+    expect(location()).toBe(`/findings?f=${lodash.id}`);
+    const heading = within(detail()).getByRole('heading', { level: 2 });
+    expect(heading.textContent).toBe('lodash@4.17.20');
+    expect(document.activeElement).toBe(heading);
+    expect(row.getAttribute('aria-current')).toBe('true');
+
+    fireEvent.click(within(detail()).getByRole('button', { name: 'Volver a la lista' }));
+    expect(location()).toBe('/findings');
+    expect(document.activeElement).toBe(rows().find((r) => r.dataset.finding === lodash.id));
+  });
+
+  it('Escape closes the detail', () => {
+    renderView(`/findings?f=${lodash.id}`);
+    fireEvent.keyDown(within(detail()).getByRole('heading', { level: 2 }), { key: 'Escape' });
+    expect(location()).toBe('/findings');
+  });
+
+  it('a link with ?f= opens that finding with every section', () => {
+    renderView(`/findings?f=${jwt.id}`);
+    const d = detail();
+    expect(within(d).getByRole('heading', { level: 2 }).textContent).toBe('jsonwebtoken@0.4.0');
+    // Severity, status and KEV, always with text.
+    expect(within(d).getByText('Crítica')).toBeTruthy();
+    expect(within(d).getByText('Con evidencia')).toBeTruthy();
+    expect(within(d).getByText('Explotada activamente (CISA KEV)')).toBeTruthy();
+    expect(within(d).getByText('Dependencia directa')).toBeTruthy();
+    expect(d.textContent).toContain('GHSA-c7hr-j4mj-j2w6');
+    expect(d.textContent).toContain('CVE-2015-9235');
+    expect(within(d).getByText('Verification bypass with an altered token.')).toBeTruthy();
+    expect(d.textContent).toContain('no un ataque confirmado');
+
+    const scores = within(d).getByRole('list', { name: 'Puntuaciones' });
+    expect(scores.textContent).toContain('9.8');
+    expect(scores.textContent).toContain('CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H');
+    expect(scores.textContent).toMatch(/71\s?%/);
+    expect(scores.textContent).toContain('9.1');
+
+    const fix = within(d).getByRole('region', { name: 'Qué hacer' });
+    expect(fix.textContent).toContain('Actualiza jsonwebtoken a la versión 4.2.2 o superior');
+
+    const evidence = within(d).getByRole('region', { name: 'Evidencia' });
+    const items = within(evidence).getAllByRole('listitem');
+    expect(items.map((li) => li.querySelector('.pim-evidence__kind')?.textContent)).toEqual([
+      'Manifiesto',
+      'Aviso',
+      'Rango afectado',
+      'Rango afectado',
+      'Alcanzable',
+      'Modelo',
+    ]);
+    expect(items[0]!.textContent).toContain('Fuente: package-lock.json');
+    expect(within(items[5]!).getByText('Opinión del modelo')).toBeTruthy();
+    expect(within(items[0]!).queryByText('Opinión del modelo')).toBeNull();
+
+    const methodology = within(d).getByRole('region', { name: 'Metodología' });
+    const frameworks = Array.from(methodology.querySelectorAll('dt')).map((dt) => dt.textContent);
+    expect(frameworks).toEqual(['CWE', 'CAPEC', 'MITRE ATT&CK', 'OWASP Top 10']);
+    expect(methodology.textContent).toContain('Use Alternate Authentication Material');
+    expect(methodology.querySelectorAll('dd')).toHaveLength(4);
+
+    expect(within(d).getByRole('link', { name: 'Ver en rutas de ataque' }).getAttribute('href')).toBe(`/paths?f=${jwt.id}`);
+    // Opening from a link does not steal focus.
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('says when there is no fix, and omits the paths link outside any path', () => {
+    renderView(`/findings?f=${debug.id}`);
+    const d = detail();
+    expect(within(d).getByRole('region', { name: 'Qué hacer' }).textContent).toContain(
+      'Todavía no hay una versión que lo corrija',
+    );
+    expect(d.textContent).toContain('Dependencia directa · solo desarrollo');
+    expect(within(d).queryByRole('link', { name: 'Ver en rutas de ataque' })).toBeNull();
+  });
+
+  it('an unknown ID in the URL shows a note instead of a detail', () => {
+    renderView('/findings?f=nope');
+    expect(within(detail()).getByText('Ese hallazgo no está en la última evaluación de este proyecto.')).toBeTruthy();
+  });
+
+  it('is complete in English', () => {
+    window.localStorage.setItem('pim.lang', 'en');
+    renderView(`/findings?f=${lodash.id}`);
+    const d = screen.getByRole('complementary', { name: 'Finding detail' });
+    expect(within(d).getByText('Transitive dependency')).toBeTruthy();
+    expect(within(d).getByRole('region', { name: 'What to do' }).textContent).toContain('Upgrade lodash to version 4.17.21');
+    expect(chip('Filter by severity', /^Unknown/).textContent).toBe('Unknown1');
+  });
+});
+
+describe('findings page', () => {
+  beforeEach(resetPrefs);
+  afterEach(cleanup);
+
+  it('loads the latest completed scan of the selected project', async () => {
+    const api = getFakeApi();
+    api.on('GET', /^\/api\/scans$/, () => json({ scans: [scanView('scan-3', 'running'), scanView('scan-2', 'completed')] }));
+    api.on('GET', /^\/api\/scans\/scan-2\/result$/, () => json(fixtureScan));
+    renderApp('/findings');
+    await screen.findByRole('list', { name: 'Lista de hallazgos' });
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hallazgos');
+    expect(screen.getByText(/6 hallazgos potenciales en juice-shop/)).toBeTruthy();
+    expect(api.requests.some((r) => r.path.startsWith('/api/scans?') && r.path.includes('project=juice-shop'))).toBe(true);
+    expect(api.requests.some((r) => r.path === '/api/scans/scan-3/result')).toBe(false);
+  });
+
+  it('without scans shows an empty state that links to a new scan', async () => {
+    getFakeApi().on('GET', /^\/api\/scans$/, () => json({ scans: [scanView('scan-3', 'failed')] }));
+    renderApp('/findings');
+    const title = await screen.findByText('Este proyecto aún no tiene evaluaciones terminadas');
+    const empty = title.closest('.pim-empty') as HTMLElement;
+    expect(within(empty).getByRole('link', { name: 'Nueva evaluación' }).getAttribute('href')).toBe('/scans/new');
+  });
+
+  it('without projects shows the same invitation', async () => {
+    getFakeApi().on('GET', /^\/api\/projects$/, () => json({ projects: [] }));
+    renderApp('/findings');
+    const title = await screen.findByText('Aún no hay proyectos evaluados');
+    expect(within(title.closest('.pim-empty') as HTMLElement).getByRole('link', { name: 'Nueva evaluación' })).toBeTruthy();
+  });
+
+  it('reports a load error', async () => {
+    getFakeApi().on('GET', /^\/api\/scans$/, () => json({ error: 'boom' }, 500));
+    renderApp('/findings');
+    expect(await screen.findByText('No se pudieron cargar los hallazgos.')).toBeTruthy();
+  });
+});
