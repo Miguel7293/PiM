@@ -84,9 +84,21 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 					f.Severity = findings.SeverityFromCVSS(*cvss)
 					f.Evidence = append(f.Evidence, findings.Evidence{Kind: findings.Advisory, Source: "NVD", Detail: fmt.Sprintf("CVSS %.1f; vector %s", *cvss, vector), Location: "https://nvd.nist.gov/vuln/detail/" + id})
 				}
+				seenOWASP := make(map[string]bool)
+				for _, technique := range f.Techniques {
+					if technique.Framework == findings.OWASP {
+						seenOWASP[technique.ID] = true
+					}
+				}
 				for _, cwe := range n.CWEIDs {
 					weakness, _ := methodology.CWE(cwe)
 					f.Techniques = append(f.Techniques, findings.Technique{Framework: findings.CWE, ID: cwe, Name: weakness.Name})
+					for _, category := range methodology.OWASPForCWE(cwe) {
+						if !seenOWASP[category.ID] {
+							f.Techniques = append(f.Techniques, findings.Technique{Framework: findings.OWASP, ID: category.ID, Name: category.Name})
+							seenOWASP[category.ID] = true
+						}
+					}
 				}
 			}
 			if hasEPSS {

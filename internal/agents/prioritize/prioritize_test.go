@@ -70,7 +70,7 @@ func TestEnrich(t *testing.T) {
 	if f.Severity != findings.Critical || f.Score.CVSS != 9.8 || f.Score.CVSSVector != "CVSS:3.1/test" || f.Score.EPSS != 0.7 || !f.Score.KEV || f.Score.Priority != 95 {
 		t.Fatalf("%+v", f)
 	}
-	if len(f.Techniques) != 1 || f.Techniques[0].ID != "CWE-79" || f.Techniques[0].Name == "" || len(f.Evidence) != 4 {
+	if len(f.Techniques) != 2 || f.Techniques[0].ID != "CWE-79" || f.Techniques[0].Name == "" || len(f.Evidence) != 4 {
 		t.Fatalf("%+v", f)
 	}
 	s = scanWith(t, "OSV-1")
@@ -92,7 +92,7 @@ func TestSQLite(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	if err = db.SaveNVDPage(ctx, []store.NVDRecord{{CVEID: "CVE-2025-1234", CVSS4Score: ptr(8), CVSS4Vector: "v4"}}, store.NVDSyncState{}); err != nil {
+	if err = db.SaveNVDPage(ctx, []store.NVDRecord{{CVEID: "CVE-2025-1234", CVSS4Score: ptr(8), CVSS4Vector: "v4", CWEIDs: []string{"CWE-79", "CWE-89", "CWE-999999"}}}, store.NVDSyncState{}); err != nil {
 		t.Fatal(err)
 	}
 	if err = db.ReplaceEPSS(ctx, "2026-01-01", func(emit func(store.EPSSScore) error) error {
@@ -110,5 +110,44 @@ func TestSQLite(t *testing.T) {
 	f := s.Findings.All()[0]
 	if f.Severity != findings.High || f.Score.CVSSVector != "v4" || f.Score.Priority != 95 {
 		t.Fatalf("%+v", f)
+	}
+	var owasp []findings.Technique
+	for _, technique := range f.Techniques {
+		if technique.Framework == findings.OWASP {
+			owasp = append(owasp, technique)
+		}
+	}
+	if want := []findings.Technique{{Framework: findings.OWASP, ID: "A03", Name: "Injection"}}; !reflect.DeepEqual(owasp, want) {
+		t.Fatalf("OWASP techniques = %+v, want %+v", owasp, want)
+	}
+}
+
+func TestOWASPMapping(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		cwes []string
+		want []findings.Technique
+	}{
+		{"shared category", []string{"CWE-79", "CWE-89"}, []findings.Technique{{Framework: findings.OWASP, ID: "A03", Name: "Injection"}}},
+		{"unmapped", []string{"CWE-999999"}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := scanWith(t, "CVE-2025-1234")
+			agent := New(fake{n: store.NVDRecord{CWEIDs: tc.cwes}})
+			for i := 0; i < 2; i++ {
+				if err := agent.Run(context.Background(), s); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var got []findings.Technique
+			for _, technique := range s.Findings.All()[0].Techniques {
+				if technique.Framework == findings.OWASP {
+					got = append(got, technique)
+				}
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("OWASP techniques = %+v, want %+v", got, tc.want)
+			}
+		})
 	}
 }

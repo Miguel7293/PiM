@@ -100,6 +100,16 @@
           "framework": "CWE",
           "id": "CWE-327",
           "name": "Use of a Broken or Risky Cryptographic Algorithm"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -221,6 +231,16 @@
           "framework": "CWE",
           "id": "CWE-327",
           "name": "Use of a Broken or Risky Cryptographic Algorithm"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -312,6 +332,11 @@
           "framework": "CWE",
           "id": "CWE-94",
           "name": "Improper Control of Generation of Code"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -378,6 +403,11 @@
           "framework": "CWE",
           "id": "CWE-444",
           "name": "Inconsistent Interpretation of HTTP Requests"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A04",
+          "name": "Insecure Design"
         }
       ],
       "evidence": [
@@ -526,6 +556,11 @@
           "framework": "CWE",
           "id": "CWE-184",
           "name": "Incomplete List of Disallowed Inputs"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -667,6 +702,11 @@
           "framework": "CWE",
           "id": "CWE-863",
           "name": "Incorrect Authorization"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -768,6 +808,11 @@
           "framework": "CWE",
           "id": "CWE-916",
           "name": "Use of Password Hash With Insufficient Computational Effort"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
         }
       ],
       "evidence": [
@@ -834,6 +879,11 @@
           "framework": "CWE",
           "id": "CWE-295",
           "name": "Improper Certificate Validation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A07",
+          "name": "Identification and Authentication Failures"
         }
       ],
       "evidence": [
@@ -985,6 +1035,11 @@
           "framework": "CWE",
           "id": "CWE-697",
           "name": "Incorrect Comparison"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A07",
+          "name": "Identification and Authentication Failures"
         }
       ],
       "evidence": [
@@ -1061,6 +1116,11 @@
           "framework": "CWE",
           "id": "CWE-338",
           "name": "Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
         }
       ],
       "evidence": [
@@ -1147,6 +1207,11 @@
           "framework": "CWE",
           "id": "CWE-94",
           "name": "Improper Control of Generation of Code"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -1263,6 +1328,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -1410,6 +1480,11 @@
           "framework": "CWE",
           "id": "CWE-327",
           "name": "Use of a Broken or Risky Cryptographic Algorithm"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
         }
       ],
       "evidence": [
@@ -1491,6 +1566,11 @@
           "framework": "CWE",
           "id": "CWE-327",
           "name": "Use of a Broken or Risky Cryptographic Algorithm"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
         }
       ],
       "evidence": [
@@ -1562,6 +1642,11 @@
           "framework": "CWE",
           "id": "CWE-27",
           "name": "Path Traversal: 'dir/../../filename'"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -1759,6 +1844,16 @@
           "framework": "CWE",
           "id": "CWE-347",
           "name": "Improper Verification of Cryptographic Signature"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A07",
+          "name": "Identification and Authentication Failures"
         }
       ],
       "evidence": [
@@ -1880,6 +1975,16 @@
           "framework": "CWE",
           "id": "CWE-347",
           "name": "Improper Verification of Cryptographic Signature"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A07",
+          "name": "Identification and Authentication Failures"
         }
       ],
       "evidence": [
@@ -3626,6 +3731,11 @@
           "framework": "CWE",
           "id": "CWE-347",
           "name": "Improper Verification of Cryptographic Signature"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A02",
+          "name": "Cryptographic Failures"
         }
       ],
       "evidence": [
@@ -4135,6 +4245,16 @@
           "framework": "CWE",
           "id": "CWE-345",
           "name": "Insufficient Verification of Data Authenticity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A08",
+          "name": "Software and Data Integrity Failures"
         }
       ],
       "evidence": [
@@ -4244,6 +4364,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -4353,6 +4478,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -4462,6 +4592,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -4526,6 +4661,16 @@
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -4721,6 +4866,11 @@
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -4970,6 +5120,11 @@
           "framework": "CWE",
           "id": "CWE-918",
           "name": "Server-Side Request Forgery"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A10",
+          "name": "Server-Side Request Forgery (SSRF)"
         }
       ],
       "evidence": [
@@ -5051,6 +5206,11 @@
           "framework": "CWE",
           "id": "CWE-471",
           "name": "Modification of Assumed-Immutable Data (MAID)"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -5193,6 +5353,11 @@
           "framework": "CWE",
           "id": "CWE-444",
           "name": "Inconsistent Interpretation of HTTP Requests"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A04",
+          "name": "Insecure Design"
         }
       ],
       "evidence": [
@@ -5284,6 +5449,11 @@
           "framework": "CWE",
           "id": "CWE-74",
           "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -5405,6 +5575,11 @@
           "framework": "CWE",
           "id": "CWE-287",
           "name": "Improper Authentication"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A07",
+          "name": "Identification and Authentication Failures"
         }
       ],
       "evidence": [
@@ -5526,6 +5701,11 @@
           "framework": "CWE",
           "id": "CWE-287",
           "name": "Improper Authentication"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A07",
+          "name": "Identification and Authentication Failures"
         }
       ],
       "evidence": [
@@ -5773,6 +5953,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -5854,6 +6039,11 @@
           "framework": "CWE",
           "id": "CWE-918",
           "name": "Server-Side Request Forgery"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A10",
+          "name": "Server-Side Request Forgery (SSRF)"
         }
       ],
       "evidence": [
@@ -6067,6 +6257,11 @@
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -6133,6 +6328,11 @@
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -6199,6 +6399,11 @@
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -6265,6 +6470,11 @@
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -6331,6 +6541,11 @@
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -6534,6 +6749,11 @@
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -6610,6 +6830,11 @@
           "framework": "CWE",
           "id": "CWE-367",
           "name": "Time-of-check Time-of-use (TOCTOU) Race Condition"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -6676,6 +6901,11 @@
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -6818,6 +7048,11 @@
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -7009,6 +7244,11 @@
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -7075,6 +7315,11 @@
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -7225,6 +7470,16 @@
           "framework": "CWE",
           "id": "CWE-94",
           "name": "Improper Control of Generation of Code"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -7341,6 +7596,11 @@
           "framework": "CWE",
           "id": "CWE-538",
           "name": "Insertion of Sensitive Information into Externally-Accessible File or Directory"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -7711,6 +7971,11 @@
           "framework": "CWE",
           "id": "CWE-79",
           "name": "Improper Neutralization of Input During Web Page Generation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -7853,6 +8118,11 @@
           "framework": "CWE",
           "id": "CWE-117",
           "name": "Improper Output Neutralization for Logs"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A09",
+          "name": "Security Logging and Monitoring Failures"
         }
       ],
       "evidence": [
@@ -7995,6 +8265,11 @@
           "framework": "CWE",
           "id": "CWE-117",
           "name": "Improper Output Neutralization for Logs"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A09",
+          "name": "Security Logging and Monitoring Failures"
         }
       ],
       "evidence": [
@@ -8325,6 +8600,11 @@
           "framework": "CWE",
           "id": "CWE-116",
           "name": "Improper Encoding or Escaping of Output"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -8391,6 +8671,11 @@
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -8644,6 +8929,11 @@
           "framework": "CWE",
           "id": "CWE-183",
           "name": "Permissive List of Allowed Inputs"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A04",
+          "name": "Insecure Design"
         }
       ],
       "evidence": [
@@ -8710,6 +9000,11 @@
           "framework": "CWE",
           "id": "CWE-444",
           "name": "Inconsistent Interpretation of HTTP Requests"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A04",
+          "name": "Insecure Design"
         }
       ],
       "evidence": [
@@ -9076,6 +9371,11 @@
           "framework": "CWE",
           "id": "CWE-78",
           "name": "Improper Neutralization of Special Elements used in an OS Command"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -9142,6 +9442,11 @@
           "framework": "CWE",
           "id": "CWE-78",
           "name": "Improper Neutralization of Special Elements used in an OS Command"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -9208,6 +9513,11 @@
           "framework": "CWE",
           "id": "CWE-78",
           "name": "Improper Neutralization of Special Elements used in an OS Command"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -9771,6 +10081,16 @@
           "framework": "CWE",
           "id": "CWE-918",
           "name": "Server-Side Request Forgery"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A10",
+          "name": "Server-Side Request Forgery (SSRF)"
         }
       ],
       "evidence": [
@@ -9908,6 +10228,11 @@
           "framework": "CWE",
           "id": "CWE-918",
           "name": "Server-Side Request Forgery"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A10",
+          "name": "Server-Side Request Forgery (SSRF)"
         }
       ],
       "evidence": [
@@ -10040,6 +10365,11 @@
           "framework": "CWE",
           "id": "CWE-116",
           "name": "Improper Encoding or Escaping of Output"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -10110,6 +10440,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10174,6 +10509,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10233,6 +10573,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10297,6 +10642,16 @@
           "framework": "CWE",
           "id": "CWE-345",
           "name": "Insufficient Verification of Data Authenticity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A08",
+          "name": "Software and Data Integrity Failures"
         }
       ],
       "evidence": [
@@ -10361,6 +10716,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10425,6 +10785,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10484,6 +10849,11 @@
           "framework": "CWE",
           "id": "CWE-22",
           "name": "Improper Limitation of a Pathname to a Restricted Directory"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10548,6 +10918,11 @@
           "framework": "CWE",
           "id": "CWE-59",
           "name": "Improper Link Resolution Before File Access"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
         }
       ],
       "evidence": [
@@ -10612,6 +10987,16 @@
           "framework": "CWE",
           "id": "CWE-93",
           "name": "Improper Neutralization of CRLF Sequences"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A01",
+          "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -10735,6 +11120,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -11507,6 +11897,11 @@
           "framework": "CWE",
           "id": "CWE-116",
           "name": "Improper Encoding or Escaping of Output"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -11573,6 +11968,11 @@
           "framework": "CWE",
           "id": "CWE-116",
           "name": "Improper Encoding or Escaping of Output"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -11852,6 +12252,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
@@ -11923,6 +12328,11 @@
           "framework": "CWE",
           "id": "CWE-41",
           "name": "Improper Resolution of Path Equivalence"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A03",
+          "name": "Injection"
         }
       ],
       "evidence": [
