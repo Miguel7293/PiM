@@ -17,7 +17,9 @@ type Scan struct {
 	Scope     string                `json:"scope"`
 	StartedAt time.Time             `json:"started_at"`
 	Structure *graph.StructureGraph `json:"structure"`
-	Findings  *findings.Set         `json:"findings"`
+	// Attack is filled by the attack-graph agent; nil until it runs.
+	Attack   *graph.AttackGraph `json:"attack,omitempty"`
+	Findings *findings.Set      `json:"findings"`
 }
 
 // Agent performs one scan step and must cooperate with context cancellation.
