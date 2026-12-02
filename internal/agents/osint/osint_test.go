@@ -2,10 +2,12 @@ package osint
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/Miguel7293/PiM/internal/findings"
@@ -135,5 +137,54 @@ func TestSQLiteIntegration(t *testing.T) {
 	all := s.Findings.All()
 	if len(all) != 1 || all[0].VulnID != "OSV-1" || len(all[0].Evidence) != 3 {
 		t.Fatalf("%+v", all)
+	}
+}
+
+func TestOSVCWEFromStoredAdvisory(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data string
+		want []string
+	}{
+		{"with CWE", `{"cwe_ids":["CWE-79","CWE-89","CWE-79","CWE-invalid","CWE-999999999"]}`, []string{"CWE-79", "CWE-89"}},
+		{"without CWE", `{}`, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			v := vuln(store.Package{Ecosystem: "npm", Name: "demo"})
+			if err := json.Unmarshal([]byte(tc.data), &v.DatabaseSpecific); err != nil {
+				t.Fatal(err)
+			}
+			if err := db.ReplaceOSV(context.Background(), "npm", func(add func(store.Vuln) error) error { return add(v) }); err != nil {
+				t.Fatal(err)
+			}
+			s := scan(dep("demo", "npm", "1.2.3"))
+			if err := New(db).Run(context.Background(), s); err != nil {
+				t.Fatal(err)
+			}
+			f := s.Findings.All()[0]
+			var got []string
+			a06, evidence := 0, 0
+			for _, tech := range f.Techniques {
+				if tech.Framework == findings.CWE {
+					got = append(got, tech.ID)
+				}
+				if tech.Framework == findings.OWASP && tech.ID == "A06" && tech.Name != "" {
+					a06++
+				}
+			}
+			for _, e := range f.Evidence {
+				if e.Kind == findings.Advisory && e.Source == "OSV" && strings.HasPrefix(e.Detail, "CWE segun OSV: ") {
+					evidence++
+				}
+			}
+			if !reflect.DeepEqual(got, tc.want) || a06 != 1 || evidence != len(tc.want) {
+				t.Fatalf("CWE=%v A06=%d evidence=%d", got, a06, evidence)
+			}
+		})
 	}
 }

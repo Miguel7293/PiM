@@ -12,6 +12,7 @@ import (
 
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/graph"
+	"github.com/Miguel7293/PiM/internal/methodology"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
 	"github.com/Miguel7293/PiM/internal/store"
 )
@@ -106,6 +107,21 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 				{Kind: findings.Advisory, Source: "OSV", Detail: v.ID},
 				{Kind: findings.VersionRange, Source: "OSV", Detail: affectedSummary(v.Affected, pkg)},
 			}}
+			for _, category := range methodology.OWASPForCWE("CWE-1104") {
+				if category.ID == "A06" {
+					f.Techniques = append(f.Techniques, findings.Technique{Framework: findings.OWASP, ID: category.ID, Name: category.Name})
+				}
+			}
+			seen := map[string]bool{}
+			for _, id := range v.DatabaseSpecific.CWEIDs {
+				weakness, ok := methodology.CWE(id)
+				if !ok || seen[weakness.ID] {
+					continue
+				}
+				seen[weakness.ID] = true
+				f.Techniques = append(f.Techniques, findings.Technique{Framework: findings.CWE, ID: weakness.ID, Name: weakness.Name})
+				f.Evidence = append(f.Evidence, findings.Evidence{Kind: findings.Advisory, Source: "OSV", Detail: "CWE segun OSV: " + weakness.ID})
+			}
 			if err := scan.Findings.Add(f); err != nil {
 				return fmt.Errorf("osint: add finding for %s: %w", node.ID, err)
 			}

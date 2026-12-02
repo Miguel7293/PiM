@@ -20,10 +20,12 @@ The test requires a recall of 1.0 (1 of 1), measured against this deliberately
 small reference. There are no missing expected entries. The other 158 findings
 are outside that reference, not proven false positives; 46 of them have status
 `unsupported`. They would need individual review to establish false positives.
-The offline snapshot gives 159 findings, 13 coverage gaps, no attack paths and
+The offline snapshot gives 159 findings, 2 coverage gaps, no attack paths and
 nine ATT&CK tactics with findings. There are no findings mapped to initial
 access (TA0001), which is required to start an attack path. Gaps and the full
 severity/status breakdown are recorded in `metrics.golden.json`.
+All 159 findings map to OWASP A06. OSV CWE IDs reduced the previous 13
+"no CWE to map" gaps by 11; the remaining gaps are for jws and moment.
 
 From the repository root, regenerate the snapshot using a real mirror:
 

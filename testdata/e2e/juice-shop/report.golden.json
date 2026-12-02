@@ -115,6 +115,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -129,6 +134,12 @@
           "source": "NVD",
           "detail": "CVSS 9.8; vector CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2015-9235"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -251,6 +262,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -265,6 +281,12 @@
           "source": "NVD",
           "detail": "CVSS 9.8; vector CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2015-9235"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -352,6 +374,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -366,6 +393,18 @@
           "source": "NVD",
           "detail": "CVSS 9.8; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-106446"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-843",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-94",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -428,6 +467,11 @@
           "framework": "OWASP",
           "id": "A04",
           "name": "Insecure Design"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -442,6 +486,12 @@
           "source": "NVD",
           "detail": "CVSS 9.8; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-1525"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-444",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -493,8 +543,38 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1539",
+          "name": "Steal Web Session Cookie"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.006",
+          "name": "Dynamic Linker Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.007",
+          "name": "Path Interception by PATH Environment Variable"
         },
         {
           "framework": "ATTACK",
@@ -507,9 +587,39 @@
           "name": "Accessing Functionality Not Properly Constrained by ACLs"
         },
         {
+          "framework": "CAPEC",
+          "id": "CAPEC-13",
+          "name": "Subverting Environment Variable Values"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-267",
+          "name": "Leverage Alternate Encoding"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-31",
+          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
+        },
+        {
           "framework": "CWE",
           "id": "CWE-1321",
           "name": "Improperly Controlled Modification of Object Prototype Attributes"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-20",
+          "name": "Improper Input Validation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -524,6 +634,18 @@
           "source": "NVD",
           "detail": "CVSS 9.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2019-10744"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1321",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -591,6 +713,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -605,6 +732,18 @@
           "source": "NVD",
           "detail": "CVSS 9.2; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-106445"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1289",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-184",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -742,6 +881,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -756,6 +900,18 @@
           "source": "NVD",
           "detail": "CVSS 9.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2020-15084"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-285",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-863",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -853,6 +1009,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -867,6 +1028,24 @@
           "source": "NVD",
           "detail": "CVSS 9.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2023-46233"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-327",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-328",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-916",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -927,6 +1106,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A07",
           "name": "Identification and Authentication Failures"
         }
@@ -943,6 +1127,12 @@
           "source": "NVD",
           "detail": "CVSS 9.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-109383"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-295",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1088,6 +1278,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A07",
           "name": "Identification and Authentication Failures"
         }
@@ -1104,6 +1299,24 @@
           "source": "NVD",
           "detail": "CVSS 9.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-90711"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-290",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-348",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-697",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1176,6 +1389,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1190,6 +1408,24 @@
           "source": "NVD",
           "detail": "CVSS 9.0; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-71851"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-331",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-334",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-338",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1265,6 +1501,11 @@
         },
         {
           "framework": "CWE",
+          "id": "CWE-77",
+          "name": "Improper Neutralization of Special Elements used in a Command"
+        },
+        {
+          "framework": "CWE",
           "id": "CWE-94",
           "name": "Improper Control of Generation of Code"
         },
@@ -1272,6 +1513,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1286,6 +1532,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2021-23337"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-77",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-94",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1398,6 +1656,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1412,6 +1675,18 @@
           "source": "NVD",
           "detail": "CVSS 8.2; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-24842"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1469,6 +1744,11 @@
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1483,6 +1763,12 @@
           "source": "NVD",
           "detail": "CVSS 8.2; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102990"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1333",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1560,6 +1846,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1574,6 +1865,12 @@
           "source": "NVD",
           "detail": "CVSS 8.1; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-23539"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-327",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1651,6 +1948,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1665,6 +1967,12 @@
           "source": "NVD",
           "detail": "CVSS 8.1; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-23539"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-327",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1732,6 +2040,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1746,6 +2059,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-24785"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-27",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1813,6 +2138,11 @@
           "framework": "CWE",
           "id": "CWE-400",
           "name": "Uncontrolled Resource Consumption"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -1827,6 +2157,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2017-18214"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -1877,6 +2213,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1040",
           "name": "Network Sniffing"
         },
@@ -1902,6 +2243,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1557",
           "name": "Adversary-in-the-Middle"
         },
@@ -1909,6 +2255,11 @@
           "framework": "CAPEC",
           "id": "CAPEC-114",
           "name": "Authentication Abuse"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
         },
         {
           "framework": "CAPEC",
@@ -1937,6 +2288,11 @@
         },
         {
           "framework": "CWE",
+          "id": "CWE-327",
+          "name": "Use of a Broken or Risky Cryptographic Algorithm"
+        },
+        {
+          "framework": "CWE",
           "id": "CWE-347",
           "name": "Improper Verification of Cryptographic Signature"
         },
@@ -1944,6 +2300,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         },
         {
           "framework": "OWASP",
@@ -1963,6 +2324,24 @@
           "source": "NVD",
           "detail": "CVSS 7.6; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-23540"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-287",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-327",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-347",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2013,6 +2392,11 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1040",
           "name": "Network Sniffing"
         },
@@ -2038,6 +2422,11 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1557",
           "name": "Adversary-in-the-Middle"
         },
@@ -2045,6 +2434,11 @@
           "framework": "CAPEC",
           "id": "CAPEC-114",
           "name": "Authentication Abuse"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
         },
         {
           "framework": "CAPEC",
@@ -2073,6 +2467,11 @@
         },
         {
           "framework": "CWE",
+          "id": "CWE-327",
+          "name": "Use of a Broken or Risky Cryptographic Algorithm"
+        },
+        {
+          "framework": "CWE",
           "id": "CWE-347",
           "name": "Improper Verification of Cryptographic Signature"
         },
@@ -2080,6 +2479,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         },
         {
           "framework": "OWASP",
@@ -2099,6 +2503,24 @@
           "source": "NVD",
           "detail": "CVSS 7.6; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-23540"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-287",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-327",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-347",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2156,6 +2578,11 @@
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2170,6 +2597,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-25887"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1333",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2287,6 +2720,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2301,6 +2739,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-1526"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-409",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2358,6 +2802,11 @@
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2372,6 +2821,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-137200"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2434,6 +2889,11 @@
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2448,6 +2908,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-2229"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2570,6 +3036,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2584,6 +3055,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140009"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2706,6 +3189,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2720,6 +3208,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-12151"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2832,6 +3332,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2846,6 +3351,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-59873"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2903,6 +3414,11 @@
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -2917,6 +3433,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-111181"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -2989,6 +3511,11 @@
           "framework": "CWE",
           "id": "CWE-407",
           "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3003,6 +3530,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-84375"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3075,6 +3614,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3089,6 +3633,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102276"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3146,6 +3702,11 @@
           "framework": "CWE",
           "id": "CWE-835",
           "name": "Loop with Unreachable Exit Condition"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3160,6 +3721,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-59874"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-835",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3272,6 +3839,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3286,6 +3858,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-22036"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3383,6 +3961,11 @@
           "framework": "CWE",
           "id": "CWE-404",
           "name": "Improper Resource Shutdown or Release"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3397,6 +3980,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-113872"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-404",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3469,6 +4064,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3483,6 +4083,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102278"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3555,6 +4167,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3569,6 +4186,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-73566"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3631,6 +4260,11 @@
           "framework": "CWE",
           "id": "CWE-459",
           "name": "Incomplete Cleanup"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3645,6 +4279,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-87776"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-401",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-459",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3701,6 +4347,11 @@
         },
         {
           "framework": "CWE",
+          "id": "CWE-1285",
+          "name": "Improper Validation of Specified Index, Position, or Offset in Input"
+        },
+        {
+          "framework": "CWE",
           "id": "CWE-787",
           "name": "Out-of-bounds Write"
         },
@@ -3708,6 +4359,11 @@
           "framework": "CWE",
           "id": "CWE-823",
           "name": "Use of Out-of-range Pointer Offset"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3722,6 +4378,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-41907"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1285",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-787",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3779,6 +4447,11 @@
           "framework": "CWE",
           "id": "CWE-704",
           "name": "Incorrect Type Conversion or Cast"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3793,6 +4466,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-59871"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-704",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3860,6 +4539,11 @@
           "framework": "CWE",
           "id": "CWE-1321",
           "name": "Improperly Controlled Modification of Object Prototype Attributes"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3874,6 +4558,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2025-57349"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1321",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -3936,6 +4626,11 @@
           "framework": "OWASP",
           "id": "A02",
           "name": "Cryptographic Failures"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -3950,6 +4645,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2025-65945"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-347",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4077,6 +4778,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4091,6 +4797,24 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-109932"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-405",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4158,6 +4882,11 @@
           "framework": "CWE",
           "id": "CWE-524",
           "name": "Use of Cache Containing Sensitive Information"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4172,6 +4901,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-93748"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-524",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4234,6 +4969,11 @@
           "framework": "CWE",
           "id": "CWE-617",
           "name": "Reachable Assertion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4248,6 +4988,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-87018"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-617",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4305,6 +5057,11 @@
           "framework": "CWE",
           "id": "CWE-754",
           "name": "Improper Check for Unusual or Exceptional Conditions"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4319,6 +5076,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-19481"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-754",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4478,6 +5241,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A08",
           "name": "Software and Data Integrity Failures"
         }
@@ -4488,6 +5256,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140239"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-345",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4599,6 +5379,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4607,6 +5392,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140247"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4718,6 +5515,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4726,6 +5528,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140246"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4837,6 +5651,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4845,6 +5664,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140244"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4916,6 +5747,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4924,6 +5760,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140238"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-93",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -4980,6 +5828,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -4988,6 +5841,12 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140236"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5055,6 +5914,11 @@
           "framework": "CWE",
           "id": "CWE-400",
           "name": "Uncontrolled Resource Consumption"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5069,6 +5933,12 @@
           "source": "NVD",
           "detail": "CVSS 6.5; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2016-4055"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5131,6 +6001,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5145,6 +6020,12 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-26960"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5266,6 +6147,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5274,6 +6160,24 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140240"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-401",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5330,6 +6234,11 @@
           "framework": "CWE",
           "id": "CWE-158",
           "name": "Improper Neutralization of Null Byte or NUL Character"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5338,6 +6247,12 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140234"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-158",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5398,6 +6313,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A10",
           "name": "Server-Side Request Forgery (SSRF)"
         }
@@ -5414,6 +6334,12 @@
           "source": "NVD",
           "detail": "CVSS 6.9; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-101910"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-918",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5491,6 +6417,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5505,6 +6436,18 @@
           "source": "NVD",
           "detail": "CVSS 6.5; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2018-3721"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1321",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-471",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5572,6 +6515,11 @@
           "framework": "CWE",
           "id": "CWE-1321",
           "name": "Improperly Controlled Modification of Object Prototype Attributes"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5586,6 +6534,12 @@
           "source": "NVD",
           "detail": "CVSS 6.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2021-23771"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1321",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5648,6 +6602,11 @@
           "framework": "OWASP",
           "id": "A04",
           "name": "Insecure Design"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5662,6 +6621,12 @@
           "source": "NVD",
           "detail": "CVSS 6.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-16728"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-444",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5749,6 +6714,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -5763,6 +6733,12 @@
           "source": "NVD",
           "detail": "CVSS 6.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-16729"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-74",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -5878,6 +6854,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A07",
           "name": "Identification and Authentication Failures"
         }
@@ -5894,6 +6875,18 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-23541"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1259",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-287",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6009,6 +7002,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A07",
           "name": "Identification and Authentication Failures"
         }
@@ -6025,6 +7023,18 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2022-23541"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1259",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-287",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6147,6 +7157,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6161,6 +7176,18 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-101911"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6273,6 +7300,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6287,6 +7319,18 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:C/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-29786"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6362,6 +7406,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A10",
           "name": "Server-Side Request Forgery (SSRF)"
         }
@@ -6378,6 +7427,18 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:L/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-101913"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-697",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-918",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6450,6 +7511,11 @@
           "framework": "CWE",
           "id": "CWE-843",
           "name": "Access of Resource Using Incompatible Type"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6464,6 +7530,18 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-101912"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-697",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-843",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6521,6 +7599,11 @@
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6535,6 +7618,12 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-111997"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1333",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6597,6 +7686,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6611,6 +7705,12 @@
           "source": "NVD",
           "detail": "CVSS 6.1; vector CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2017-16016"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-79",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6673,6 +7773,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6687,6 +7792,12 @@
           "source": "NVD",
           "detail": "CVSS 6.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2016-1000237"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-79",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6749,6 +7860,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6763,6 +7879,12 @@
           "source": "NVD",
           "detail": "CVSS 6.1; vector CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-23745"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6825,6 +7947,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6839,6 +7966,12 @@
           "source": "NVD",
           "detail": "CVSS 6.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-63670"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-79",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6901,6 +8034,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6915,6 +8053,12 @@
           "source": "NVD",
           "detail": "CVSS 6.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2019-25225"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-79",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -6977,6 +8121,11 @@
           "framework": "CWE",
           "id": "CWE-755",
           "name": "Improper Handling of Exceptional Conditions"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -6991,6 +8140,18 @@
           "source": "NVD",
           "detail": "CVSS 5.9; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-126346"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-755",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7048,6 +8209,11 @@
           "framework": "CWE",
           "id": "CWE-27",
           "name": "Path Traversal: 'dir/../../filename'"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7062,6 +8228,12 @@
           "source": "NVD",
           "detail": "CVSS 5.9; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-17495"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-27",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7124,6 +8296,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7138,6 +8315,12 @@
           "source": "NVD",
           "detail": "CVSS 5.9; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-9679"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-93",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7210,6 +8393,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7224,6 +8412,18 @@
           "source": "NVD",
           "detail": "CVSS 5.9; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-23950"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-176",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-367",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7286,6 +8486,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7300,6 +8505,12 @@
           "source": "NVD",
           "detail": "CVSS 5.8; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-74866"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-93",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7367,6 +8578,11 @@
           "framework": "CWE",
           "id": "CWE-400",
           "name": "Uncontrolled Resource Consumption"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7381,6 +8597,12 @@
           "source": "NVD",
           "detail": "CVSS 5.6; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2018-16487"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7443,6 +8665,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7457,6 +8684,12 @@
           "source": "NVD",
           "detail": "CVSS 5.5; vector CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-31802"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7514,6 +8747,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7528,6 +8766,12 @@
           "source": "NVD",
           "detail": "CVSS 5.5; vector CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-53655"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7578,8 +8822,68 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1539",
+          "name": "Steal Web Session Cookie"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.006",
+          "name": "Dynamic Linker Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.007",
+          "name": "Path Interception by PATH Environment Variable"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-13",
+          "name": "Subverting Environment Variable Values"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-267",
+          "name": "Leverage Alternate Encoding"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-31",
+          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-20",
+          "name": "Improper Input Validation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7594,6 +8898,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2021-26539"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7656,6 +8966,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7670,6 +8985,12 @@
           "source": "NVD",
           "detail": "CVSS 5.4; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-113661"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-79",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7732,6 +9053,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7746,6 +9072,12 @@
           "source": "NVD",
           "detail": "CVSS 5.4; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-15157"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-93",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7796,8 +9128,68 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1539",
+          "name": "Steal Web Session Cookie"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.006",
+          "name": "Dynamic Linker Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.007",
+          "name": "Path Interception by PATH Environment Variable"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-13",
+          "name": "Subverting Environment Variable Values"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-267",
+          "name": "Leverage Alternate Encoding"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-31",
+          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-20",
+          "name": "Improper Input Validation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7812,6 +9204,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2021-26540"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -7872,6 +9270,21 @@
         },
         {
           "framework": "ATTACK",
+          "id": "T1036.005",
+          "name": "Match Legitimate Resource Name or Location"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1111",
+          "name": "Multi-Factor Authentication Interception"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1134.001",
+          "name": "Token Impersonation/Theft"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
         },
@@ -7881,9 +9294,44 @@
           "name": "Resource Forking"
         },
         {
+          "framework": "ATTACK",
+          "id": "T1574.006",
+          "name": "Dynamic Linker Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.007",
+          "name": "Path Interception by PATH Environment Variable"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-13",
+          "name": "Subverting Environment Variable Values"
+        },
+        {
           "framework": "CAPEC",
           "id": "CAPEC-35",
           "name": "Leverage Executable Code in Non-Executable Files"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-60",
+          "name": "Reusing Session IDs (aka Session Replay)"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-616",
+          "name": "Establish Rogue Location"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-651",
+          "name": "Eavesdropping"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-200",
+          "name": "Exposure of Sensitive Information to an Unauthorized Actor"
         },
         {
           "framework": "CWE",
@@ -7904,6 +9352,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -7918,6 +9371,24 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2021-32822"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-200",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-538",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-94",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8030,6 +9501,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8044,6 +9520,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2024-21501"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-200",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-538",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8106,6 +9594,11 @@
           "framework": "CWE",
           "id": "CWE-703",
           "name": "Improper Check or Handling of Exceptional Conditions"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8120,6 +9613,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-82417"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-703",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8192,6 +9697,11 @@
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8206,6 +9716,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-126345"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1321",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8268,6 +9790,11 @@
           "framework": "CWE",
           "id": "CWE-704",
           "name": "Incorrect Type Conversion or Cast"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8282,6 +9809,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-110816"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-704",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8354,6 +9893,11 @@
           "framework": "CWE",
           "id": "CWE-407",
           "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8368,6 +9912,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102277"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8430,6 +9986,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8444,6 +10005,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-113654"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-79",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8501,6 +10068,11 @@
           "framework": "CWE",
           "id": "CWE-835",
           "name": "Loop with Unreachable Exit Condition"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8515,6 +10087,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-31808"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-835",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8585,6 +10163,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A09",
           "name": "Security Logging and Monitoring Failures"
         }
@@ -8601,6 +10184,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-87859"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-117",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8658,6 +10247,11 @@
           "framework": "CWE",
           "id": "CWE-248",
           "name": "Uncaught Exception"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8672,6 +10266,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-59875"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8742,6 +10342,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A09",
           "name": "Security Logging and Monitoring Failures"
         }
@@ -8758,6 +10363,12 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-15603"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-117",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -8805,11 +10416,77 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1539",
+          "name": "Steal Web Session Cookie"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.006",
+          "name": "Dynamic Linker Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.007",
+          "name": "Path Interception by PATH Environment Variable"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-13",
+          "name": "Subverting Environment Variable Values"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-267",
+          "name": "Leverage Alternate Encoding"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-31",
+          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-20",
+          "name": "Improper Input Validation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -8856,11 +10533,77 @@
       "techniques": [
         {
           "framework": "ATTACK",
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1036.001",
+          "name": "Invalid Code Signature"
+        },
+        {
+          "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1539",
+          "name": "Steal Web Session Cookie"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1553.002",
+          "name": "Code Signing"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.006",
+          "name": "Dynamic Linker Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1574.007",
+          "name": "Path Interception by PATH Environment Variable"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-13",
+          "name": "Subverting Environment Variable Values"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-267",
+          "name": "Leverage Alternate Encoding"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-31",
+          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-473",
+          "name": "Signature Spoof"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-20",
+          "name": "Improper Input Validation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -8909,6 +10652,11 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -8960,9 +10708,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-1284",
+          "name": "Improper Validation of Specified Quantity in Input"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1284",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9011,9 +10775,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-1284",
+          "name": "Improper Validation of Specified Quantity in Input"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1284",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9062,9 +10842,80 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1498.001",
+          "name": "Direct Network Flood"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1498.002",
+          "name": "Reflection Amplification"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1499",
+          "name": "Endpoint Denial of Service"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1499.001",
+          "name": "OS Exhaustion Flood"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1499.002",
+          "name": "Service Exhaustion Flood"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1499.003",
+          "name": "Application Exhaustion Flood"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-125",
+          "name": "Flooding"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-130",
+          "name": "Excessive Allocation"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-469",
+          "name": "HTTP DoS"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-482",
+          "name": "TCP Flood"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-490",
+          "name": "Amplification"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-770",
+          "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9126,6 +10977,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9140,6 +10996,12 @@
           "source": "NVD",
           "detail": "CVSS 4.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-106444"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-116",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9202,6 +11064,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9216,6 +11083,12 @@
           "source": "NVD",
           "detail": "CVSS 4.6; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-1527"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-93",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9328,6 +11201,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9342,6 +11220,12 @@
           "source": "NVD",
           "detail": "CVSS 3.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-82562"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9399,6 +11283,11 @@
           "framework": "CWE",
           "id": "CWE-367",
           "name": "Time-of-check Time-of-use (TOCTOU) Race Condition"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9413,6 +11302,12 @@
           "source": "NVD",
           "detail": "CVSS 3.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-6733"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-367",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9475,6 +11370,11 @@
           "framework": "OWASP",
           "id": "A04",
           "name": "Insecure Design"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9489,6 +11389,12 @@
           "source": "NVD",
           "detail": "CVSS 3.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-11525"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-183",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9551,6 +11457,11 @@
           "framework": "OWASP",
           "id": "A04",
           "name": "Insecure Design"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9565,6 +11476,12 @@
           "source": "NVD",
           "detail": "CVSS 3.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-18540"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-444",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9622,6 +11539,11 @@
           "framework": "CWE",
           "id": "CWE-705",
           "name": "Incorrect Control Flow Scoping"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9636,6 +11558,12 @@
           "source": "NVD",
           "detail": "CVSS 3.3; vector CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-3449"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-705",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -9680,9 +11608,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-77",
+          "name": "Improper Neutralization of Special Elements used in a Command"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-77",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9726,9 +11670,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-407",
+          "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9772,6 +11732,11 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9818,9 +11783,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-1333",
+          "name": "Inefficient Regular Expression Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1333",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9864,9 +11845,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-670",
+          "name": "Always-Incorrect Control Flow Implementation"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-670",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9910,9 +11907,25 @@
           "framework": "ATTACK",
           "id": "T1190",
           "name": "Exploit Public-Facing Application"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-125",
+          "name": "Out-of-bounds Read"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-125",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -9969,6 +11982,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -9983,6 +12001,12 @@
           "source": "NVD",
           "detail": "CVSS 9.2; vector CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-137199"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-78",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10040,6 +12064,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10054,6 +12083,12 @@
           "source": "NVD",
           "detail": "CVSS 8.5; vector CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-71538"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-78",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10111,6 +12146,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10125,6 +12165,12 @@
           "source": "NVD",
           "detail": "CVSS 8.5; vector CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-55849"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-78",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10182,6 +12228,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10196,6 +12247,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140009"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10253,6 +12316,11 @@
           "framework": "CWE",
           "id": "CWE-407",
           "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10267,6 +12335,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-84375"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10324,6 +12404,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10338,6 +12423,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102276"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10395,6 +12492,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10409,6 +12511,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102276"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10466,6 +12580,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10480,6 +12599,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102278"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10537,6 +12668,11 @@
           "framework": "CWE",
           "id": "CWE-674",
           "name": "Uncontrolled Recursion"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10551,6 +12687,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102278"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-674",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10603,6 +12751,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10617,6 +12770,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-75931"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10682,6 +12841,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A10",
           "name": "Server-Side Request Forgery (SSRF)"
         }
@@ -10698,6 +12862,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-75975"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-918",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10750,6 +12926,11 @@
           "framework": "CWE",
           "id": "CWE-1333",
           "name": "Inefficient Regular Expression Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10764,6 +12945,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-112366"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1333",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10824,6 +13011,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A10",
           "name": "Server-Side Request Forgery (SSRF)"
         }
@@ -10840,6 +13032,18 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-75899"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-174",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-918",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10892,6 +13096,11 @@
           "framework": "CWE",
           "id": "CWE-177",
           "name": "Improper Handling of URL Encoding (Hex Encoding)"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10906,6 +13115,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-76172"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-177",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -10963,6 +13178,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -10977,6 +13197,12 @@
           "source": "NVD",
           "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-84292"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-116",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11038,6 +13264,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11046,6 +13277,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140250"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11107,6 +13350,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11115,6 +13363,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140249"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11171,6 +13431,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11179,6 +13444,12 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140248"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11243,6 +13514,11 @@
         },
         {
           "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        },
+        {
+          "framework": "OWASP",
           "id": "A08",
           "name": "Software and Data Integrity Failures"
         }
@@ -11253,6 +13529,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140239"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-345",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11314,6 +13602,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11322,6 +13615,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140247"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11383,6 +13688,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11391,6 +13701,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140246"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11447,6 +13769,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11455,6 +13782,12 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140245"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11516,6 +13849,11 @@
           "framework": "OWASP",
           "id": "A01",
           "name": "Broken Access Control"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11524,6 +13862,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140244"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-59",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11590,6 +13940,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11598,6 +13953,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140238"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-22",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-93",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11649,6 +14016,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11657,6 +14029,12 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140236"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11718,6 +14096,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11726,6 +14109,18 @@
           "source": "NVD",
           "detail": "CVSS 7.2; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140235"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11787,6 +14182,11 @@
           "framework": "CWE",
           "id": "CWE-911",
           "name": "Improper Update of Reference Count"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11795,6 +14195,24 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140252"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-667",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-696",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-911",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11851,6 +14269,11 @@
           "framework": "CWE",
           "id": "CWE-755",
           "name": "Improper Handling of Exceptional Conditions"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11859,6 +14282,18 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140241"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-248",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-755",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11920,6 +14355,11 @@
           "framework": "CWE",
           "id": "CWE-770",
           "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11928,6 +14368,24 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140240"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-401",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-770",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -11984,6 +14442,11 @@
           "framework": "CWE",
           "id": "CWE-833",
           "name": "Deadlock"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -11992,6 +14455,18 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140251"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-667",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-833",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12043,6 +14518,11 @@
           "framework": "CWE",
           "id": "CWE-1284",
           "name": "Improper Validation of Specified Quantity in Input"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12051,6 +14531,12 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140242"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-1284",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12102,6 +14588,11 @@
           "framework": "CWE",
           "id": "CWE-158",
           "name": "Improper Neutralization of Null Byte or NUL Character"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12110,6 +14601,12 @@
           "source": "NVD",
           "detail": "CVSS 7.1; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140234"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-158",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12162,6 +14659,11 @@
           "framework": "CWE",
           "id": "CWE-405",
           "name": "Asymmetric Resource Consumption (Amplification)"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12176,6 +14678,12 @@
           "source": "NVD",
           "detail": "CVSS 6.9; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-118764"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-405",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12228,6 +14736,11 @@
           "framework": "CWE",
           "id": "CWE-405",
           "name": "Asymmetric Resource Consumption (Amplification)"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12242,6 +14755,12 @@
           "source": "NVD",
           "detail": "CVSS 6.9; vector CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-118764"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-405",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12293,6 +14812,11 @@
           "framework": "CWE",
           "id": "CWE-436",
           "name": "Interpretation Conflict"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12301,6 +14825,12 @@
           "source": "NVD",
           "detail": "CVSS 6.9; vector CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140237"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12353,6 +14883,11 @@
           "framework": "CWE",
           "id": "CWE-400",
           "name": "Uncontrolled Resource Consumption"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12367,6 +14902,12 @@
           "source": "NVD",
           "detail": "CVSS 6.3; vector CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-118773"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12424,6 +14965,11 @@
           "framework": "CWE",
           "id": "CWE-180",
           "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12438,6 +14984,18 @@
           "source": "NVD",
           "detail": "CVSS 6.1; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-110306"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-172",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-180",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12495,6 +15053,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12509,6 +15072,12 @@
           "source": "NVD",
           "detail": "CVSS 5.4; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140006"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-116",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12566,6 +15135,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12580,6 +15154,12 @@
           "source": "NVD",
           "detail": "CVSS 5.4; vector CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-140006"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-116",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12637,6 +15217,11 @@
           "framework": "CWE",
           "id": "CWE-407",
           "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12651,6 +15236,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102277"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12708,6 +15305,11 @@
           "framework": "CWE",
           "id": "CWE-407",
           "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12722,6 +15324,18 @@
           "source": "NVD",
           "detail": "CVSS 5.3; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-102277"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-400",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12774,6 +15388,11 @@
           "framework": "CWE",
           "id": "CWE-178",
           "name": "Improper Handling of Case Sensitivity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12788,6 +15407,12 @@
           "source": "NVD",
           "detail": "CVSS 4.8; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-86472"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-178",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12850,6 +15475,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12864,6 +15494,18 @@
           "source": "NVD",
           "detail": "CVSS 4.8; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-110180"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-20",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-436",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12926,6 +15568,11 @@
           "framework": "OWASP",
           "id": "A03",
           "name": "Injection"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -12940,6 +15587,18 @@
           "source": "NVD",
           "detail": "CVSS 3.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-110725"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-116",
+          "location": ""
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-41",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -12992,6 +15651,11 @@
           "framework": "CWE",
           "id": "CWE-41",
           "name": "Improper Resolution of Path Equivalence"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
         }
       ],
       "evidence": [
@@ -13006,6 +15670,12 @@
           "source": "NVD",
           "detail": "CVSS 3.7; vector CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
           "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-110095"
+        },
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-41",
+          "location": ""
         },
         {
           "kind": "advisory",
@@ -13045,7 +15715,25 @@
       "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported",
       "severity": "unknown",
       "score": {},
+      "techniques": [
+        {
+          "framework": "CWE",
+          "id": "CWE-407",
+          "name": "Inefficient Algorithmic Complexity"
+        },
+        {
+          "framework": "OWASP",
+          "id": "A06",
+          "name": "Vulnerable and Outdated Components"
+        }
+      ],
       "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "CWE segun OSV: CWE-407",
+          "location": ""
+        },
         {
           "kind": "advisory",
           "source": "OSV",
@@ -13816,7 +16504,7 @@
           "kind": "attack_step",
           "attrs": {
             "capec": "CAPEC-125",
-            "finding": "95765c662bdbbb6adaa1cc02a1bec4b5",
+            "finding": "4924538c1d257f2f5b2366276d9dcd5f",
             "tactic": "TA0040",
             "technique": "T1498.001"
           }
@@ -13860,7 +16548,7 @@
           "kind": "attack_step",
           "attrs": {
             "capec": "CAPEC-125",
-            "finding": "95765c662bdbbb6adaa1cc02a1bec4b5",
+            "finding": "4924538c1d257f2f5b2366276d9dcd5f",
             "tactic": "TA0040",
             "technique": "T1499"
           }
@@ -13904,7 +16592,7 @@
           "kind": "attack_step",
           "attrs": {
             "capec": "CAPEC-125",
-            "finding": "a2b2efef397cfa4b256d69d18426c875",
+            "finding": "95765c662bdbbb6adaa1cc02a1bec4b5",
             "tactic": "TA0040",
             "technique": "T1498.001"
           }
@@ -13948,7 +16636,7 @@
           "kind": "attack_step",
           "attrs": {
             "capec": "CAPEC-125",
-            "finding": "a2b2efef397cfa4b256d69d18426c875",
+            "finding": "95765c662bdbbb6adaa1cc02a1bec4b5",
             "tactic": "TA0040",
             "technique": "T1499"
           }
@@ -13981,7 +16669,7 @@
         "id": "TA0002",
         "name": "Execution",
         "reviewed": true,
-        "findings": 16
+        "findings": 21
       },
       {
         "id": "TA0003",
@@ -13993,25 +16681,25 @@
         "id": "TA0004",
         "name": "Privilege Escalation",
         "reviewed": true,
-        "findings": 12
+        "findings": 13
       },
       {
         "id": "TA0005",
         "name": "Stealth",
         "reviewed": true,
-        "findings": 31
+        "findings": 35
       },
       {
         "id": "TA0112",
         "name": "Defense Impairment",
         "reviewed": true,
-        "findings": 7
+        "findings": 14
       },
       {
         "id": "TA0006",
         "name": "Credential Access",
         "reviewed": true,
-        "findings": 11
+        "findings": 17
       },
       {
         "id": "TA0007",
@@ -14047,73 +16735,18 @@
         "id": "TA0040",
         "name": "Impact",
         "reviewed": true,
-        "findings": 20
+        "findings": 21
       }
     ]
   },
   "gaps": [
-    {
-      "component_id": "dependency:npm:base64url@0.0.6",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:ip-address@10.4.0",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:js-yaml@3.15.0",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:jsonwebtoken@0.1.0",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:jsonwebtoken@0.4.0",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
     {
       "component_id": "dependency:npm:jws@0.2.6",
       "agent": "attackgraph",
       "reason": "no CWE to map"
     },
     {
-      "component_id": "dependency:npm:marsdb@0.6.11",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
       "component_id": "dependency:npm:moment@2.0.0",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:sanitize-html@1.4.2",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:sprintf-js@1.0.3",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:sprintf-js@1.1.3",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:uuid@8.3.2",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:zod@4.4.3",
       "agent": "attackgraph",
       "reason": "no CWE to map"
     }

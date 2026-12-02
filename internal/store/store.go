@@ -36,6 +36,12 @@ type Vuln struct {
 	Aliases  []string   `json:"aliases,omitempty"`
 	Summary  string     `json:"summary,omitempty"`
 	Affected []Affected `json:"affected,omitempty"`
+	// Existing mirrors require OSV reingestion to populate this field.
+	DatabaseSpecific DatabaseSpecific `json:"database_specific,omitempty"`
+}
+
+type DatabaseSpecific struct {
+	CWEIDs []string `json:"cwe_ids,omitempty"`
 }
 
 type Affected struct {
