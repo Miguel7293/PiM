@@ -1,0 +1,88 @@
+{
+  "findings": [
+    {
+      "id": "0e3f2ef8c37b851ce14b4918d99fde0f",
+      "component_id": "a",
+      "ecosystem": "Go",
+      "package": "a",
+      "version": "v1.2.3",
+      "vuln_id": "OSV-1",
+      "aliases": [
+        "CVE-2024-0001"
+      ],
+      "summary": "Example",
+      "severity": "unknown",
+      "score": {},
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "OSV-1",
+          "location": ""
+        },
+        {
+          "kind": "manifest",
+          "source": "go.mod",
+          "detail": "a@v1.2.3, scope=prod, indirect=true",
+          "location": ""
+        },
+        {
+          "kind": "version_range",
+          "source": "OSV",
+          "detail": "SEMVER: introduced 0; fixed 2.0.0; version 1.2.3",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    },
+    {
+      "id": "eaa094b2fcb08a5a4975ddc41b90883e",
+      "component_id": "z",
+      "ecosystem": "npm",
+      "package": "z",
+      "version": "1.2.3",
+      "vuln_id": "OSV-1",
+      "aliases": [
+        "CVE-2024-0001"
+      ],
+      "summary": "Example",
+      "severity": "unknown",
+      "score": {},
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "OSV-1",
+          "location": ""
+        },
+        {
+          "kind": "manifest",
+          "source": "package.json",
+          "detail": "z@1.2.3, scope=prod, indirect=true",
+          "location": ""
+        },
+        {
+          "kind": "version_range",
+          "source": "OSV",
+          "detail": "SEMVER: introduced 0; fixed 2.0.0; version 1.2.3",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    }
+  ],
+  "gaps": [
+    {
+      "component_id": "other",
+      "agent": "osint",
+      "reason": "unsupported ecosystem"
+    },
+    {
+      "component_id": "range",
+      "agent": "osint",
+      "reason": "version is a range, not an exact version"
+    }
+  ]
+}
