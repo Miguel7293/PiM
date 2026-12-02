@@ -67,8 +67,10 @@ func TestServerRouting(t *testing.T) {
 		want   int
 	}{
 		{http.MethodPost, "/healthz", http.StatusMethodNotAllowed},
-		{http.MethodGet, "/missing", http.StatusNotFound},
+		{http.MethodGet, "/missing.js", http.StatusNotFound},
 		{http.MethodGet, "/healthz/extra", http.StatusNotFound},
+		{http.MethodGet, "/api/unknown", http.StatusNotFound},
+		{http.MethodPost, "/findings", http.StatusMethodNotAllowed},
 	} {
 		t.Run(tt.method+tt.path, func(t *testing.T) {
 			recorder := httptest.NewRecorder()

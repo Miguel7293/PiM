@@ -1,9 +1,12 @@
 package api
 
 import (
+	"io/fs"
 	"net"
 	"net/http"
 	"time"
+
+	"github.com/Miguel7293/PiM/web"
 )
 
 // NewServer constructs an HTTP server ready to start with ListenAndServe.
@@ -16,15 +19,23 @@ func NewServer(addr string) *http.Server {
 		addr = net.JoinHostPort("127.0.0.1", port)
 	}
 
+	// Dist returns a nil FS on error; the API still serves and the UI handler
+	// answers with a page explaining how to build the UI.
+	ui, _ := web.Dist()
+
+	return &http.Server{
+		Addr:              addr,
+		Handler:           newHandler(ui),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+}
+
+func newHandler(ui fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
-
-	return &http.Server{
-		Addr:              addr,
-		Handler:           mux,
-		ReadHeaderTimeout: 5 * time.Second,
-	}
+	mux.Handle("GET /", uiHandler{files: ui})
+	return securityHeaders(mux)
 }

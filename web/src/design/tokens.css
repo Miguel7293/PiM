@@ -1,0 +1,142 @@
+/*
+ * PiM design tokens. Dark (SOC style) is the default; light is derived from
+ * it. tokens.test.ts parses this file and checks the contrast of every text
+ * and severity colour against the surfaces they sit on, in both themes.
+ */
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-base: 14px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+  --text-2xl: 22px;
+  --text-kpi: 32px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-pill: 999px;
+
+  --control-height: 40px;
+  --nav-item-height: 42px;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b1120;
+  --color-sidebar: #0a1222;
+  --color-topbar: #0d1527;
+  --color-surface: #111a2e;
+  --color-surface-sunken: #0e1628;
+  --color-surface-hover: #16213a;
+  --color-border: #1f2b45;
+  --color-border-strong: #2a3a5c;
+  --color-row-divider: #1a2540;
+  --color-text: #e6edf7;
+  --color-text-strong: #f1f5f9;
+  --color-text-secondary: #9aa8bf;
+  --color-text-muted: #7c8ba5;
+  --color-text-nav: #b8c4d8;
+  --color-text-soft: #c9d4e6;
+  --color-accent: #2563eb;
+  --color-accent-bright: #3b82f6;
+  --color-accent-on: #ffffff;
+  --color-link: #7db4ff;
+  --color-link-hover: #b5d4ff;
+  --color-focus: #60a5fa;
+  --color-nav-active: #1a2850;
+  --color-notice-bg: #0f1a33;
+  --color-notice-border: #22345c;
+  --color-notice-icon: #60a5fa;
+  --color-ok: #34d399;
+  --color-ok-text: #6ee7b7;
+  --color-fix-text: #a7f3d0;
+  --color-kev-bg: #3b1a22;
+  --color-kev-text: #ffc2c2;
+  --color-count-bg: #2b1430;
+  --color-count-text: #f4b5da;
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  --sev-critical: #d24aa0;
+  --sev-high: #e0601a;
+  --sev-medium: #dfae1c;
+  --sev-low: #338ced;
+  --sev-unknown: #64748b;
+
+  --status-candidate-bg: #2a2310;
+  --status-candidate-text: #f3d77a;
+  --status-supported-bg: #102a22;
+  --status-supported-text: #6ee7b7;
+  --status-unsupported-bg: #1c2333;
+  --status-unsupported-text: #b8c4d8;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f4f6fb;
+  --color-sidebar: #eef2f9;
+  --color-topbar: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f4f6fb;
+  --color-surface-hover: #eaf0fb;
+  --color-border: #d6deea;
+  --color-border-strong: #b8c4d8;
+  --color-row-divider: #e4e9f2;
+  --color-text: #0f172a;
+  --color-text-strong: #0b1120;
+  --color-text-secondary: #475569;
+  --color-text-muted: #556378;
+  --color-text-nav: #334155;
+  --color-text-soft: #334155;
+  --color-accent: #2563eb;
+  --color-accent-bright: #2563eb;
+  --color-accent-on: #ffffff;
+  --color-link: #1d4ed8;
+  --color-link-hover: #1e3a8a;
+  --color-focus: #1d4ed8;
+  --color-nav-active: #dbe7fd;
+  --color-notice-bg: #eaf1fe;
+  --color-notice-border: #bcd1f7;
+  --color-notice-icon: #1d4ed8;
+  --color-ok: #059669;
+  --color-ok-text: #047857;
+  --color-fix-text: #047857;
+  --color-kev-bg: #fde2e2;
+  --color-kev-text: #8f1d1d;
+  --color-count-bg: #fbe3f1;
+  --color-count-text: #8a1f62;
+  --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.16);
+
+  /* Darkened steps of the dark palette: same hue order, >= 3:1 on white. */
+  --sev-critical: #b02d83;
+  --sev-high: #c2410c;
+  --sev-medium: #a87b06;
+  --sev-low: #1f6fd1;
+  --sev-unknown: #64748b;
+
+  --status-candidate-bg: #fdf3d3;
+  --status-candidate-text: #6b4e00;
+  --status-supported-bg: #d9f5e9;
+  --status-supported-text: #065f46;
+  --status-unsupported-bg: #e8edf5;
+  --status-unsupported-text: #334155;
+}

@@ -56,6 +56,11 @@ env/
 
 # ----- Node / frontend (cuando exista la UI) -------------------------
 node_modules/
+web/node_modules/
+# web/dist se embebe en el binario; solo .keep se versiona para que go build
+# funcione sin haber compilado la UI.
+web/dist/*
+!web/dist/.keep
 dist-ui/
 .vite/
 .next/
