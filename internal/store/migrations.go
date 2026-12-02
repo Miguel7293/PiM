@@ -52,6 +52,14 @@ CREATE TABLE epss (
  percentile REAL NOT NULL,
  score_date TEXT NOT NULL
 );
+`, `
+CREATE TABLE nvd (
+ cve_id TEXT PRIMARY KEY, published TEXT NOT NULL, last_modified TEXT NOT NULL,
+ cvss3_score REAL, cvss3_vector TEXT, cvss3_severity TEXT,
+ cvss4_score REAL, cvss4_vector TEXT, cvss4_severity TEXT,
+ cwe_ids TEXT NOT NULL
+);
+CREATE TABLE sync_state (source TEXT PRIMARY KEY, cursor TEXT NOT NULL, synced_until TEXT NOT NULL);
 `}
 
 func (s *SQLiteStore) migrate() error {
