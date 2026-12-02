@@ -35,6 +35,23 @@ CREATE TABLE mirror_runs (
  vuln_count INTEGER NOT NULL
 );
 CREATE INDEX mirror_runs_ecosystem ON mirror_runs(source,ecosystem);
+`, `
+CREATE TABLE kev (
+ cve_id TEXT PRIMARY KEY,
+ vendor TEXT NOT NULL,
+ product TEXT NOT NULL,
+ name TEXT NOT NULL,
+ date_added TEXT NOT NULL,
+ due_date TEXT NOT NULL,
+ known_ransomware INTEGER NOT NULL,
+ notes TEXT NOT NULL
+);
+CREATE TABLE epss (
+ cve_id TEXT PRIMARY KEY,
+ score REAL NOT NULL,
+ percentile REAL NOT NULL,
+ score_date TEXT NOT NULL
+);
 `}
 
 func (s *SQLiteStore) migrate() error {
