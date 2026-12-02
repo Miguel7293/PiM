@@ -13,6 +13,7 @@ import (
 type Set struct {
 	mu    sync.RWMutex
 	items map[string]Finding
+	gaps  map[Gap]bool
 }
 
 func canonical[T comparable](values []T) []T {
@@ -105,7 +106,8 @@ func (s *Set) All() []Finding {
 func (s *Set) MarshalJSON() ([]byte, error) {
 	data, err := json.MarshalIndent(struct {
 		Findings []Finding `json:"findings"`
-	}{s.All()}, "", "  ")
+		Gaps     []Gap     `json:"gaps,omitempty"`
+	}{s.All(), s.Gaps()}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshal findings: %w", err)
 	}
