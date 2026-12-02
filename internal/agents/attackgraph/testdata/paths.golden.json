@@ -1,0 +1,1050 @@
+[
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-538",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.001"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-538",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.001"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-70",
+          "finding": "VULN-CRED",
+          "tactic": "TA0001",
+          "technique": "T1078.001"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-70",
+          "finding": "VULN-CRED",
+          "tactic": "TA0001",
+          "technique": "T1078.001"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-114",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1548"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-114",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1548"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-662",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-114",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1548"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:impact"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-114",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1548"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:impact",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-227",
+          "finding": "VULN-DOS",
+          "tactic": "TA0040",
+          "technique": "T1499"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-191",
+          "finding": "VULN-CRED",
+          "tactic": "TA0006",
+          "technique": "T1552.001"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-191",
+          "finding": "VULN-CRED",
+          "tactic": "TA0006",
+          "technique": "T1552.001"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-57",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0006",
+          "technique": "T1040"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-57",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0006",
+          "technique": "T1040"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-662",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-57",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0006",
+          "technique": "T1040"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:impact"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-57",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0006",
+          "technique": "T1040"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:impact",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-227",
+          "finding": "VULN-DOS",
+          "tactic": "TA0040",
+          "technique": "T1499"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-633",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1134"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-593",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-633",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1134"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-662",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0009",
+          "technique": "T1185"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:data"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-633",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1134"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:data",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-94",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0009",
+          "technique": "T1557"
+        }
+      }
+    ],
+    "priority": 0.9
+  },
+  {
+    "states": [
+      "state:none",
+      "state:foothold",
+      "state:privileged",
+      "state:code-exec",
+      "state:impact"
+    ],
+    "steps": [
+      {
+        "from": "state:none",
+        "to": "state:foothold",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-186",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0001",
+          "technique": "T1195.002"
+        }
+      },
+      {
+        "from": "state:foothold",
+        "to": "state:privileged",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-633",
+          "finding": "VULN-AUTH",
+          "tactic": "TA0004",
+          "technique": "T1134"
+        }
+      },
+      {
+        "from": "state:privileged",
+        "to": "state:code-exec",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-187",
+          "finding": "VULN-EXEC",
+          "tactic": "TA0002",
+          "technique": "T1072"
+        }
+      },
+      {
+        "from": "state:code-exec",
+        "to": "state:impact",
+        "kind": "attack_step",
+        "attrs": {
+          "capec": "CAPEC-227",
+          "finding": "VULN-DOS",
+          "tactic": "TA0040",
+          "technique": "T1499"
+        }
+      }
+    ],
+    "priority": 0.9
+  }
+]

@@ -1,0 +1,306 @@
+{
+  "findings": [
+    {
+      "id": "VULN-AUTH",
+      "component_id": "dep:both",
+      "vuln_id": "VULN-AUTH",
+      "severity": "high",
+      "score": {
+        "priority": 0.9
+      },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1040",
+          "name": "Network Sniffing"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1134",
+          "name": "Access Token Manipulation"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1185",
+          "name": "Browser Session Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1548",
+          "name": "Abuse Elevation Control Mechanism"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1557",
+          "name": "Adversary-in-the-Middle"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-114",
+          "name": "Authentication Abuse"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-57",
+          "name": "Utilizing REST's Trust in the System Resource to Obtain Sensitive Data"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-593",
+          "name": "Session Hijacking"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-633",
+          "name": "Token Impersonation"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-94",
+          "name": "Adversary in the Middle (AiTM)"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-287",
+          "name": ""
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-AUTH",
+          "location": ""
+        }
+      ],
+      "status": "supported",
+      "agent": "osint"
+    },
+    {
+      "id": "VULN-CRED",
+      "component_id": "dep:prod-a",
+      "vuln_id": "VULN-CRED",
+      "severity": "high",
+      "score": {
+        "priority": 0.5
+      },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1078.001",
+          "name": "Default Accounts"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1552.001",
+          "name": "Credentials In Files"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-191",
+          "name": "Read Sensitive Constants Within an Executable"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-70",
+          "name": "Try Common or Default Usernames and Passwords"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-798",
+          "name": ""
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-CRED",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    },
+    {
+      "id": "VULN-DEV",
+      "component_id": "dep:dev-b",
+      "vuln_id": "VULN-DEV",
+      "severity": "high",
+      "score": {
+        "priority": 1
+      },
+      "techniques": [
+        {
+          "framework": "CWE",
+          "id": "CWE-798",
+          "name": ""
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-DEV",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    },
+    {
+      "id": "VULN-DOS",
+      "component_id": "dep:prod-a",
+      "vuln_id": "VULN-DOS",
+      "severity": "high",
+      "score": {
+        "priority": 0.7
+      },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1499",
+          "name": "Endpoint Denial of Service"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-227",
+          "name": "Sustained Client Engagement"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-400",
+          "name": ""
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-DOS",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    },
+    {
+      "id": "VULN-EXEC",
+      "component_id": "dep:prod-a",
+      "vuln_id": "VULN-EXEC",
+      "severity": "high",
+      "score": {
+        "priority": 0.3
+      },
+      "techniques": [
+        {
+          "framework": "ATTACK",
+          "id": "T1072",
+          "name": "Software Deployment Tools"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1185",
+          "name": "Browser Session Hijacking"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1195.001",
+          "name": "Compromise Software Dependencies and Development Tools"
+        },
+        {
+          "framework": "ATTACK",
+          "id": "T1195.002",
+          "name": "Compromise Software Supply Chain"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-186",
+          "name": "Malicious Software Update"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-187",
+          "name": "Malicious Automated Software Update via Redirection"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-538",
+          "name": "Open-Source Library Manipulation"
+        },
+        {
+          "framework": "CAPEC",
+          "id": "CAPEC-662",
+          "name": "Adversary in the Browser (AiTB)"
+        },
+        {
+          "framework": "CWE",
+          "id": "CWE-494",
+          "name": ""
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-EXEC",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    },
+    {
+      "id": "VULN-NOCWE",
+      "component_id": "app",
+      "vuln_id": "VULN-NOCWE",
+      "severity": "high",
+      "score": {
+        "priority": 0.2
+      },
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-NOCWE",
+          "location": ""
+        }
+      ],
+      "status": "candidate",
+      "agent": "osint"
+    },
+    {
+      "id": "VULN-UNSUP",
+      "component_id": "dep:prod-a",
+      "vuln_id": "VULN-UNSUP",
+      "severity": "high",
+      "score": {
+        "priority": 1
+      },
+      "techniques": [
+        {
+          "framework": "CWE",
+          "id": "CWE-287",
+          "name": ""
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "advisory",
+          "source": "OSV",
+          "detail": "VULN-UNSUP",
+          "location": ""
+        }
+      ],
+      "status": "unsupported",
+      "agent": "osint"
+    }
+  ],
+  "gaps": [
+    {
+      "component_id": "app",
+      "agent": "attackgraph",
+      "reason": "no CWE to map"
+    }
+  ]
+}
