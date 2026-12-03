@@ -46,46 +46,7 @@ type metrics struct {
 
 func loadMirror(t *testing.T, s *store.SQLiteStore) {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(fixtureRoot, "mirror", "mirror.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var m Mirror
-	if err = json.Unmarshal(bytes.TrimPrefix(data, []byte{0xef, 0xbb, 0xbf}), &m); err != nil {
-		t.Fatal(err)
-	}
-	ctx := context.Background()
-	if err = s.ReplaceOSV(ctx, "npm", func(add func(store.Vuln) error) error {
-		for _, v := range m.OSV {
-			if err := add(v); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err = s.SaveNVDPage(ctx, m.NVD, store.NVDSyncState{}); err != nil {
-		t.Fatal(err)
-	}
-	if err = s.ReplaceKEV(ctx, func(add func(store.KEVEntry) error) error {
-		for _, v := range m.KEV {
-			if err := add(v); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err = s.ReplaceEPSS(ctx, m.EPSSDate, func(add func(store.EPSSScore) error) error {
-		for _, v := range m.EPSS {
-			if err := add(v); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
+	if err := LoadMirror(context.Background(), s, filepath.Join(fixtureRoot, "mirror", "mirror.json")); err != nil {
 		t.Fatal(err)
 	}
 }
