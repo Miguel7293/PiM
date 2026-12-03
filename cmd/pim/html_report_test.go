@@ -19,6 +19,7 @@ import (
 )
 
 func TestScanHTMLReport(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	target := fixture(t)
 	db := filepath.Join(t.TempDir(), "pim.db")
 	for _, output := range []string{"", filepath.Join(t.TempDir(), "report.html")} {
@@ -50,6 +51,7 @@ func TestScanHTMLReport(t *testing.T) {
 }
 
 func TestAPIHTMLReport(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	db, err := store.Open(filepath.Join(t.TempDir(), "pim.db"))
 	if err != nil {
 		t.Fatal(err)

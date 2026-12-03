@@ -21,6 +21,7 @@ import (
 )
 
 func TestPipelineScanAndOllama(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	var archive bytes.Buffer
 	z := zip.NewWriter(&archive)
 	w, err := z.Create("v.json")
@@ -97,6 +98,7 @@ func TestPipelineScanAndOllama(t *testing.T) {
 }
 
 func TestScanModelConfigurationErrors(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	target := fixture(t)
 	db := filepath.Join(t.TempDir(), "mirror.db")
 	config := filepath.Join(t.TempDir(), "invalid.json")
@@ -112,6 +114,7 @@ func TestScanModelConfigurationErrors(t *testing.T) {
 }
 
 func TestPipelineScanWithStoredAnthropicKey(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	dir := t.TempDir()
 	t.Setenv("PIM_DATA_DIR", dir)
 	t.Setenv("PIM_TEST_KEY", "")

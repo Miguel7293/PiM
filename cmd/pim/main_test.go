@@ -31,6 +31,7 @@ func fixture(t *testing.T) string {
 }
 
 func TestAllMirrorsAndPrioritizedScan(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	var archive bytes.Buffer
 	z := zip.NewWriter(&archive)
 	w, err := z.Create("v.json")
@@ -87,6 +88,7 @@ func TestAllMirrorsAndPrioritizedScan(t *testing.T) {
 	}
 }
 func TestMirrorAndScan(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	var archive bytes.Buffer
 	z := zip.NewWriter(&archive)
 	w, err := z.Create("v.json")
@@ -134,6 +136,7 @@ func TestMirrorAndScan(t *testing.T) {
 	}
 }
 func TestEmptyMirrorAndOutput(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	target := fixture(t)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "empty.db")
@@ -171,6 +174,7 @@ func TestServeRefusesRemoteAddress(t *testing.T) {
 }
 
 func TestServe(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	t.Setenv("PIM_ADDR", "127.0.0.1:0")
 	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	ctx, cancel := context.WithCancel(context.Background())
@@ -224,11 +228,34 @@ func TestServe(t *testing.T) {
 	}
 }
 func TestHelpAndUnknown(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	var out, stderr bytes.Buffer
 	if err := run(context.Background(), nil, &out, &stderr); err != nil || !strings.Contains(out.String(), "scan") {
 		t.Fatal(err)
 	}
 	if err := run(context.Background(), []string{"unknown"}, &out, &stderr); err == nil {
 		t.Fatal("expected error")
+	}
+}
+
+func TestDataFilesNotInPackageDirectory(t *testing.T) {
+	for _, name := range []string{"secret.key", "secrets.json", "pim.db"} {
+		if _, err := os.Stat(name); err == nil {
+			t.Errorf("unexpected data file in package directory: %s", name)
+		} else if !os.IsNotExist(err) {
+			t.Errorf("check %s: %v", name, err)
+		}
+	}
+}
+
+func TestVersionShowsDataPaths(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PIM_DATA_DIR", dir)
+	var out bytes.Buffer
+	if err := run(context.Background(), []string{"version"}, &out, &out); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), dir) || !strings.Contains(out.String(), filepath.Join(dir, "secret.key")) {
+		t.Fatalf("missing data paths: %s", out.String())
 	}
 }

@@ -28,6 +28,7 @@ import (
 	"github.com/Miguel7293/PiM/internal/api"
 	"github.com/Miguel7293/PiM/internal/api/scans"
 	"github.com/Miguel7293/PiM/internal/api/settings"
+	"github.com/Miguel7293/PiM/internal/datadir"
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/models"
@@ -74,7 +75,11 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		if len(args) != 1 {
 			return fmt.Errorf("version: argumentos inesperados")
 		}
-		_, err := fmt.Fprintf(stdout, "version: %s\ncommit: %s\ndate: %s\n", version.Version, version.Commit, version.Date)
+		dir, err := datadir.Resolve()
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(stdout, "version: %s\ncommit: %s\ndate: %s\ndata: %s\nkey: %s\n", version.Version, version.Commit, version.Date, dir, filepath.Join(dir, "secret.key"))
 		return err
 	case "mirror":
 		if len(args) < 2 || args[1] != "update" {
@@ -259,7 +264,11 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	path := *db
 	if path == "" {
-		path = filepath.Join(os.Getenv("PIM_DATA_DIR"), "pim.db")
+		dir, err := datadir.Resolve()
+		if err != nil {
+			return err
+		}
+		path = filepath.Join(dir, "pim.db")
 	}
 	connection, err := sql.Open("sqlite", path)
 	if err != nil {
@@ -320,6 +329,10 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	return reporter.WriteMarkdownLang(stdout, result, reporter.Lang(*lang))
 }
 func serve(ctx context.Context, stdout io.Writer) error {
+	dir, err := datadir.Resolve()
+	if err != nil {
+		return err
+	}
 	db, err := store.Open("")
 	if err != nil {
 		return err
@@ -333,7 +346,7 @@ func serve(ctx context.Context, stdout io.Writer) error {
 	// configuration applies to the next scan.
 	modelsPath := os.Getenv("PIM_MODELS")
 	if modelsPath == "" {
-		modelsPath = filepath.Join(os.Getenv("PIM_DATA_DIR"), "models.json")
+		modelsPath = filepath.Join(dir, "models.json")
 	}
 	// Scans read keys from the encrypted store, and from the environment
 	// only for the two provider key names.
@@ -344,7 +357,7 @@ func serve(ctx context.Context, stdout io.Writer) error {
 	defer runner.Close()
 	settingsService, err := settings.New(settings.Options{
 		Store:      db,
-		DBPath:     filepath.Join(os.Getenv("PIM_DATA_DIR"), "pim.db"),
+		DBPath:     filepath.Join(dir, "pim.db"),
 		Secrets:    secretStore,
 		ModelsPath: modelsPath,
 	})

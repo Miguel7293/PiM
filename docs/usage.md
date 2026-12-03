@@ -12,7 +12,7 @@ produced in Spanish or English (`--lang`).
 
 ### Data directory
 
-Every command that stores something uses the directory in `PIM_DATA_DIR`:
+Every command that stores something uses the data directory:
 
 | File | Contents |
 |---|---|
@@ -22,9 +22,10 @@ Every command that stores something uses the directory in `PIM_DATA_DIR`:
 | `models.json` | AI model configuration read by `pim serve` (see [ai-models.md](ai-models.md)) |
 
 > [!IMPORTANT]
-> When `PIM_DATA_DIR` is unset, these files are created in the **current
-> directory**. Set it to a fixed directory inside your user profile so the
-> mirror, the key and the secrets are always the same ones.
+> `PIM_DATA_DIR` overrides the default: `%LOCALAPPDATA%\PiM` on Windows,
+> `~/Library/Application Support/PiM` on macOS, or `$XDG_DATA_HOME/pim`
+> (otherwise `~/.local/share/pim`) on Linux. `pim version` shows the data
+> directory and key path.
 
 ### Commands
 
@@ -90,8 +91,7 @@ pim scan ./my-app/package.json --format json --scope "staging repo, ticket SEC-4
 
 #### `pim secrets <set|list|delete|rotate|keypath> [--dir PATH]`
 
-Manages the encrypted secret store (`--dir` defaults to `PIM_DATA_DIR`, or the
-current directory). Names must match `^[A-Z][A-Z0-9_]{0,63}$`.
+Manages the encrypted secret store (`--dir` defaults to the data directory). Names must match `^[A-Z][A-Z0-9_]{0,63}$`.
 
 | Subcommand | Effect |
 |---|---|
@@ -140,7 +140,7 @@ Prints the command summary.
 
 | Variable | Used by | Meaning |
 |---|---|---|
-| `PIM_DATA_DIR` | all | Data directory (see above). Empty: current directory |
+| `PIM_DATA_DIR` | all | Data directory (see above). Empty: per-user default |
 | `PIM_ADDR` | `serve` | Listen address. Empty: `127.0.0.1:8787`; a bare `:PORT` also binds to `127.0.0.1`. Any host other than `127.0.0.1`, `localhost` or `::1` is refused unless `PIM_ALLOW_REMOTE=1` |
 | `PIM_ALLOW_REMOTE` | `serve` | `1` allows a non-loopback `PIM_ADDR` (needed inside a container) and prints a warning. Any other value is ignored |
 | `PIM_MODELS` | `scan`, `serve` | Path of the model configuration. `scan`: default of `--models` (unset means no model). `serve`: defaults to `$PIM_DATA_DIR/models.json` |
@@ -177,7 +177,7 @@ informes pueden generarse en español o en inglés (`--lang`).
 
 ### Directorio de datos
 
-Todo comando que guarda algo usa el directorio de `PIM_DATA_DIR`:
+Todo comando que guarda algo usa el directorio de datos:
 
 | Archivo | Contenido |
 |---|---|
@@ -257,7 +257,7 @@ pim scan ./mi-app/package.json --format json --scope "repo de staging, ticket SE
 #### `pim secrets <set|list|delete|rotate|keypath> [--dir RUTA]`
 
 Gestiona el almacén cifrado de secretos (`--dir` por defecto es
-`PIM_DATA_DIR`, o el directorio actual). Los nombres deben cumplir
+el directorio de datos). Los nombres deben cumplir
 `^[A-Z][A-Z0-9_]{0,63}$`.
 
 | Subcomando | Efecto |

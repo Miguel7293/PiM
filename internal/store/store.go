@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Miguel7293/PiM/internal/datadir"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -62,11 +64,15 @@ type Store interface {
 
 type SQLiteStore struct{ db *sql.DB }
 
-// Open accepts a database file path. Empty uses PIM_DATA_DIR/pim.db (or ./pim.db
-// when the environment variable is unset). Call Close when finished.
+// Open accepts a database file path. Empty uses the user data directory.
+// Call Close when finished.
 func Open(path string) (*SQLiteStore, error) {
 	if path == "" {
-		path = filepath.Join(os.Getenv("PIM_DATA_DIR"), "pim.db")
+		dir, err := datadir.Resolve()
+		if err != nil {
+			return nil, fmt.Errorf("resolve mirror directory: %w", err)
+		}
+		path = filepath.Join(dir, "pim.db")
 	}
 	absolute, err := filepath.Abs(path)
 	if err != nil {

@@ -17,6 +17,7 @@ import (
 )
 
 func TestSecretsCommands(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	dir := t.TempDir()
 	var out, stderr bytes.Buffer
 	value := "sensitive-test-value"
@@ -38,6 +39,7 @@ func TestSecretsCommands(t *testing.T) {
 }
 
 func TestScanLanguage(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	t.Setenv("PIM_MODELS", "")
 	db := filepath.Join(t.TempDir(), "pim.db")
 	for _, format := range []string{"md", "json"} {
@@ -61,6 +63,7 @@ func TestScanLanguage(t *testing.T) {
 }
 
 func TestMirrorUsesStoredNVDKey(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	dir := t.TempDir()
 	t.Setenv("PIM_DATA_DIR", dir)
 	t.Setenv("NVD_API_KEY", "environment-key")

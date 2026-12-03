@@ -25,6 +25,8 @@ import (
 	"regexp"
 	"sort"
 	"sync"
+
+	"github.com/Miguel7293/PiM/internal/datadir"
 )
 
 const (
@@ -65,15 +67,16 @@ type Store struct {
 	entries map[string][]byte // name -> nonce || ciphertext
 }
 
-// Open loads or initializes the store in dir. Empty dir uses PIM_DATA_DIR (or
-// the current directory when it is unset). A new key is generated only when
+// Open loads or initializes the store in dir. Empty dir uses the user data
+// directory. A new key is generated only when
 // there is no encrypted data that it would orphan.
 func Open(dir string) (*Store, error) {
 	if dir == "" {
-		dir = os.Getenv("PIM_DATA_DIR")
-	}
-	if dir == "" {
-		dir = "."
+		var err error
+		dir, err = datadir.Resolve()
+		if err != nil {
+			return nil, fmt.Errorf("resolve secrets directory: %w", err)
+		}
 	}
 	absolute, err := filepath.Abs(dir)
 	if err != nil {
