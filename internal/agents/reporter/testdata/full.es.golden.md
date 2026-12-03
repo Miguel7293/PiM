@@ -1,7 +1,7 @@
 # Informe de vulnerabilidades
 
 - **Objetivo:** github.com/example/app
-- **Alcance autorizado:** repositorio github.com/example/app (solo análisis estático)
+- **Alcance autorizado:** repositorio github.com/example/app \(solo análisis estático\)
 - **Fecha:** 2026-11-30 14:15:00 UTC
 
 > **Aviso:** los hallazgos de este informe son **potenciales**: se basan en manifiestos, avisos públicos y rangos de versiones, y no han sido confirmados mediante explotación.
@@ -40,7 +40,7 @@
   - ATT&CK: T1190 (Exploit Public-Facing Application), T1499 (Endpoint Denial of Service)
 - **Evidencias:**
   - **[⚠ opinión del modelo]** model — fuente: triage-model — detalle: the vulnerable handler appears reachable
-  - version_range — fuente: osv — detalle: introduced 0, fixed v0.7.0
+  - version\_range — fuente: osv — detalle: introduced 0, fixed v0.7.0
 
 ### 2. lodash@4.17.15 — GHSA-p6mc-m468-83gw
 
@@ -57,7 +57,7 @@
   - CAPEC: CAPEC-1 (Accessing Functionality Not Properly Constrained by ACLs)
   - OWASP: A03:2021 (Injection)
 - **Evidencias:**
-  - advisory — fuente: osv — detalle: affected < 4.17.19
+  - advisory — fuente: osv — detalle: affected &lt; 4.17.19
   - manifest — fuente: package-lock.json — detalle: lodash 4.17.15
 
 ### 3. qs@6.5.2 — GHSA-hrpp-h998-j3pp
@@ -72,7 +72,7 @@
 - **Estado:** candidato
 - **Técnicas:** —
 - **Evidencias:**
-  - advisory — fuente: osv — detalle: affected < 6.5.3
+  - advisory — fuente: osv — detalle: affected &lt; 6.5.3
 
 ### 4. left-pad@1.0.0 — EXAMPLE-0001
 
@@ -143,4 +143,4 @@ El verificador no encontró respaldo para estos hallazgos; se listan para trazab
 - **Estado:** no respaldado
 - **Técnicas:** —
 - **Evidencias:**
-  - advisory — fuente: osv — detalle: affected < 1.2.6
+  - advisory — fuente: osv — detalle: affected &lt; 1.2.6

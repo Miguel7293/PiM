@@ -1,7 +1,7 @@
 # Vulnerability report
 
 - **Target:** github.com/example/app
-- **Authorized scope:** repositorio github.com/example/app (solo análisis estático)
+- **Authorized scope:** repositorio github.com/example/app \(solo análisis estático\)
 - **Date:** 2026-11-30 14:15:00 UTC
 
 > **Notice:** the findings in this report are **potential**: they are based on manifests, public advisories and version ranges, and have not been confirmed by exploitation.
@@ -40,7 +40,7 @@
   - ATT&CK: T1190 (Exploit Public-Facing Application), T1499 (Endpoint Denial of Service)
 - **Evidence:**
   - **[⚠ model opinion]** model — source: triage-model — detail: the vulnerable handler appears reachable
-  - version_range — source: osv — detail: introduced 0, fixed v0.7.0
+  - version\_range — source: osv — detail: introduced 0, fixed v0.7.0
 
 ### 2. lodash@4.17.15 — GHSA-p6mc-m468-83gw
 
@@ -57,7 +57,7 @@
   - CAPEC: CAPEC-1 (Accessing Functionality Not Properly Constrained by ACLs)
   - OWASP: A03:2021 (Injection)
 - **Evidence:**
-  - advisory — source: osv — detail: affected < 4.17.19
+  - advisory — source: osv — detail: affected &lt; 4.17.19
   - manifest — source: package-lock.json — detail: lodash 4.17.15
 
 ### 3. qs@6.5.2 — GHSA-hrpp-h998-j3pp
@@ -72,7 +72,7 @@
 - **Status:** candidate
 - **Techniques:** —
 - **Evidence:**
-  - advisory — source: osv — detail: affected < 6.5.3
+  - advisory — source: osv — detail: affected &lt; 6.5.3
 
 ### 4. left-pad@1.0.0 — EXAMPLE-0001
 
@@ -143,4 +143,4 @@ The verifier found no support for these findings; they are listed for traceabili
 - **Status:** unsupported
 - **Techniques:** —
 - **Evidence:**
-  - advisory — source: osv — detail: affected < 1.2.6
+  - advisory — source: osv — detail: affected &lt; 1.2.6

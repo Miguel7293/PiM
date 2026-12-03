@@ -1,7 +1,7 @@
 # Vulnerability report
 
 - **Target:** github.com/example/app
-- **Authorized scope:** repositorio github.com/example/app (solo análisis estático)
+- **Authorized scope:** repositorio github.com/example/app \(solo análisis estático\)
 - **Date:** 2026-11-30 14:15:00 UTC
 
 > **Notice:** the findings in this report are **potential**: they are based on manifests, public advisories and version ranges, and have not been confirmed by exploitation.

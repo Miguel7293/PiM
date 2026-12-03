@@ -440,6 +440,30 @@ func TestMarkdownEscapesExternalText(t *testing.T) {
 	}
 }
 
+func TestMarkdownNeutralizesLinksAndHTML(t *testing.T) {
+	hostile := "<img src=x> [a](http://x) ![i](http://x) https://x"
+	f := fixtureFindings()[3]
+	f.Version = hostile
+	f.Summary = hostile
+	f.Evidence = []findings.Evidence{{Kind: findings.Model, Source: hostile, Detail: hostile}}
+	f.Techniques = []findings.Technique{{Framework: findings.ATTACK, ID: "T1", Name: hostile}}
+	gap := findings.Gap{ComponentID: hostile, Agent: "osv", Reason: hostile}
+	scan := newScan(t, []findings.Finding{f}, []findings.Gap{gap})
+	scan.Target = hostile
+	scan.Scope = hostile
+	for _, lang := range []Lang{ES, EN} {
+		md := string(render(t, markdownFn(lang), scan))
+		for _, leaked := range []string{"<img", "](", "http://", "https://"} {
+			if strings.Contains(md, leaked) {
+				t.Errorf("%s: %q leaked into markdown:\n%s", lang, leaked, md)
+			}
+		}
+		if !strings.Contains(md, `&lt;img src=x&gt; \[a\]\(hxxp://x\) \!\[i\]\(hxxp://x\) hxxps://x`) {
+			t.Errorf("%s: hostile text not rendered literally:\n%s", lang, md)
+		}
+	}
+}
+
 func TestEscape(t *testing.T) {
 	cases := map[string]string{
 		"plain":     "plain",
@@ -449,6 +473,14 @@ func TestEscape(t *testing.T) {
 		"l1\r\nl2":  "l1 l2",
 		`back\`:     `back\\`,
 		`already\|`: `already\\\|`,
+		"<img>":     "&lt;img&gt;",
+		"[a](b)":    `\[a\]\(b\)`,
+		"![i](b)":   `\!\[i\]\(b\)`,
+		"*a* _b_":   `\*a\* \_b\_`,
+		"# h":       `\# h`,
+		"http://x":  "hxxp://x",
+		"HTTPS://x": "HxxPS://x",
+		"httpx":     "httpx",
 	}
 	for in, want := range cases {
 		if got := escape(in); got != want {

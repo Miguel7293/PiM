@@ -1,7 +1,7 @@
 # Informe de vulnerabilidades
 
 - **Objetivo:** github.com/example/app
-- **Alcance autorizado:** repositorio github.com/example/app (solo análisis estático)
+- **Alcance autorizado:** repositorio github.com/example/app \(solo análisis estático\)
 - **Fecha:** 2026-11-30 14:15:00 UTC
 
 > **Aviso:** los hallazgos de este informe son **potenciales**: se basan en manifiestos, avisos públicos y rangos de versiones, y no han sido confirmados mediante explotación.

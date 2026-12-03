@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -198,15 +199,33 @@ var markdownEscaper = strings.NewReplacer(
 	`\`, `\\`,
 	"|", `\|`,
 	"`", "\\`",
+	"<", "&lt;",
+	">", "&gt;",
+	"[", `\[`,
+	"]", `\]`,
+	"(", `\(`,
+	")", `\)`,
+	"!", `\!`,
+	"*", `\*`,
+	"_", `\_`,
+	"#", `\#`,
 	"\r\n", " ",
 	"\r", " ",
 	"\n", " ",
 )
 
-// escape neutralizes third-party text so it cannot break tables or inject
-// formatting; line breaks are flattened to spaces.
+// urlScheme matches the schemes that GFM turns into links with no markup.
+var urlScheme = regexp.MustCompile(`(?i)(h)tt(ps?://)`)
+
+// escape makes third-party text render as literal text inside one table cell
+// or list item: backslashes, pipes, backticks and the emphasis, heading, image
+// and link characters (* _ # ! [ ] ( )) are backslash-escaped; < and > become
+// &lt; and &gt;, so no raw HTML or <url> autolink survives; line breaks are
+// flattened to spaces; and the http:// and https:// schemes, in any case, are
+// defanged to hxxp:// and hxxps:// (the usual security-report convention) so
+// bare URLs are not autolinked.
 func escape(s string) string {
-	return markdownEscaper.Replace(s)
+	return urlScheme.ReplaceAllString(markdownEscaper.Replace(s), "${1}xx${2}")
 }
 
 func orNone(s string) string {
