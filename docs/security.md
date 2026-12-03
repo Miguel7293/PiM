@@ -22,7 +22,7 @@ browser are not trusted**, and that the operator is.
 | Cross-site requests (CSRF) | A request with an `Origin` other than this same origin, or with `Sec-Fetch-Site: cross-site`/`same-site`, gets 403 |
 | Script injection or framing of the UI | Strict `Content-Security-Policy` (`'self'` only, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
 | Oversized requests | Body size limit on `/api/`, header limit (64 KiB) and server timeouts |
-| A scan target that makes Windows authenticate to a remote host | UNC and device paths (`\\host\share`, `//host/share`, `\\?\…`) are refused before touching the file system |
+| A scan target that makes Windows authenticate to a remote host | UNC and device paths (`\\host\share`, `//host/share`, `\\?\…`) are refused before touching the file system; intermediate links are resolved locally, remote destinations and Windows rooted paths without a volume are rejected, and the resolved target is used by the CLI and API; manifest files must be regular files, symlinks are rejected, and reads are limited to 4 MiB (64 MiB for package-lock.json). Target reads use os.OpenRoot, Unix file opens are nonblocking, and Go source reads are limited to 64 KiB |
 | A token holder exfiltrates keys or findings through the model settings | Keys only go to the provider's official endpoint and keyless `base_url` must be loopback (see [ai-models.md](ai-models.md#security-rules-of-the-settings-api)). The API never returns key values and never reads arbitrary environment variables |
 | Keys at rest | Encrypted (see below) |
 
@@ -107,7 +107,7 @@ sí lo es.
 | Peticiones entre sitios (CSRF) | Una petición con un `Origin` distinto del propio, o con `Sec-Fetch-Site: cross-site`/`same-site`, recibe 403 |
 | Inyección de scripts o incrustar la interfaz | `Content-Security-Policy` estricta (solo `'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
 | Peticiones desmesuradas | Límite de tamaño del cuerpo en `/api/`, de cabeceras (64 KiB) y tiempos máximos del servidor |
-| Un objetivo de escaneo que hace que Windows se autentique ante un host remoto | Las rutas UNC y de dispositivo (`\\host\share`, `//host/share`, `\\?\…`) se rechazan antes de tocar el sistema de archivos |
+| Un objetivo de escaneo que hace que Windows se autentique ante un host remoto | Las rutas UNC y de dispositivo (`\\host\share`, `//host/share`, `\\?\…`) se rechazan antes de tocar el sistema de archivos; se resuelven los enlaces simbólicos y puntos de reanálisis intermedios, se rechazan los destinos remotos y las rutas Windows con raíz sin volumen, y la CLI y la API usan el objetivo resuelto; los manifiestos deben ser archivos regulares, se rechazan los enlaces simbólicos y la lectura se limita a 4 MiB (64 MiB para package-lock.json). Las lecturas del objetivo usan os.OpenRoot, las aperturas en Unix son no bloqueantes y las de archivos Go se limitan a 64 KiB |
 | Quien tiene el token exfiltra claves o hallazgos mediante la configuración de modelos | Las claves solo van al endpoint oficial del proveedor y un `base_url` sin clave debe ser loopback (ver [ai-models.md](ai-models.md#reglas-de-seguridad-de-la-api-de-ajustes)). La API nunca devuelve valores de claves ni lee variables de entorno arbitrarias |
 | Claves en reposo | Cifradas (ver abajo) |
 

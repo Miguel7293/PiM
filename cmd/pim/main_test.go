@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/Miguel7293/PiM/internal/api"
+	"github.com/Miguel7293/PiM/internal/scanrun"
 )
 
 func fixture(t *testing.T) string {
@@ -257,5 +258,14 @@ func TestVersionShowsDataPaths(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), dir) || !strings.Contains(out.String(), filepath.Join(dir, "secret.key")) {
 		t.Fatalf("missing data paths: %s", out.String())
+	}
+}
+
+func TestScanRejectsUNCTarget(t *testing.T) {
+	t.Setenv("PIM_DATA_DIR", t.TempDir())
+	var stdout, stderr bytes.Buffer
+	err := scan(context.Background(), []string{`\\pim-test.invalid\share\project`}, &stdout, &stderr)
+	if !errors.Is(err, scanrun.ErrNoTarget) {
+		t.Fatalf("UNC target: %v", err)
 	}
 }

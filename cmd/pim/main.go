@@ -212,7 +212,7 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if *format != "md" && *format != "json" && *format != "html" {
 		return fmt.Errorf("formato desconocido: %s", *format)
 	}
-	absolute, err := filepath.Abs(target)
+	absolute, err := scanrun.ResolveTarget(target)
 	if err != nil {
 		return fmt.Errorf("resolver objetivo: %w", err)
 	}

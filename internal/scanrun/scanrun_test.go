@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -148,5 +150,97 @@ func TestLoadModel(t *testing.T) {
 	}
 	if _, _, err := LoadModel(filepath.Join(dir, "missing.json"), nil); err == nil || strings.Contains(err.Error(), dir) {
 		t.Fatalf("missing config: %v", err)
+	}
+}
+
+func TestResolveTargetRejectsSymlinkManifest(t *testing.T) {
+	root := t.TempDir()
+	dest := filepath.Join(t.TempDir(), "secret-destination")
+	if err := os.WriteFile(dest, []byte("module example/app\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, "go.mod")
+	if err := os.Symlink(dest, path); err != nil {
+		t.Skipf("symlink unavailable: %v", err)
+	}
+	for _, target := range []string{root, path} {
+		_, err := ResolveTarget(target)
+		if err == nil || strings.Contains(err.Error(), dest) {
+			t.Fatalf("unsafe target: %v", err)
+		}
+	}
+}
+
+func TestResolveTargetIntermediateSymlinks(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project")
+	if err := os.Mkdir(project, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(project, "go.mod"), []byte("module example/app\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	link := func(target, name string) {
+		t.Helper()
+		if err := os.Symlink(target, filepath.Join(root, name)); err != nil {
+			t.Skipf("symlink unavailable: %v", err)
+		}
+	}
+	link("project", "local")
+	if got, err := ResolveTarget(filepath.Join(root, "local", "go.mod")); err != nil || got != filepath.Join(project, "go.mod") {
+		t.Fatalf("local link: %q, %v", got, err)
+	}
+	link(`\\pim-test.invalid\share`, "remote")
+	link("remote", "chain")
+	link("loop2", "loop1")
+	link("loop1", "loop2")
+	for _, name := range []string{"remote", "chain", "loop1"} {
+		t.Run(name, func(t *testing.T) {
+			_, err := ResolveTarget(filepath.Join(root, name, "go.mod"))
+			if !errors.Is(err, ErrNoTarget) || strings.Contains(err.Error(), "pim-test") {
+				t.Fatalf("unsafe target: %v", err)
+			}
+		})
+	}
+}
+
+func TestResolveTargetJunction(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("junctions require Windows")
+	}
+	root := t.TempDir()
+	project := filepath.Join(root, "project")
+	if err := os.Mkdir(project, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(project, "go.mod"), []byte("module example/app\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	junction := filepath.Join(root, "junction")
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", junction, project).CombinedOutput(); err != nil {
+		t.Fatalf("mklink: %v: %s", err, out)
+	}
+	got, err := ResolveTarget(filepath.Join(junction, "go.mod"))
+	if err != nil || got != filepath.Join(project, "go.mod") {
+		t.Fatalf("junction: %q, %v", got, err)
+	}
+}
+
+func TestResolveTargetWindowsRootedLinks(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows paths")
+	}
+	for _, dest := range []string{`\a\b`, `\Device\Mup\h\s`} {
+		t.Run(dest, func(t *testing.T) {
+			root := t.TempDir()
+			link := filepath.Join(root, "link")
+			if err := os.Symlink(dest, link); err != nil {
+				t.Skipf("symlink unavailable: %v", err)
+			}
+			_, err := ResolveTarget(filepath.Join(link, "go.mod"))
+			if !errors.Is(err, ErrNoTarget) {
+				t.Fatalf("rooted link: %v", err)
+			}
+		})
 	}
 }

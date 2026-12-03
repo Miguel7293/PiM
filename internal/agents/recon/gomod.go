@@ -8,6 +8,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -233,8 +234,13 @@ func parseGo(data []byte) (project, error) {
 }
 
 func goEntrypoints(ctx context.Context, root string) ([]string, error) {
+	directory, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, fmt.Errorf("open Go source root: %w", err)
+	}
+	defer directory.Close()
 	entries := map[string]bool{}
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, walkErr error) error {
+	err = fs.WalkDir(directory.FS(), ".", func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -242,24 +248,24 @@ func goEntrypoints(ctx context.Context, root string) ([]string, error) {
 			return err
 		}
 		if d.IsDir() {
-			if path != root && (d.Name() == "vendor" || d.Name() == "testdata" || strings.HasPrefix(d.Name(), ".")) {
+			if path != "." && (d.Name() == "vendor" || d.Name() == "testdata" || strings.HasPrefix(d.Name(), ".")) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if d.Type()&fs.ModeSymlink != 0 || !strings.HasSuffix(d.Name(), ".go") || strings.HasSuffix(d.Name(), "_test.go") {
+		if !d.Type().IsRegular() || !strings.HasSuffix(d.Name(), ".go") || strings.HasSuffix(d.Name(), "_test.go") {
 			return nil
 		}
-		file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.PackageClauseOnly)
+		data, err := readRootFile(directory, path, 64<<10, false)
+		if err != nil {
+			return fmt.Errorf("read Go source %q: %w", path, err)
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), path, data, parser.PackageClauseOnly)
 		if err != nil {
 			return fmt.Errorf("parse Go package %q: %w", path, err)
 		}
 		if file.Name.Name == "main" {
-			rel, err := filepath.Rel(root, filepath.Dir(path))
-			if err != nil {
-				return err
-			}
-			entries[filepath.ToSlash(rel)] = true
+			entries[filepath.ToSlash(filepath.Dir(path))] = true
 		}
 		return nil
 	})

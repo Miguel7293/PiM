@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -41,15 +42,18 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("scan %q: %w", target, err)
 	}
-	info, err := os.Stat(target)
+	info, err := os.Lstat(target)
 	if err != nil {
 		return nil, fmt.Errorf("inspect target %q: %w", target, err)
 	}
 	files := []string{}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return nil, fmt.Errorf("inspect target %q: symlinks are not allowed", target)
+	}
 	if info.IsDir() {
 		for _, name := range []string{"go.mod", "package.json"} {
 			path := filepath.Join(target, name)
-			if _, err := os.Stat(path); err == nil {
+			if _, err := os.Lstat(path); err == nil {
 				files = append(files, path)
 			} else if !errors.Is(err, fs.ErrNotExist) {
 				return nil, fmt.Errorf("inspect manifest %q: %w", path, err)
@@ -66,7 +70,7 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("scan %q: %w", path, err)
 		}
-		data, err := os.ReadFile(path)
+		data, err := readManifest(path, 4<<20)
 		if err != nil {
 			return nil, fmt.Errorf("read manifest %q: %w", path, err)
 		}
@@ -97,6 +101,50 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 		return nil, fmt.Errorf("scan %q: %w", target, err)
 	}
 	return g, nil
+}
+
+// readManifest rejects non-regular files and bounds memory used by untrusted input.
+func readManifest(path string, limit int64) ([]byte, error) {
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return readRootFile(root, filepath.Base(path), limit, true)
+}
+
+func readRootFile(root *os.Root, name string, limit int64, rejectOversize bool) ([]byte, error) {
+	info, err := root.Lstat(name)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, errors.New("manifest must be a regular file (symlinks are not allowed)")
+	}
+	f, err := openRootFile(root, name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	opened, err := f.Stat()
+	if err != nil {
+		return nil, fmt.Errorf("inspect open manifest: %w", err)
+	}
+	if !opened.Mode().IsRegular() || !os.SameFile(info, opened) {
+		return nil, errors.New("manifest changed or is not a regular file")
+	}
+	readLimit := limit
+	if rejectOversize {
+		readLimit++
+	}
+	data, err := io.ReadAll(io.LimitReader(f, readLimit))
+	if err != nil {
+		return nil, fmt.Errorf("read manifest: %w", err)
+	}
+	if rejectOversize && int64(len(data)) > limit {
+		return nil, fmt.Errorf("manifest exceeds the %d-byte limit", limit)
+	}
+	return data, nil
 }
 
 // IDs are component:<ecosystem>:<name>, dependency:<ecosystem>:<name>@<version>,

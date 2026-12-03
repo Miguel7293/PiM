@@ -9,6 +9,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 
 	"github.com/Miguel7293/PiM/internal/agents/attackgraph"
 	"github.com/Miguel7293/PiM/internal/agents/osint"
@@ -59,25 +61,91 @@ func ResolveTarget(target string) (string, error) {
 	if err != nil || remotePath(absolute) {
 		return "", ErrNoTarget
 	}
-	info, err := os.Stat(absolute)
+	absolute, err = rejectLinkedComponents(absolute)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Lstat(absolute)
 	if errors.Is(err, fs.ErrNotExist) {
 		return "", ErrNoTarget
 	}
 	if err != nil {
 		return "", fmt.Errorf("inspect target: %w", ErrNoTarget)
 	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return "", fmt.Errorf("target must not be a symlink: %w", ErrNoTarget)
+	}
 	if !info.IsDir() {
+		if !info.Mode().IsRegular() {
+			return "", fmt.Errorf("target manifest must be a regular file: %w", ErrNoTarget)
+		}
 		if name := filepath.Base(absolute); name == "go.mod" || name == "package.json" {
 			return absolute, nil
 		}
 		return "", recon.ErrNoManifest
 	}
 	for _, name := range []string{"go.mod", "package.json"} {
-		if info, err := os.Stat(filepath.Join(absolute, name)); err == nil && !info.IsDir() {
+		if info, err := os.Lstat(filepath.Join(absolute, name)); err == nil {
+			if !info.Mode().IsRegular() {
+				return "", fmt.Errorf("manifest must be a regular file: %w", recon.ErrNoManifest)
+			}
 			return absolute, nil
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return "", fmt.Errorf("inspect manifest: %w", recon.ErrNoManifest)
 		}
 	}
 	return "", recon.ErrNoManifest
+}
+
+// rejectLinkedComponents resolves intermediate links without following remote targets.
+func rejectLinkedComponents(absolute string) (string, error) {
+	volume := filepath.VolumeName(absolute)
+	current := volume + string(os.PathSeparator)
+	parts := splitComponents(strings.TrimPrefix(absolute, volume))
+	if len(parts) == 0 {
+		return absolute, nil
+	}
+	last := parts[len(parts)-1]
+	parts = parts[:len(parts)-1]
+	links := 0
+	for len(parts) > 0 {
+		part := parts[0]
+		parts = parts[1:]
+		path := filepath.Join(current, part)
+		info, err := os.Lstat(path)
+		if err != nil {
+			return "", fmt.Errorf("invalid target path component: %w", ErrNoTarget)
+		}
+		if info.Mode()&(os.ModeSymlink|os.ModeIrregular) == 0 {
+			if !info.IsDir() {
+				return "", fmt.Errorf("invalid target path component: %w", ErrNoTarget)
+			}
+			current = path
+			continue
+		}
+		links++
+		if links > 40 {
+			return "", fmt.Errorf("too many target path links: %w", ErrNoTarget)
+		}
+		dest, err := os.Readlink(path)
+		if err != nil || remotePath(dest) || (runtime.GOOS == "windows" && filepath.VolumeName(dest) == "" && len(dest) > 0 && isSeparator(dest[0])) {
+			return "", fmt.Errorf("invalid target path link: %w", ErrNoTarget)
+		}
+		if !filepath.IsAbs(dest) {
+			dest = filepath.Join(current, dest)
+		}
+		if remotePath(dest) || !filepath.IsAbs(dest) {
+			return "", fmt.Errorf("invalid target path link: %w", ErrNoTarget)
+		}
+		volume = filepath.VolumeName(dest)
+		current = volume + string(os.PathSeparator)
+		parts = append(splitComponents(strings.TrimPrefix(dest, volume)), parts...)
+	}
+	return filepath.Join(current, last), nil
+}
+
+func splitComponents(path string) []string {
+	return strings.FieldsFunc(path, func(r rune) bool { return r == '/' || (os.PathSeparator == '\\' && r == '\\') })
 }
 
 // remotePath reports whether path is a UNC or device path (\\host\share,

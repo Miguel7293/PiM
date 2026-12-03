@@ -4,9 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -44,20 +42,12 @@ type lockV2Package struct {
 // It reports ok=false when there is no lockfile.
 func readNPMLock(dir string) (pkgs map[string]lockPackage, ok bool, err error) {
 	path := filepath.Join(dir, "package-lock.json")
-	f, err := os.Open(path)
+	data, err := readManifest(path, maxLockfileSize)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, false, nil
 	}
 	if err != nil {
-		return nil, false, fmt.Errorf("open lockfile %q: %w", path, err)
-	}
-	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, maxLockfileSize+1))
-	if err != nil {
 		return nil, false, fmt.Errorf("read lockfile %q: %w", path, err)
-	}
-	if int64(len(data)) > maxLockfileSize {
-		return nil, false, fmt.Errorf("lockfile %q exceeds the %d-byte limit", path, maxLockfileSize)
 	}
 	pkgs, err = parseNPMLock(data)
 	if err != nil {

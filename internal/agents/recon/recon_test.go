@@ -325,3 +325,102 @@ func TestGoQuotedPathsAndReplacements(t *testing.T) {
 		t.Fatalf("%+v", p)
 	}
 }
+
+func TestUnsafeManifests(t *testing.T) {
+	for _, name := range []string{"go.mod", "package.json", "package-lock.json"} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			if name == "package-lock.json" {
+				writeFixture(t, root, "package.json", `{"name":"app"}`)
+			}
+			destination := filepath.Join(t.TempDir(), "secret-destination")
+			if err := os.WriteFile(destination, []byte("secret"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(root, name)
+			if err := os.Symlink(destination, path); err != nil {
+				t.Skipf("symlink unavailable: %v", err)
+			}
+			for _, target := range []string{root, path} {
+				if name == "package-lock.json" && target == path {
+					continue
+				}
+				_, err := Scan(context.Background(), target)
+				if err == nil || strings.Contains(err.Error(), destination) {
+					t.Fatalf("unsafe link: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestManifestSizeLimit(t *testing.T) {
+	for _, name := range []string{"go.mod", "package.json", "package-lock.json"} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			if name == "package-lock.json" {
+				writeFixture(t, root, "package.json", `{"name":"app"}`)
+			}
+			limit := int64(4 << 20)
+			if name == "package-lock.json" {
+				limit = maxLockfileSize
+			}
+			f, err := os.Create(filepath.Join(root, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := f.Truncate(limit + 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := f.Close(); err != nil {
+				t.Fatal(err)
+			}
+			_, err = Scan(context.Background(), root)
+			if err == nil || !strings.Contains(err.Error(), "limit") {
+				t.Fatalf("oversized file: %v", err)
+			}
+		})
+	}
+}
+
+func TestLargeGoSourceReadsOnlyPackagePrefix(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "go.mod", "module example/app\n")
+	f, err := os.Create(filepath.Join(root, "big.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.WriteString("package main\nfunc "); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Truncate(512 << 20); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	g, err := Scan(context.Background(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireNode(t, g, "entrypoint:go:.", graph.Entrypoint, nil)
+}
+
+func TestRootReadRejectsEscapingSymlink(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(outside, []byte("secret"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(dir, "link.go")); err != nil {
+		t.Skipf("symlink unavailable: %v", err)
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	if _, err := readRootFile(root, "link.go", 64<<10, false); err == nil || strings.Contains(err.Error(), outside) {
+		t.Fatalf("unsafe read: %v", err)
+	}
+}
