@@ -58,9 +58,6 @@ export interface AgentEvent {
   message: string;
 }
 
-export type ReportFormat = 'md' | 'json';
-export type ReportLang = 'es' | 'en';
-
 const scanPath = (id: string) => `/api/scans/${encodeURIComponent(id)}`;
 
 export async function listProjects(signal?: AbortSignal): Promise<Project[]> {
@@ -93,12 +90,6 @@ export function getScan(id: string, signal?: AbortSignal): Promise<ScanView> {
 
 export function getScanResult(id: string, signal?: AbortSignal): Promise<Scan> {
   return apiJSON(`${scanPath(id)}/result`, { signal });
-}
-
-export async function getReport(id: string, format: ReportFormat, lang: ReportLang): Promise<Blob> {
-  const query = new URLSearchParams({ format, lang });
-  const response = await apiFetch(`${scanPath(id)}/report?${query.toString()}`, { headers: { Accept: '*/*' } });
-  return response.blob();
 }
 
 export async function cancelScan(id: string): Promise<void> {

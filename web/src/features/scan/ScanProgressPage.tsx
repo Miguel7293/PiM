@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { cancelScan, getScan, isActive, type ReportFormat, type ReportLang, type ScanView } from '../../api/scans';
+import { downloadReport, type ReportFormat, type ReportLang } from '../../api/reports';
+import { cancelScan, getScan, isActive, type ScanView } from '../../api/scans';
 import { Button, buttonClass } from '../../design/components/Button';
 import { Card } from '../../design/components/Card';
 import { EmptyState } from '../../design/components/EmptyState';
@@ -12,7 +13,6 @@ import { agentName } from '../dashboard/labels';
 import { targetName } from './ActivityPage';
 import { agentProgress, progressRatio } from './agents';
 import { apiErrorMessage, errorText } from './apiErrors';
-import { downloadReport } from './download';
 import { AgentStateBadge, ScanStatusBadge } from './ScanStatusBadge';
 import { useScanEvents } from './useScanEvents';
 import './scans.css';

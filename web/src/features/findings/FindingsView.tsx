@@ -9,12 +9,13 @@ import { FindingDetail } from './FindingDetail';
 import { FindingFilters } from './FindingFilters';
 import './findings.css';
 import {
-  DEFAULT_FILTERS,
   facetCounts,
   filterFindings,
+  filtersFromParams,
   findingsInPaths,
   relationOf,
   sortFindings,
+  writeFilters,
   type Filters,
   type SortKey,
 } from './model';
@@ -29,7 +30,9 @@ function rowButtons(list: HTMLUListElement | null): HTMLButtonElement[] {
 export function FindingsView({ scan }: { scan: Scan }) {
   const { t } = useI18n();
   const [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  // The URL is the only source of the filters, so links and reloads keep them.
+  const paramsKey = params.toString();
+  const filters = useMemo(() => filtersFromParams(new URLSearchParams(paramsKey)), [paramsKey]);
   const [sort, setSort] = useState<SortKey>('priority');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -62,6 +65,11 @@ export function FindingsView({ scan }: { scan: Scan }) {
       p.set(SELECTED_PARAM, f.id);
       return p;
     });
+  }
+
+  function setFilters(next: Filters) {
+    // Replace: typing a search should not fill the history with entries.
+    setParams((p) => writeFilters(p, next), { replace: true });
   }
 
   function close() {

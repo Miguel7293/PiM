@@ -1,7 +1,6 @@
 import type { MessageKey } from './es';
 
 export const en: Record<MessageKey, string> = {
-  'app.name': 'PiM',
   'app.tagline': 'Intelligence Mapper',
   'app.home': 'PiM, home',
 
@@ -60,18 +59,10 @@ export const en: Record<MessageKey, string> = {
   'notice.label': 'Notice',
 
   'common.loading': 'Loading…',
-  'common.viewAll': 'View all',
-  'common.scrollTable': 'Scrollable table',
-  'common.comingSoon': 'This screen will be completed in an upcoming version.',
 
   'dashboard.title': 'Dashboard',
   'dashboard.subtitle': "Summary of the project's latest scan.",
   'dashboard.kpis': 'Indicators',
-  'dashboard.kpiTotal': 'Findings',
-  'dashboard.kpiKev': 'Actively exploited (KEV)',
-  'dashboard.kpiPaths': 'Attack paths',
-  'dashboard.kpiCoverage': 'Tactics reviewed',
-  'dashboard.kpiCoverageValue': '{reviewed} of {total}',
   'dashboard.priority': 'Priority findings',
   'dashboard.coverage': 'MITRE ATT&CK coverage',
   'dashboard.coverageNotReviewed': 'Not reviewed',
@@ -91,7 +82,6 @@ export const en: Record<MessageKey, string> = {
   'findings.filter': 'Filter by severity',
   'findings.all': 'All',
   'findings.empty': 'No findings match this filter.',
-  'findings.emptyHint': 'Try another severity.',
   'findings.summary': '{count} potential findings in {project} · scan of {date}',
   'findings.loadError': 'Could not load the findings.',
   'findings.loadErrorHint': 'Try again in a few seconds.',
@@ -309,7 +299,6 @@ export const en: Record<MessageKey, string> = {
   'reports.dismissed.text': 'findings were dismissed because the verifier found too little evidence (for example, development-only dependencies).',
   'reports.dismissed.link': 'See the {count} in Findings',
   'scans.newTitle': 'New scan',
-  'scans.newSubtitle': 'Choose a local project and the authorized scope.',
   'activity.title': 'Activity',
   'activity.subtitle': 'Agent progress and recent scans.',
   'settings.title': 'Settings',
@@ -721,5 +710,4 @@ export const en: Record<MessageKey, string> = {
   'progress.logEmpty': 'Waiting for events…',
   'progress.closeHint': 'You can close this window: the scan keeps going and you will find it in Activity.',
 
-  'empty.noData': 'No data yet',
 };

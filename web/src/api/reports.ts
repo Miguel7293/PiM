@@ -1,4 +1,5 @@
-import { apiFetch } from '../../api/client';
+// Scan reports (GET /api/scans/{id}/report) and saving them as files.
+import { apiFetch } from './client';
 
 export type ReportFormat = 'html' | 'json' | 'md';
 export type ReportLang = 'es' | 'en';
@@ -14,14 +15,18 @@ export function reportFileName(id: string, format: ReportFormat, lang: ReportLan
   return `pim-report-${id.slice(0, 8)}-${lang}.${format}`;
 }
 
+export async function getReport(id: string, format: ReportFormat, lang: ReportLang): Promise<Blob> {
+  const response = await apiFetch(reportPath(id, format, lang), { headers: { Accept: '*/*' } });
+  return response.blob();
+}
+
 /**
  * Fetches a report with the session token in the Authorization header and
  * saves it through a blob link. A plain link would need the token in the
  * URL, which could leak through history or logs.
  */
 export async function downloadReport(id: string, format: ReportFormat, lang: ReportLang): Promise<void> {
-  const response = await apiFetch(reportPath(id, format, lang), { headers: { Accept: '*/*' } });
-  const blob = await response.blob();
+  const blob = await getReport(id, format, lang);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

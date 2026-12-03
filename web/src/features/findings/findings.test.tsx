@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import type { ScanView } from '../../api/scans';
 import { I18nProvider } from '../../i18n/I18nProvider';
 import { json } from '../../test/fakeApi';
@@ -10,7 +10,12 @@ import { debug, fixtureScan, jwt, lodash } from './fixture';
 
 function LocationProbe() {
   const location = useLocation();
-  return <output data-testid="location">{location.pathname + location.search}</output>;
+  const navigation = useNavigationType();
+  return (
+    <output data-testid="location" data-navigation={navigation}>
+      {location.pathname + location.search}
+    </output>
+  );
 }
 
 /** The view alone, at path, with the current URL readable from the probe. */
@@ -130,6 +135,88 @@ describe('findings list', () => {
     expect(document.activeElement).toBe(rows().at(-1));
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
     expect(document.activeElement).toBe(first);
+  });
+});
+
+describe('filters in the URL', () => {
+  beforeEach(resetPrefs);
+  afterEach(cleanup);
+
+  const pressed = (groupName: string) =>
+    within(group(groupName))
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .map((b) => b.textContent);
+
+  it('?status=unsupported shows the dismissed findings and selects that filter', () => {
+    renderView('/findings?status=unsupported');
+    expect((screen.getByRole('checkbox', { name: /^Mostrar descartados/ }) as HTMLInputElement).checked).toBe(true);
+    expect(pressed('Filtrar por estado')).toEqual(['Descartado1']);
+    expect(rowPackages()).toEqual(['marked@0.3.5']);
+  });
+
+  it('?status= picks any status', () => {
+    renderView('/findings?status=supported');
+    expect(pressed('Filtrar por estado')).toEqual(['Con evidencia1']);
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0']);
+  });
+
+  it('?severity= filters by severity', () => {
+    renderView('/findings?severity=critical');
+    expect(pressed('Filtrar por severidad')).toEqual(['Crítica2']);
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'express-jwt@0.1.3']);
+  });
+
+  it('?kev= keeps only exploited findings', () => {
+    renderView('/findings?kev=1');
+    expect(pressed('Filtrar por explotación activa')).toEqual(['Explotadas (KEV)1']);
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0']);
+  });
+
+  it('?framework= filters by methodology framework', () => {
+    renderView('/findings?framework=OWASP');
+    expect(pressed('Filtrar por marco de metodología')[0]).toMatch(/^OWASP/);
+    expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'express-jwt@0.1.3']);
+  });
+
+  it('?q= fills the search', () => {
+    renderView('/findings?q=lodash');
+    expect((screen.getByRole('searchbox', { name: 'Buscar hallazgos' }) as HTMLInputElement).value).toBe('lodash');
+    expect(rowPackages()).toEqual(['lodash@4.17.20']);
+  });
+
+  it('ignores unknown values and keeps ?f= working with the filters', () => {
+    renderView(`/findings?severity=bogus&kev=no&f=${jwt.id}`);
+    expect(pressed('Filtrar por severidad')).toEqual(['Todas5']);
+    expect(rows()).toHaveLength(5);
+    expect(within(detail()).getByRole('heading', { level: 2 }).textContent).toBe('jsonwebtoken@0.4.0');
+  });
+
+  it('writes the filters the user changes into the URL without new history entries', () => {
+    renderView(`/findings?f=${lodash.id}`);
+    fireEvent.click(chip('Filtrar por severidad', /^Alta/));
+    expect(location()).toBe(`/findings?f=${lodash.id}&severity=high`);
+    expect(screen.getByTestId('location').dataset.navigation).toBe('REPLACE');
+
+    fireEvent.click(chip('Filtrar por marco de metodología', /^MITRE ATT&CK/));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar hallazgos' }), { target: { value: 'lo' } });
+    expect(location()).toBe(`/findings?f=${lodash.id}&severity=high&framework=ATTACK&q=lo`);
+
+    fireEvent.click(chip('Filtrar por severidad', /^Todas/));
+    fireEvent.click(chip('Filtrar por explotación activa', /^Explotadas/));
+    expect(location()).toBe(`/findings?f=${lodash.id}&framework=ATTACK&q=lo&kev=1`);
+  });
+
+  it('keeps the dismissed toggle in the URL and drops it with the status', () => {
+    renderView();
+    const toggle = screen.getByRole('checkbox', { name: /^Mostrar descartados/ });
+    fireEvent.click(toggle);
+    expect(location()).toBe('/findings?dismissed=1');
+    fireEvent.click(chip('Filtrar por estado', /^Descartado/));
+    expect(location()).toBe('/findings?status=unsupported');
+    fireEvent.click(toggle);
+    expect(location()).toBe('/findings');
+    expect(rowPackages()).not.toContain('marked@0.3.5');
   });
 });
 

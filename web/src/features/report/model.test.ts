@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Scan } from '../../api/types';
 import { catalogs } from '../../i18n/catalogs';
 import { jwt } from '../findings/fixture';
-import { reportFileName, reportPath } from './download';
 import { gaps, reportScan } from './fixture';
 import { componentLabel, GAP_KINDS, gapKind, summarize, tacticState } from './model';
 
@@ -53,12 +52,5 @@ describe('coverage', () => {
     expect(tacticState({ id: 'a', name: 'a', reviewed: true, findings: 3 })).toBe('hit');
     expect(tacticState({ id: 'a', name: 'a', reviewed: true, findings: 0 })).toBe('clean');
     expect(tacticState({ id: 'a', name: 'a', reviewed: false, findings: 0 })).toBe('off');
-  });
-});
-
-describe('report download', () => {
-  it('builds the report URL without any token', () => {
-    expect(reportPath('scan 1', 'html', 'en')).toBe('/api/scans/scan%201/report?format=html&lang=en');
-    expect(reportFileName('0123456789', 'md', 'es')).toBe('pim-report-01234567-es.md');
   });
 });

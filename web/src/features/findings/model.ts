@@ -32,6 +32,57 @@ export const DEFAULT_FILTERS: Filters = {
 
 type Facet = 'severity' | 'status' | 'kev' | 'framework';
 
+/**
+ * Query parameters that hold the filters, so a filtered list can be linked
+ * (e.g. /findings?status=unsupported). "dismissed" keeps the "show dismissed"
+ * toggle when no status filter implies it.
+ */
+export const FILTER_PARAMS = {
+  severity: 'severity',
+  status: 'status',
+  kev: 'kev',
+  framework: 'framework',
+  query: 'q',
+  showDismissed: 'dismissed',
+} as const;
+
+const TRUE_VALUES = ['1', 'true', 'kev', 'yes'];
+
+function pick<T extends string>(values: readonly T[], raw: string | null): T | 'all' {
+  const wanted = (raw ?? '').trim().toLowerCase();
+  return values.find((v) => v.toLowerCase() === wanted) ?? 'all';
+}
+
+/** Reads the filters from a URL query; unknown values fall back to "all". */
+export function filtersFromParams(params: URLSearchParams): Filters {
+  const status = pick(FILTER_STATUSES, params.get(FILTER_PARAMS.status));
+  return {
+    severity: pick(FILTER_SEVERITIES, params.get(FILTER_PARAMS.severity)),
+    status,
+    kev: TRUE_VALUES.includes((params.get(FILTER_PARAMS.kev) ?? '').toLowerCase()) ? 'kev' : 'all',
+    framework: pick(FRAMEWORKS, params.get(FILTER_PARAMS.framework)),
+    query: params.get(FILTER_PARAMS.query) ?? '',
+    // Asking for dismissed findings only makes sense with them shown.
+    showDismissed: status === 'unsupported' || TRUE_VALUES.includes(params.get(FILTER_PARAMS.showDismissed) ?? ''),
+  };
+}
+
+/** Writes the filters into params, leaving out defaults and other parameters untouched. */
+export function writeFilters(params: URLSearchParams, filters: Filters): URLSearchParams {
+  const set = (name: string, value: string | undefined) => {
+    if (value) params.set(name, value);
+    else params.delete(name);
+  };
+  const facet = (value: string) => (value === 'all' ? undefined : value);
+  set(FILTER_PARAMS.severity, facet(filters.severity));
+  set(FILTER_PARAMS.status, facet(filters.status));
+  set(FILTER_PARAMS.kev, filters.kev === 'kev' ? '1' : undefined);
+  set(FILTER_PARAMS.framework, facet(filters.framework));
+  set(FILTER_PARAMS.query, filters.query || undefined);
+  set(FILTER_PARAMS.showDismissed, filters.showDismissed && filters.status !== 'unsupported' ? '1' : undefined);
+  return params;
+}
+
 /** Severity bucket of the filter: "none" (CVSS 0) counts as unknown, as on the dashboard. */
 export function severityBucket(severity: Severity): CountedSeverity {
   return severity === 'none' ? 'unknown' : severity;

@@ -25,7 +25,7 @@ describe('catalogs', () => {
   });
 
   it('interpolates variables', () => {
-    expect(translate('es', 'dashboard.kpiCoverageValue', { reviewed: 6, total: 14 })).toBe('6 de 14');
-    expect(translate('en', 'dashboard.kpiCoverageValue', { reviewed: 6, total: 14 })).toBe('6 of 14');
+    expect(translate('es', 'findings.shown', { shown: 6, total: 14 })).toBe('Mostrando 6 de 14');
+    expect(translate('en', 'findings.shown', { shown: 6, total: 14 })).toBe('Showing 6 of 14');
   });
 });

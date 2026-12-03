@@ -3,7 +3,8 @@ import { json } from '../test/fakeApi';
 import { getFakeApi, resetPrefs, TEST_TOKEN } from '../test/render';
 import { ApiError } from './client';
 import { getDashboard } from './dashboard';
-import { cancelScan, createScan, getReport, getScan, listProjects, listScans } from './scans';
+import { getReport } from './reports';
+import { cancelScan, createScan, getScan, listProjects, listScans } from './scans';
 import { sessionStatus, setToken } from './session';
 
 const scanId = 'a'.repeat(32);

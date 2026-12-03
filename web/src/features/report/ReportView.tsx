@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { downloadReport, REPORT_FORMATS, type ReportFormat, type ReportLang } from '../../api/reports';
 import type { ScanView } from '../../api/scans';
 import type { Scan } from '../../api/types';
 import { Button, buttonClass } from '../../design/components/Button';
@@ -12,7 +13,6 @@ import { isLang } from '../../i18n/catalogs';
 import { useI18n } from '../../i18n/useI18n';
 import { useFormat } from '../dashboard/format';
 import { CoverageSection } from './CoverageSection';
-import { downloadReport, REPORT_FORMATS, type ReportFormat, type ReportLang } from './download';
 import { GapsSection } from './GapsSection';
 import { summarize, type ReportSummary } from './model';
 

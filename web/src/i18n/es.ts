@@ -1,6 +1,5 @@
 // Spanish is the default language. Every key here must exist in en.ts.
 export const es = {
-  'app.name': 'PiM',
   'app.tagline': 'Intelligence Mapper',
   'app.home': 'PiM, inicio',
 
@@ -59,18 +58,10 @@ export const es = {
   'notice.label': 'Aviso',
 
   'common.loading': 'Cargando…',
-  'common.viewAll': 'Ver todo',
-  'common.scrollTable': 'Tabla desplazable',
-  'common.comingSoon': 'Esta pantalla se completará en una próxima versión.',
 
   'dashboard.title': 'Dashboard',
   'dashboard.subtitle': 'Resumen de la última evaluación del proyecto.',
   'dashboard.kpis': 'Indicadores',
-  'dashboard.kpiTotal': 'Hallazgos',
-  'dashboard.kpiKev': 'Explotadas activamente (KEV)',
-  'dashboard.kpiPaths': 'Rutas de ataque',
-  'dashboard.kpiCoverage': 'Tácticas revisadas',
-  'dashboard.kpiCoverageValue': '{reviewed} de {total}',
   'dashboard.priority': 'Hallazgos prioritarios',
   'dashboard.coverage': 'Cobertura MITRE ATT&CK',
   'dashboard.coverageNotReviewed': 'No revisada',
@@ -90,7 +81,6 @@ export const es = {
   'findings.filter': 'Filtrar por severidad',
   'findings.all': 'Todas',
   'findings.empty': 'No hay hallazgos con este filtro.',
-  'findings.emptyHint': 'Prueba con otra severidad.',
   'findings.summary': '{count} hallazgos potenciales en {project} · evaluación del {date}',
   'findings.loadError': 'No se pudieron cargar los hallazgos.',
   'findings.loadErrorHint': 'Vuelve a intentarlo en unos segundos.',
@@ -308,7 +298,6 @@ export const es = {
   'reports.dismissed.text': 'hallazgos se descartaron porque el verificador no encontró evidencia suficiente (por ejemplo, dependencias solo de desarrollo).',
   'reports.dismissed.link': 'Ver los {count} en Hallazgos',
   'scans.newTitle': 'Nueva evaluación',
-  'scans.newSubtitle': 'Elige un proyecto local y el alcance autorizado.',
   'activity.title': 'Actividad',
   'activity.subtitle': 'Progreso de los agentes y evaluaciones recientes.',
   'settings.title': 'Ajustes',
@@ -720,7 +709,6 @@ export const es = {
   'progress.logEmpty': 'Esperando eventos…',
   'progress.closeHint': 'Puedes cerrar esta ventana: la evaluación sigue y la encontrarás en Actividad.',
 
-  'empty.noData': 'Sin datos todavía',
 } as const;
 
 export type MessageKey = keyof typeof es;

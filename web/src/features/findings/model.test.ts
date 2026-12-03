@@ -5,11 +5,13 @@ import {
   compareVersions,
   facetCounts,
   filterFindings,
+  filtersFromParams,
   findingsInPaths,
   fixedIn,
   groupTechniques,
   relationOf,
   sortFindings,
+  writeFilters,
   type Filters,
 } from './model';
 
@@ -128,5 +130,35 @@ describe('detail helpers', () => {
       ['OWASP', ['A07']],
     ]);
     expect(groupTechniques(undefined)).toEqual([]);
+  });
+});
+
+describe('filters in the URL', () => {
+  const read = (query: string) => filtersFromParams(new URLSearchParams(query));
+
+  it('reads every parameter, case-insensitively, and ignores unknown values', () => {
+    expect(read('')).toEqual(DEFAULT_FILTERS);
+    expect(read('severity=CRITICAL&status=supported&kev=1&framework=owasp&q=jwt')).toEqual(
+      with_({ severity: 'critical', status: 'supported', kev: 'kev', framework: 'OWASP', query: 'jwt' }),
+    );
+    expect(read('severity=extreme&status=x&kev=0&framework=NIST')).toEqual(DEFAULT_FILTERS);
+  });
+
+  it('shows dismissed findings when asked for them', () => {
+    expect(read('status=unsupported')).toEqual(with_({ status: 'unsupported', showDismissed: true }));
+    expect(read('dismissed=1')).toEqual(with_({ showDismissed: true }));
+  });
+
+  it('writes only what differs from the defaults and keeps other parameters', () => {
+    const params = new URLSearchParams('f=abc&severity=low');
+    writeFilters(params, with_({ framework: 'CWE', kev: 'kev', query: 'lo' }));
+    expect(params.toString()).toBe('f=abc&kev=1&framework=CWE&q=lo');
+    writeFilters(params, with_({ status: 'unsupported', showDismissed: true }));
+    expect(params.toString()).toBe('f=abc&status=unsupported');
+  });
+
+  it('round-trips', () => {
+    const filters = with_({ severity: 'high', kev: 'kev', framework: 'ATTACK', query: 'a b&c', showDismissed: true });
+    expect(read(writeFilters(new URLSearchParams(), filters).toString())).toEqual(filters);
   });
 });
