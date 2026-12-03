@@ -97,7 +97,7 @@ func ResolveTarget(target string) (string, error) {
 	return "", recon.ErrNoManifest
 }
 
-// rejectLinkedComponents resolves intermediate links without following remote targets.
+// rejectLinkedComponents resolves links without following remote targets.
 func rejectLinkedComponents(absolute string) (string, error) {
 	volume := filepath.VolumeName(absolute)
 	current := volume + string(os.PathSeparator)
@@ -105,9 +105,8 @@ func rejectLinkedComponents(absolute string) (string, error) {
 	if len(parts) == 0 {
 		return absolute, nil
 	}
-	last := parts[len(parts)-1]
-	parts = parts[:len(parts)-1]
 	links := 0
+	finalLink := false
 	for len(parts) > 0 {
 		part := parts[0]
 		parts = parts[1:]
@@ -117,18 +116,21 @@ func rejectLinkedComponents(absolute string) (string, error) {
 			return "", fmt.Errorf("invalid target path component: %w", ErrNoTarget)
 		}
 		if info.Mode()&(os.ModeSymlink|os.ModeIrregular) == 0 {
-			if !info.IsDir() {
+			if len(parts) > 0 && !info.IsDir() {
 				return "", fmt.Errorf("invalid target path component: %w", ErrNoTarget)
 			}
 			current = path
 			continue
+		}
+		if len(parts) == 0 {
+			finalLink = true
 		}
 		links++
 		if links > 40 {
 			return "", fmt.Errorf("too many target path links: %w", ErrNoTarget)
 		}
 		dest, err := os.Readlink(path)
-		if err != nil || remotePath(dest) || (runtime.GOOS == "windows" && filepath.VolumeName(dest) == "" && len(dest) > 0 && isSeparator(dest[0])) {
+		if err != nil || invalidLinkDestination(dest) {
 			return "", fmt.Errorf("invalid target path link: %w", ErrNoTarget)
 		}
 		if !filepath.IsAbs(dest) {
@@ -141,7 +143,19 @@ func rejectLinkedComponents(absolute string) (string, error) {
 		current = volume + string(os.PathSeparator)
 		parts = append(splitComponents(strings.TrimPrefix(dest, volume)), parts...)
 	}
-	return filepath.Join(current, last), nil
+	if finalLink {
+		info, err := os.Lstat(current)
+		if err != nil || !info.IsDir() {
+			return "", fmt.Errorf("target path link is not allowed: %w", ErrNoTarget)
+		}
+	}
+	return current, nil
+}
+
+func invalidLinkDestination(dest string) bool {
+	volume := filepath.VolumeName(dest)
+	return remotePath(dest) || (volume != "" && !filepath.IsAbs(dest)) ||
+		(runtime.GOOS == "windows" && volume == "" && len(dest) > 0 && isSeparator(dest[0]))
 }
 
 func splitComponents(path string) []string {

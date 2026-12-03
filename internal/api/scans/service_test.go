@@ -9,7 +9,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -495,5 +497,63 @@ func TestScanModelReadsKeysThroughGetenv(t *testing.T) {
 	}
 	if sent := <-rt.seen; sent != "api.openai.com|Bearer sk-from-store" {
 		t.Fatalf("sent %q", sent)
+	}
+}
+
+func TestQueuedTargetIsRevalidated(t *testing.T) {
+	s := openStore(t, filepath.Join(t.TempDir(), "pim.db"))
+	g := newGate()
+	svc := newService(t, s, g.execute)
+	first := submit(t, svc, project(t))
+	waitStarted(t, g)
+	target := project(t)
+	second := submit(t, svc, target)
+	if err := os.Remove(filepath.Join(target, "go.mod")); err != nil {
+		t.Fatal(err)
+	}
+	g.release <- struct{}{}
+	waitStatus(t, s, first, store.ScanCompleted)
+	waitStatus(t, s, second, store.ScanFailed)
+	select {
+	case id := <-g.started:
+		t.Fatalf("invalid target reached pipeline: %s", id)
+	default:
+	}
+}
+
+func TestQueuedTargetChangedToJunction(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("junctions require Windows")
+	}
+	s := openStore(t, filepath.Join(t.TempDir(), "pim.db"))
+	g := newGate()
+	svc := newService(t, s, g.execute)
+	first := submit(t, svc, project(t))
+	waitStarted(t, g)
+	base := t.TempDir()
+	victim := filepath.Join(base, "victim")
+	if err := os.Mkdir(victim, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(victim, "go.mod"), []byte("module example.com/victim\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	second := submit(t, svc, victim)
+	if err := os.Rename(victim, filepath.Join(base, "old")); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", victim, project(t)).CombinedOutput(); err != nil {
+		t.Fatalf("mklink: %v: %s", err, out)
+	}
+	t.Cleanup(func() { _ = os.Remove(victim) })
+	g.release <- struct{}{}
+	waitStatus(t, s, first, store.ScanCompleted)
+	if r := waitStatus(t, s, second, store.ScanFailed); r.Error != "target path changed" {
+		t.Fatalf("error = %q", r.Error)
+	}
+	select {
+	case id := <-g.started:
+		t.Fatalf("changed target reached pipeline: %s", id)
+	default:
 	}
 }

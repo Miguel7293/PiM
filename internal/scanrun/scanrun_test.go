@@ -220,6 +220,27 @@ func TestResolveTargetJunction(t *testing.T) {
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", junction, project).CombinedOutput(); err != nil {
 		t.Fatalf("mklink: %v: %s", err, out)
 	}
+	if got, err := ResolveTarget(junction); err != nil || got != project {
+		t.Fatalf("final junction: %q, %v", got, err)
+	}
+	manifestLink := filepath.Join(root, "go.mod")
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", manifestLink, project).CombinedOutput(); err != nil {
+		t.Fatalf("mklink manifest: %v: %s", err, out)
+	}
+	for _, name := range []string{"go.mod", "GO.MOD", "go.mod::$INDEX_ALLOCATION"} {
+		got, err := ResolveTarget(filepath.Join(root, name))
+		if err != nil || got != project {
+			t.Fatalf("junction %s: %q, %v", name, got, err)
+		}
+	}
+	fileLink := filepath.Join(root, "file-link")
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", fileLink, filepath.Join(project, "go.mod")).CombinedOutput(); err != nil {
+		t.Fatalf("mklink file: %v: %s", err, out)
+	}
+	t.Cleanup(func() { _ = os.Remove(fileLink); _ = os.Remove(manifestLink); _ = os.Remove(junction) })
+	if _, err := ResolveTarget(fileLink); !errors.Is(err, ErrNoTarget) {
+		t.Fatalf("linked file: %v", err)
+	}
 	got, err := ResolveTarget(filepath.Join(junction, "go.mod"))
 	if err != nil || got != filepath.Join(project, "go.mod") {
 		t.Fatalf("junction: %q, %v", got, err)
@@ -242,5 +263,14 @@ func TestResolveTargetWindowsRootedLinks(t *testing.T) {
 				t.Fatalf("rooted link: %v", err)
 			}
 		})
+	}
+}
+
+func TestInvalidDriveRelativeLinkDestination(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows paths")
+	}
+	if !invalidLinkDestination(`D:foo`) {
+		t.Fatal("drive-relative destination accepted")
 	}
 }

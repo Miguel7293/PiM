@@ -320,6 +320,13 @@ func (s *Service) safeExecute(j *job) (err error) {
 	if err := j.ctx.Err(); err != nil {
 		return err
 	}
+	target, err := scanrun.ResolveTarget(j.scan.Target)
+	if err != nil {
+		return err
+	}
+	if target != j.scan.Target {
+		return errors.New("target path changed")
+	}
 	return s.execute(j.ctx, j.scan, j.model, j.hub)
 }
 
