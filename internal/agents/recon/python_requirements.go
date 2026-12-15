@@ -3,16 +3,17 @@ package recon
 import (
 	"context"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 )
 
-func scanRequirements(_ context.Context, dir string, data []byte) (project, error) {
+func scanRequirements(_ context.Context, root *os.Root, data []byte) (project, error) {
 	deps, err := parseRequirements(data)
 	if err != nil {
 		return project{}, err
 	}
-	return scanPythonLock(dir, "", deps)
+	return scanPythonLock(root, "", deps)
 }
 
 // requirementName matches a PEP 508 name at the start of a requirement.

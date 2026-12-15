@@ -217,7 +217,12 @@ func TestScanErrors(t *testing.T) {
 	if _, err := Scan(ctx, root); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
 	}
-	if _, err := goEntrypoints(ctx, root); !errors.Is(err, context.Canceled) {
+	opened, err := os.OpenRoot(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer opened.Close()
+	if _, err := goEntrypoints(ctx, opened); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
 	}
 	writeFixture(t, root, "go.mod", "module example/app\nrequire (\n")

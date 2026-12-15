@@ -17,7 +17,7 @@ import (
 const testManifestName = "pim-test.manifest"
 
 func init() {
-	registerManifest(manifestKind{name: testManifestName, ecosystem: "pimtest", parse: func(_ context.Context, _ string, data []byte) (project, error) {
+	registerManifest(manifestKind{name: testManifestName, ecosystem: "pimtest", parse: func(_ context.Context, _ *os.Root, data []byte) (project, error) {
 		fields := strings.Fields(string(data))
 		if len(fields) == 0 {
 			return project{}, errors.New("empty test manifest")

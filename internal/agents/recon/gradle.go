@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"path/filepath"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -29,14 +29,16 @@ var (
 
 // scanGradleLockfile reads gradle.lockfile and, when present, the settings
 // script for the project name and the build script for exposed services.
-func scanGradleLockfile(_ context.Context, dir string, data []byte) (project, error) {
+func scanGradleLockfile(_ context.Context, root *os.Root, data []byte) (project, error) {
 	p, err := parseGradleLockfile(data)
 	if err != nil {
 		return p, err
 	}
-	p.name = filepath.Base(dir)
+	if p.name, err = rootFolderName(root); err != nil {
+		return p, err
+	}
 	for _, name := range []string{"settings.gradle", "settings.gradle.kts"} {
-		script, ok, err := readGradleScript(dir, name)
+		script, ok, err := readGradleScript(root, name)
 		if err != nil {
 			return p, err
 		}
@@ -46,7 +48,7 @@ func scanGradleLockfile(_ context.Context, dir string, data []byte) (project, er
 		}
 	}
 	for _, name := range []string{"build.gradle", "build.gradle.kts"} {
-		script, ok, err := readGradleScript(dir, name)
+		script, ok, err := readGradleScript(root, name)
 		if err != nil {
 			return p, err
 		}
@@ -63,14 +65,13 @@ func scanGradleLockfile(_ context.Context, dir string, data []byte) (project, er
 	return p, nil
 }
 
-func readGradleScript(dir, name string) ([]byte, bool, error) {
-	path := filepath.Join(dir, name)
-	data, err := readManifest(path, maxGradleScriptSize)
+func readGradleScript(root *os.Root, name string) ([]byte, bool, error) {
+	data, err := readRootFile(root, name, maxGradleScriptSize, true)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, false, nil
 	}
 	if err != nil {
-		return nil, false, fmt.Errorf("read %q: %w", path, err)
+		return nil, false, fmt.Errorf("read %q: %w", name, err)
 	}
 	return data, true, nil
 }

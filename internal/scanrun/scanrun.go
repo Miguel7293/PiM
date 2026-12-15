@@ -183,12 +183,52 @@ type reconAgent struct{}
 func (reconAgent) Name() string { return "recon" }
 
 func (reconAgent) Run(ctx context.Context, s *orchestrator.Scan) error {
-	structure, err := recon.Scan(ctx, s.Target)
+	root, manifest, err := OpenTarget(s.Target)
 	if err != nil {
 		return err
 	}
+	defer root.Close()
+	structure, err := recon.ScanRoot(ctx, root, manifest)
+	if err != nil {
+		return fmt.Errorf("scan target: %w", err)
+	}
 	s.Structure = structure
 	return nil
+}
+
+// OpenTarget opens a target returned by ResolveTarget once, so every later
+// read goes through the returned root: the folder itself, or the folder of a
+// manifest, whose file name is then returned. The caller closes the root.
+// Errors wrap ErrNoTarget and never include the path.
+func OpenTarget(target string) (*os.Root, string, error) {
+	if target == "" || remotePath(target) || !filepath.IsAbs(target) {
+		return nil, "", ErrNoTarget
+	}
+	info, err := os.Lstat(target)
+	if err != nil {
+		return nil, "", fmt.Errorf("inspect target: %w", ErrNoTarget)
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return nil, "", fmt.Errorf("target must not be a symlink: %w", ErrNoTarget)
+	}
+	dir, manifest := target, ""
+	if !info.IsDir() {
+		dir, manifest = filepath.Dir(target), filepath.Base(target)
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, "", fmt.Errorf("open target: %w", ErrNoTarget)
+	}
+	// A folder swapped between the Lstat and the open would be followed by
+	// OpenRoot; comparing identities refuses it.
+	if info.IsDir() {
+		opened, err := root.Stat(".")
+		if err != nil || !os.SameFile(info, opened) {
+			root.Close()
+			return nil, "", fmt.Errorf("target changed while opening: %w", ErrNoTarget)
+		}
+	}
+	return root, manifest, nil
 }
 
 // Run builds the structure graph of scan.Target and then runs the pipeline.

@@ -41,8 +41,8 @@ type project struct {
 }
 
 // Scan accepts a repository root or a single manifest whose file name is
-// registered (see ManifestNames). Parsers may read sibling lockfiles; nothing
-// is fetched or executed.
+// registered (see ManifestNames). It opens the folder once and reads through
+// it with ScanRoot; nothing is fetched or executed.
 func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("scan %q: %w", target, err)
@@ -54,66 +54,83 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 	if info.Mode()&os.ModeSymlink != 0 {
 		return nil, fmt.Errorf("inspect target %q: symlinks are not allowed", target)
 	}
-	type manifestFile struct {
-		path string
-		kind manifestKind
+	dir, manifest := target, ""
+	if !info.IsDir() {
+		dir, manifest = filepath.Dir(target), filepath.Base(target)
 	}
-	var files []manifestFile
-	if info.IsDir() {
-		var found []manifestKind
-		for _, name := range ManifestNames() {
-			path := filepath.Join(target, name)
-			if _, err := os.Lstat(path); err == nil {
-				if k, ok := lookupManifest(name); ok {
-					found = append(found, k)
-				}
-			} else if !errors.Is(err, fs.ErrNotExist) {
-				return nil, fmt.Errorf("inspect manifest %q: %w", path, err)
-			}
-		}
-		for _, k := range selectManifests(found) {
-			files = append(files, manifestFile{filepath.Join(target, k.name), k})
-		}
-	} else if k, ok := lookupManifest(filepath.Base(target)); ok {
-		files = append(files, manifestFile{target, k})
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, fmt.Errorf("open target %q: %w", target, err)
 	}
-	if len(files) == 0 {
-		return nil, fmt.Errorf("scan %q: %w", target, ErrNoManifest)
-	}
-	g := &graph.StructureGraph{}
-	for _, file := range files {
-		path := file.path
-		if err := ctx.Err(); err != nil {
-			return nil, fmt.Errorf("scan %q: %w", path, err)
-		}
-		data, err := readManifest(path, file.kind.limit)
-		if err != nil {
-			return nil, fmt.Errorf("read manifest %q: %w", path, err)
-		}
-		p, err := file.kind.parse(ctx, filepath.Dir(path), data)
-		if err != nil {
-			return nil, fmt.Errorf("scan manifest %q: %w", path, err)
-		}
-		p.ecosystem = file.kind.ecosystem
-		p.manifest = file.kind.name
-		if err = addProject(g, p); err != nil {
-			return nil, fmt.Errorf("build graph for %q: %w", path, err)
-		}
-	}
-	if err := ctx.Err(); err != nil {
+	defer root.Close()
+	g, err := ScanRoot(ctx, root, manifest)
+	if err != nil {
 		return nil, fmt.Errorf("scan %q: %w", target, err)
 	}
 	return g, nil
 }
 
-// readManifest rejects non-regular files and bounds memory used by untrusted input.
-func readManifest(path string, limit int64) ([]byte, error) {
-	root, err := os.OpenRoot(filepath.Dir(path))
-	if err != nil {
+// ScanRoot scans the folder opened as root. An empty manifest scans every
+// registered manifest in the folder; otherwise manifest is the file name of
+// one registered manifest inside it. Every read, sibling lockfiles and
+// sources included, goes through root, so replacing the folder after it was
+// opened does not change what is read.
+func ScanRoot(ctx context.Context, root *os.Root, manifest string) (*graph.StructureGraph, error) {
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	defer root.Close()
-	return readRootFile(root, filepath.Base(path), limit, true)
+	var kinds []manifestKind
+	if manifest == "" {
+		var found []manifestKind
+		for _, name := range ManifestNames() {
+			if _, err := root.Lstat(name); err == nil {
+				if k, ok := lookupManifest(name); ok {
+					found = append(found, k)
+				}
+			} else if !errors.Is(err, fs.ErrNotExist) {
+				return nil, fmt.Errorf("inspect manifest %q: %w", name, err)
+			}
+		}
+		kinds = selectManifests(found)
+	} else if k, ok := lookupManifest(manifest); ok {
+		kinds = append(kinds, k)
+	}
+	if len(kinds) == 0 {
+		return nil, ErrNoManifest
+	}
+	g := &graph.StructureGraph{}
+	for _, k := range kinds {
+		if err := ctx.Err(); err != nil {
+			return nil, fmt.Errorf("scan manifest %q: %w", k.name, err)
+		}
+		data, err := readRootFile(root, k.name, k.limit, true)
+		if err != nil {
+			return nil, fmt.Errorf("read manifest %q: %w", k.name, err)
+		}
+		p, err := k.parse(ctx, root, data)
+		if err != nil {
+			return nil, fmt.Errorf("scan manifest %q: %w", k.name, err)
+		}
+		p.ecosystem = k.ecosystem
+		p.manifest = k.name
+		if err = addProject(g, p); err != nil {
+			return nil, fmt.Errorf("build graph for %q: %w", k.name, err)
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return g, nil
+}
+
+// rootFolderName is the base name of the folder root was opened from, the
+// component name of a project that declares none.
+func rootFolderName(root *os.Root) (string, error) {
+	abs, err := filepath.Abs(root.Name())
+	if err != nil {
+		return "", fmt.Errorf("resolve project folder: %w", err)
+	}
+	return filepath.Base(abs), nil
 }
 
 func readRootFile(root *os.Root, name string, limit int64, rejectOversize bool) ([]byte, error) {

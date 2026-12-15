@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"path/filepath"
+	"os"
 	"sort"
 	"strings"
 )
@@ -70,10 +70,10 @@ func npmTreeLock(pkgs map[string]lockPackage) *nodeLock {
 
 // readNodeLock reads the preferred lockfile next to a package.json.
 // It returns nil when there is none.
-func readNodeLock(p project, dir string) (*nodeLock, error) {
+func readNodeLock(p project, root *os.Root) (*nodeLock, error) {
 	for _, lf := range nodeLockfiles {
-		path := filepath.Join(dir, lf.file)
-		data, err := readManifest(path, maxLockfileSize)
+		path := lf.file
+		data, err := readRootFile(root, path, maxLockfileSize, true)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}

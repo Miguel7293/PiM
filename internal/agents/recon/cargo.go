@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path"
-	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -42,25 +41,23 @@ type cargoLockPackage struct {
 // scanCargo reads Cargo.toml for the component name and entrypoints, and the
 // sibling Cargo.lock for exact dependency versions. Cargo.toml requirements
 // are not read: without a lockfile the component has no dependencies.
-func scanCargo(_ context.Context, dir string, data []byte) (project, error) {
+func scanCargo(_ context.Context, root *os.Root, data []byte) (project, error) {
 	m, err := parseCargoManifest(data)
 	if err != nil {
 		return project{}, err
 	}
 	p := project{ecosystem: "cargo", name: m.name, attrs: map[string]string{}}
 	if p.name == "" {
-		abs, err := filepath.Abs(dir)
-		if err != nil {
+		if p.name, err = rootFolderName(root); err != nil {
 			return p, fmt.Errorf("resolve workspace name: %w", err)
 		}
-		p.name = filepath.Base(abs)
 		p.attrs["workspace"] = "true"
 	}
-	if p.entries, err = cargoEntrypoints(dir, m); err != nil {
+	if p.entries, err = cargoEntrypoints(root, m); err != nil {
 		return p, err
 	}
-	lockPath := filepath.Join(dir, "Cargo.lock")
-	lock, err := readManifest(lockPath, cargoLockLimit)
+	const lockPath = "Cargo.lock"
+	lock, err := readRootFile(root, lockPath, cargoLockLimit, true)
 	if errors.Is(err, fs.ErrNotExist) {
 		p.attrs["lockfile"] = "missing"
 		return p, nil
@@ -112,13 +109,8 @@ func parseCargoManifest(data []byte) (cargoManifest, error) {
 	return m, nil
 }
 
-// cargoEntrypoints lists the [[bin]] targets and src/main.rs that exist in dir.
-func cargoEntrypoints(dir string, m cargoManifest) ([]entrypoint, error) {
-	root, err := os.OpenRoot(dir)
-	if err != nil {
-		return nil, fmt.Errorf("open Rust source root: %w", err)
-	}
-	defer root.Close()
+// cargoEntrypoints lists the [[bin]] targets and src/main.rs that exist in root.
+func cargoEntrypoints(root *os.Root, m cargoManifest) ([]entrypoint, error) {
 	exists := func(name string) bool {
 		info, err := root.Lstat(name)
 		return err == nil && info.Mode().IsRegular()

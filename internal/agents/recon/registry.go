@@ -3,6 +3,7 @@ package recon
 import (
 	"context"
 	"fmt"
+	"os"
 	"sort"
 	"sync"
 )
@@ -26,9 +27,9 @@ const defaultManifestLimit int64 = 4 << 20
 type manifestKind struct {
 	name      string // exact manifest file name
 	ecosystem string // internal ecosystem: "go", "npm", "pypi", ...
-	// parse reads data, the manifest found in dir, into a project. dir lets a
-	// parser consult siblings such as lockfiles or sources.
-	parse      func(ctx context.Context, dir string, data []byte) (project, error)
+	// parse reads data, the manifest found in root, into a project. Siblings
+	// such as lockfiles or sources are read only through root.
+	parse      func(ctx context.Context, root *os.Root, data []byte) (project, error)
 	limit      int64    // read limit in bytes; 0 means defaultManifestLimit
 	priority   int      // higher wins among same-ecosystem manifests in one folder
 	supersedes []string // names of same-ecosystem manifests this one replaces

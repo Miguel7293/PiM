@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -65,7 +66,7 @@ type pomProject struct {
 	Plugins      []pomCoordinates `xml:"build>plugins>plugin"`
 }
 
-func scanPOM(_ context.Context, _ string, data []byte) (project, error) {
+func scanPOM(_ context.Context, _ *os.Root, data []byte) (project, error) {
 	return parsePOM(data)
 }
 

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"path/filepath"
+	"os"
 	"sort"
 	"strings"
 )
@@ -32,7 +32,7 @@ type composerLockPackage struct {
 // scanComposer reads composer.json for the component name and the sibling
 // composer.lock for exact versions. Without a lockfile the declared
 // constraints are kept as versions, which osint reports as gaps.
-func scanComposer(_ context.Context, dir string, data []byte) (project, error) {
+func scanComposer(_ context.Context, root *os.Root, data []byte) (project, error) {
 	var m composerManifest
 	if err := json.Unmarshal(data, &m); err != nil {
 		return project{}, fmt.Errorf("parse composer.json: %w", err)
@@ -40,14 +40,14 @@ func scanComposer(_ context.Context, dir string, data []byte) (project, error) {
 	p := project{ecosystem: "composer", name: strings.TrimSpace(m.Name), attrs: map[string]string{}}
 	if p.name == "" {
 		// Root projects often omit "name"; only published packages need one.
-		abs, err := filepath.Abs(dir)
+		name, err := rootFolderName(root)
 		if err != nil {
 			return p, fmt.Errorf("resolve project name: %w", err)
 		}
-		p.name = filepath.Base(abs)
+		p.name = name
 	}
-	lockPath := filepath.Join(dir, "composer.lock")
-	lock, err := readManifest(lockPath, composerLockLimit)
+	const lockPath = "composer.lock"
+	lock, err := readRootFile(root, lockPath, composerLockLimit, true)
 	if errors.Is(err, fs.ErrNotExist) {
 		p.attrs["lockfile"] = "missing"
 		p.deps, err = composerConstraints(m)

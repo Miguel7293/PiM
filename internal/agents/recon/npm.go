@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"path"
 	"sort"
 	"strings"
@@ -15,12 +16,12 @@ func init() {
 
 // scanNPMPackage parses package.json and resolves exact versions from a
 // sibling lockfile when present.
-func scanNPMPackage(_ context.Context, dir string, data []byte) (project, error) {
+func scanNPMPackage(_ context.Context, root *os.Root, data []byte) (project, error) {
 	p, err := parseNPM(data)
 	if err != nil {
 		return p, err
 	}
-	return withNPMLock(p, dir)
+	return withNPMLock(p, root)
 }
 
 func parseNPM(data []byte) (project, error) {
@@ -143,10 +144,10 @@ func nodeScriptFile(script string) (string, bool) {
 	return "", false
 }
 
-// withNPMLock resolves exact versions from the lockfile in dir, if any:
+// withNPMLock resolves exact versions from the lockfile in root, if any:
 // package-lock.json, pnpm-lock.yaml or yarn.lock, in that order.
-func withNPMLock(p project, dir string) (project, error) {
-	lock, err := readNodeLock(p, dir)
+func withNPMLock(p project, root *os.Root) (project, error) {
+	lock, err := readNodeLock(p, root)
 	if err != nil || lock == nil {
 		return p, err
 	}

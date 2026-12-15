@@ -46,11 +46,10 @@ type pyproject struct {
 	source  map[string]string // script name -> table it came from
 }
 
-// readPyproject reads pyproject.toml in dir; ok is false when it is absent.
-func readPyproject(dir string) (pyproject, bool, error) {
+// readPyproject reads pyproject.toml in root; ok is false when it is absent.
+func readPyproject(root *os.Root) (pyproject, bool, error) {
 	var pp pyproject
-	file := filepath.Join(dir, "pyproject.toml")
-	data, err := readManifest(file, defaultManifestLimit)
+	data, err := readRootFile(root, "pyproject.toml", defaultManifestLimit, true)
 	if errors.Is(err, fs.ErrNotExist) {
 		return pp, false, nil
 	}
@@ -93,12 +92,12 @@ var pythonIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 // a Django or ASGI/WSGI application entrypoint.
 var pythonRootEntrypoints = []string{"manage.py", "wsgi.py", "asgi.py"}
 
-// pythonProject builds the component for a Python manifest in dir: its name
+// pythonProject builds the component for a Python manifest in root: its name
 // comes from pyproject.toml (or fallback, or the folder name) and its
 // entrypoints from console scripts and well-known root files. Nothing runs.
-func pythonProject(dir, fallback string) (project, error) {
+func pythonProject(root *os.Root, fallback string) (project, error) {
 	p := project{attrs: map[string]string{}}
-	pp, ok, err := readPyproject(dir)
+	pp, ok, err := readPyproject(root)
 	if err != nil {
 		return p, err
 	}
@@ -108,17 +107,10 @@ func pythonProject(dir, fallback string) (project, error) {
 	case fallback != "":
 		p.name = normalizePyPIName(fallback)
 	default:
-		abs, err := filepath.Abs(dir)
-		if err != nil {
-			return p, fmt.Errorf("resolve project folder: %w", err)
+		if p.name, err = rootFolderName(root); err != nil {
+			return p, err
 		}
-		p.name = filepath.Base(abs)
 	}
-	root, err := os.OpenRoot(dir)
-	if err != nil {
-		return p, fmt.Errorf("open Python project root: %w", err)
-	}
-	defer root.Close()
 	exists := func(name string) bool {
 		info, err := root.Lstat(name)
 		return err == nil && info.Mode().IsRegular()
@@ -195,8 +187,8 @@ func addPythonDeps(p *project, deps []pythonDep) {
 }
 
 // scanPythonLock builds the project for a lockfile whose packages are deps.
-func scanPythonLock(dir, fallback string, deps []pythonDep) (project, error) {
-	p, err := pythonProject(dir, fallback)
+func scanPythonLock(root *os.Root, fallback string, deps []pythonDep) (project, error) {
+	p, err := pythonProject(root, fallback)
 	if err != nil {
 		return p, err
 	}

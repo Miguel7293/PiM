@@ -20,13 +20,13 @@ func init() {
 	registerManifest(manifestKind{name: "go.mod", ecosystem: "go", parse: scanGoModule})
 }
 
-// scanGoModule parses go.mod and adds the main packages under dir as entrypoints.
-func scanGoModule(ctx context.Context, dir string, data []byte) (project, error) {
+// scanGoModule parses go.mod and adds the main packages under root as entrypoints.
+func scanGoModule(ctx context.Context, root *os.Root, data []byte) (project, error) {
 	p, err := parseGo(data)
 	if err != nil {
 		return p, err
 	}
-	paths, err := goEntrypoints(ctx, dir)
+	paths, err := goEntrypoints(ctx, root)
 	for _, entry := range paths {
 		p.entries = append(p.entries, entrypoint{path: entry})
 	}
@@ -250,14 +250,9 @@ func parseGo(data []byte) (project, error) {
 	return p, nil
 }
 
-func goEntrypoints(ctx context.Context, root string) ([]string, error) {
-	directory, err := os.OpenRoot(root)
-	if err != nil {
-		return nil, fmt.Errorf("open Go source root: %w", err)
-	}
-	defer directory.Close()
+func goEntrypoints(ctx context.Context, directory *os.Root) ([]string, error) {
 	entries := map[string]bool{}
-	err = fs.WalkDir(directory.FS(), ".", func(path string, d fs.DirEntry, walkErr error) error {
+	err := fs.WalkDir(directory.FS(), ".", func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
