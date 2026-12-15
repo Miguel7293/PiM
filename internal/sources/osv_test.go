@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/Miguel7293/PiM/internal/store"
@@ -111,7 +112,7 @@ func TestBulkIngest(t *testing.T) {
 	if err = client.Ingest(ctx, dst, "Go"); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
 	}
-	if err = client.Ingest(context.Background(), dst, "PyPI"); err == nil {
+	if err = client.Ingest(context.Background(), dst, "RubyGems"); err == nil {
 		t.Fatal("unsupported ecosystem accepted")
 	}
 	invalid := client
@@ -126,5 +127,43 @@ func TestBulkIngest(t *testing.T) {
 	got, err := dst.Lookup(pkg, "1.5.0")
 	if err != nil || got == nil || len(got) != 0 {
 		t.Fatalf("empty snapshot: %v %v", got, err)
+	}
+}
+
+func TestBulkIngestPyPI(t *testing.T) {
+	const pypiRecord = `{"id":"PYSEC-TEST","affected":[{"package":{"ecosystem":"PyPI","name":"demo"},"versions":["1.0.0"]}]}`
+	body := archiveFixture(t, pypiRecord)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/PyPI/all.zip" {
+			t.Errorf("unexpected request: %s", r.URL)
+			http.NotFound(w, r)
+			return
+		}
+		w.Write(body)
+	}))
+	defer server.Close()
+	dst, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dst.Close()
+	if err := (OSVBulk{BaseURL: server.URL, HTTPClient: server.Client()}).Ingest(context.Background(), dst, "PyPI"); err != nil {
+		t.Fatal(err)
+	}
+	pkg := store.Package{Ecosystem: "PyPI", Name: "demo"}
+	got, err := dst.Lookup(pkg, "1.0.0")
+	if err != nil || len(got) != 1 || got[0].ID != "PYSEC-TEST" {
+		t.Fatalf("lookup 1.0.0: %v %v", got, err)
+	}
+	// PyPI has no version scheme yet, so only the exact list matches.
+	if got, err := dst.Lookup(pkg, "1.0.1"); err != nil || len(got) != 0 {
+		t.Fatalf("lookup 1.0.1: %v %v", got, err)
+	}
+}
+
+func TestEcosystemsList(t *testing.T) {
+	want := []string{"Go", "npm", "PyPI", "Maven", "crates.io", "Packagist"}
+	if strings.Join(Ecosystems, ",") != strings.Join(want, ",") {
+		t.Fatalf("Ecosystems = %v", Ecosystems)
 	}
 }

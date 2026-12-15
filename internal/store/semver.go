@@ -79,23 +79,25 @@ func compareVersion(a, b semanticVersion) int {
 	}
 	return 0
 }
-func normalizeVersion(ecosystem, version string) string {
-	if ecosystem == "Go" {
-		return strings.TrimPrefix(version, "v")
-	}
-	return version
-}
+
+// matches reports whether version is affected: it is in the exact versions
+// list, or, when a's ecosystem has a version scheme, inside one of its
+// SEMVER or ECOSYSTEM ranges.
 func matches(a Affected, version string) bool {
-	version = normalizeVersion(a.Package.Ecosystem, version)
+	scheme, ok := schemeFor(a.Package.Ecosystem)
+	normalize := func(v string) string { return v }
+	if n, isNormalizer := scheme.(versionNormalizer); ok && isNormalizer {
+		normalize = n.Normalize
+	}
 	for _, v := range a.Versions {
-		if normalizeVersion(a.Package.Ecosystem, v) == version {
+		if normalize(v) == normalize(version) {
 			return true
 		}
 	}
-	if a.Package.Ecosystem != "Go" && a.Package.Ecosystem != "npm" {
+	if !ok {
 		return false
 	}
-	target, ok := parseVersion(version)
+	target, ok := scheme.Parse(version)
 	if !ok {
 		return false
 	}
@@ -107,14 +109,14 @@ func matches(a Affected, version string) bool {
 		active := false
 		for _, event := range r.Events {
 			if start, ok := event["introduced"]; ok {
-				bound, valid := parseVersion(normalizeVersion(a.Package.Ecosystem, start))
-				active = start == "0" || (valid && compareVersion(target, bound) >= 0)
+				bound, valid := scheme.Parse(start)
+				active = start == "0" || (valid && scheme.Compare(target, bound) >= 0)
 			}
 			for _, end := range []string{"fixed", "last_affected", "limit"} {
 				if value, ok := event[end]; ok {
-					bound, valid := parseVersion(normalizeVersion(a.Package.Ecosystem, value))
+					bound, valid := scheme.Parse(value)
 					if active && valid {
-						c := compareVersion(target, bound)
+						c := scheme.Compare(target, bound)
 						if c < 0 || (end == "last_affected" && c == 0) {
 							return true
 						}

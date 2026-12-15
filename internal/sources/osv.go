@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -16,6 +17,10 @@ import (
 )
 
 const OSVBulkURL = "https://osv-vulnerabilities.storage.googleapis.com"
+
+// Ecosystems are the OSV ecosystems the mirror downloads, in update order.
+// To mirror another ecosystem, append its OSV name here.
+var Ecosystems = []string{"Go", "npm", "PyPI", "Maven", "crates.io", "Packagist"}
 
 // OSVBulk's zero value uses bounded downloads from the public ecosystem archive.
 // Limits set to zero use defaults; negative limits are rejected.
@@ -33,7 +38,7 @@ type BulkStore interface {
 
 // Ingest downloads an entire ecosystem without sending client dependencies.
 func (c OSVBulk) Ingest(ctx context.Context, dst BulkStore, ecosystem string) error {
-	if ecosystem != "Go" && ecosystem != "npm" {
+	if !slices.Contains(Ecosystems, ecosystem) {
 		return fmt.Errorf("unsupported ecosystem %q", ecosystem)
 	}
 	if c.MaxDownloadBytes < 0 || c.MaxEntryBytes < 0 || c.MaxEntries < 0 {

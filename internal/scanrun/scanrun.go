@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/Miguel7293/PiM/internal/agents/attackgraph"
@@ -50,7 +51,7 @@ func Pipeline(src Sources, model models.Model) orchestrator.Pipeline {
 }
 
 // ResolveTarget makes target absolute and checks it is a directory with a
-// go.mod or package.json, or one of those files. The errors wrap ErrNoTarget
+// manifest recon recognizes (recon.ManifestNames), or one of those files. The errors wrap ErrNoTarget
 // or recon.ErrNoManifest and never include the path. UNC and device paths
 // are refused with ErrNoTarget (see remotePath).
 func ResolveTarget(target string) (string, error) {
@@ -79,12 +80,12 @@ func ResolveTarget(target string) (string, error) {
 		if !info.Mode().IsRegular() {
 			return "", fmt.Errorf("target manifest must be a regular file: %w", ErrNoTarget)
 		}
-		if name := filepath.Base(absolute); name == "go.mod" || name == "package.json" {
+		if slices.Contains(recon.ManifestNames(), filepath.Base(absolute)) {
 			return absolute, nil
 		}
 		return "", recon.ErrNoManifest
 	}
-	for _, name := range []string{"go.mod", "package.json"} {
+	for _, name := range recon.ManifestNames() {
 		if info, err := os.Lstat(filepath.Join(absolute, name)); err == nil {
 			if !info.Mode().IsRegular() {
 				return "", fmt.Errorf("manifest must be a regular file: %w", recon.ErrNoManifest)

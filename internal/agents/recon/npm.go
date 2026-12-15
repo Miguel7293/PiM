@@ -1,12 +1,27 @@
 package recon
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"path"
 	"sort"
 	"strings"
 )
+
+func init() {
+	registerManifest(manifestKind{name: "package.json", ecosystem: "npm", parse: scanNPMPackage})
+}
+
+// scanNPMPackage parses package.json and resolves exact versions from a
+// sibling package-lock.json when present.
+func scanNPMPackage(_ context.Context, dir string, data []byte) (project, error) {
+	p, err := parseNPM(data)
+	if err != nil {
+		return p, err
+	}
+	return withNPMLock(p, dir)
+}
 
 func parseNPM(data []byte) (project, error) {
 	p := project{ecosystem: "npm"}

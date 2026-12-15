@@ -70,8 +70,10 @@ func TestSnapshots(t *testing.T) {
 	if _, err = s.Lookup(Package{}, ""); err == nil {
 		t.Fatal("invalid package accepted")
 	}
-	if err = replace(s, "PyPI"); err == nil {
-		t.Fatal("unsupported ecosystem accepted")
+	for _, eco := range []string{"", " Go", "Go/all"} {
+		if err = replace(s, eco); err == nil {
+			t.Fatalf("invalid ecosystem %q accepted", eco)
+		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()

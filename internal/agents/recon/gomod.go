@@ -16,6 +16,23 @@ import (
 	"strings"
 )
 
+func init() {
+	registerManifest(manifestKind{name: "go.mod", ecosystem: "go", parse: scanGoModule})
+}
+
+// scanGoModule parses go.mod and adds the main packages under dir as entrypoints.
+func scanGoModule(ctx context.Context, dir string, data []byte) (project, error) {
+	p, err := parseGo(data)
+	if err != nil {
+		return p, err
+	}
+	paths, err := goEntrypoints(ctx, dir)
+	for _, entry := range paths {
+		p.entries = append(p.entries, entrypoint{path: entry})
+	}
+	return p, err
+}
+
 var goVersionPattern = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?(?:(rc|beta)([1-9][0-9]*))?$`)
 
 // normalizeGoVersion maps Go release candidates and betas to semver prereleases.

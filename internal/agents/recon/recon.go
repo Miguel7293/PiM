@@ -13,7 +13,7 @@ import (
 	"github.com/Miguel7293/PiM/internal/graph"
 )
 
-var ErrNoManifest = errors.New("no recognized manifest (go.mod or package.json)")
+var ErrNoManifest = errors.New("no recognized manifest")
 
 type dependency struct {
 	name, version string
@@ -34,10 +34,15 @@ type project struct {
 	// parents maps a dependency's name@version to the name@version of each
 	// dependency requiring it ("" is the component). Missing keys mean the component.
 	parents map[string][]string
+
+	// manifest is the file name the project was read from; Scan sets it and
+	// every dependency node records it as its "manifest" attribute.
+	manifest string
 }
 
-// Scan accepts a repository root or a single manifest. npm versions come from a
-// sibling package-lock.json when present; nothing is fetched or executed.
+// Scan accepts a repository root or a single manifest whose file name is
+// registered (see ManifestNames). Parsers may read sibling lockfiles; nothing
+// is fetched or executed.
 func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("scan %q: %w", target, err)
@@ -46,53 +51,51 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 	if err != nil {
 		return nil, fmt.Errorf("inspect target %q: %w", target, err)
 	}
-	files := []string{}
 	if info.Mode()&os.ModeSymlink != 0 {
 		return nil, fmt.Errorf("inspect target %q: symlinks are not allowed", target)
 	}
+	type manifestFile struct {
+		path string
+		kind manifestKind
+	}
+	var files []manifestFile
 	if info.IsDir() {
-		for _, name := range []string{"go.mod", "package.json"} {
+		var found []manifestKind
+		for _, name := range ManifestNames() {
 			path := filepath.Join(target, name)
 			if _, err := os.Lstat(path); err == nil {
-				files = append(files, path)
+				if k, ok := lookupManifest(name); ok {
+					found = append(found, k)
+				}
 			} else if !errors.Is(err, fs.ErrNotExist) {
 				return nil, fmt.Errorf("inspect manifest %q: %w", path, err)
 			}
 		}
-	} else if name := filepath.Base(target); name == "go.mod" || name == "package.json" {
-		files = append(files, target)
+		for _, k := range selectManifests(found) {
+			files = append(files, manifestFile{filepath.Join(target, k.name), k})
+		}
+	} else if k, ok := lookupManifest(filepath.Base(target)); ok {
+		files = append(files, manifestFile{target, k})
 	}
 	if len(files) == 0 {
 		return nil, fmt.Errorf("scan %q: %w", target, ErrNoManifest)
 	}
 	g := &graph.StructureGraph{}
-	for _, path := range files {
+	for _, file := range files {
+		path := file.path
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("scan %q: %w", path, err)
 		}
-		data, err := readManifest(path, 4<<20)
+		data, err := readManifest(path, file.kind.limit)
 		if err != nil {
 			return nil, fmt.Errorf("read manifest %q: %w", path, err)
 		}
-		var p project
-		if filepath.Base(path) == "go.mod" {
-			p, err = parseGo(data)
-			if err == nil {
-				var paths []string
-				paths, err = goEntrypoints(ctx, filepath.Dir(path))
-				for _, entry := range paths {
-					p.entries = append(p.entries, entrypoint{path: entry})
-				}
-			}
-		} else {
-			p, err = parseNPM(data)
-			if err == nil {
-				p, err = withNPMLock(p, filepath.Dir(path))
-			}
-		}
+		p, err := file.kind.parse(ctx, filepath.Dir(path), data)
 		if err != nil {
 			return nil, fmt.Errorf("scan manifest %q: %w", path, err)
 		}
+		p.ecosystem = file.kind.ecosystem
+		p.manifest = file.kind.name
 		if err = addProject(g, p); err != nil {
 			return nil, fmt.Errorf("build graph for %q: %w", path, err)
 		}
@@ -166,6 +169,9 @@ func addProject(g *graph.StructureGraph, p project) error {
 		}
 		d.attrs["ecosystem"] = p.ecosystem
 		d.attrs["version"] = d.version
+		if p.manifest != "" {
+			d.attrs["manifest"] = p.manifest
+		}
 		to := depID(d.name + "@" + d.version)
 		if old, ok := g.Node(to); ok {
 			// Replacements can make multiple requirements share one dependency ID.

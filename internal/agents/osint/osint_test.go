@@ -43,7 +43,8 @@ func scan(nodes ...graph.Node) *orchestrator.Scan {
 	return &orchestrator.Scan{Structure: g, Findings: &findings.Set{}}
 }
 func dep(id, eco, version string) graph.Node {
-	return graph.Node{ID: id, Kind: graph.Dependency, Label: id, Attrs: map[string]string{"ecosystem": eco, "version": version, "scope": "prod", "indirect": "true"}}
+	manifest := map[string]string{"go": "go.mod", "npm": "package.json"}[eco]
+	return graph.Node{ID: id, Kind: graph.Dependency, Label: id, Attrs: map[string]string{"ecosystem": eco, "version": version, "scope": "prod", "indirect": "true", "manifest": manifest}}
 }
 func TestAgentGolden(t *testing.T) {
 	f := &fake{}

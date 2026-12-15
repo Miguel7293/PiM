@@ -15,6 +15,7 @@
       "attrs": {
         "ecosystem": "npm",
         "indirect": "true",
+        "manifest": "package.json",
         "scope": "dev",
         "version": "1.0.0",
         "version_source": "lockfile"
@@ -27,6 +28,7 @@
       "attrs": {
         "declared": "^1.2.0",
         "ecosystem": "npm",
+        "manifest": "package.json",
         "scope": "prod",
         "version": "1.2.5",
         "version_source": "lockfile"
@@ -39,6 +41,7 @@
       "attrs": {
         "declared": "^3.0.0",
         "ecosystem": "npm",
+        "manifest": "package.json",
         "scope": "dev",
         "version": "3.0.1",
         "version_source": "lockfile"
@@ -51,6 +54,7 @@
       "attrs": {
         "ecosystem": "npm",
         "indirect": "true",
+        "manifest": "package.json",
         "scope": "prod",
         "version": "1.0.4",
         "version_source": "lockfile"
@@ -63,6 +67,7 @@
       "attrs": {
         "ecosystem": "npm",
         "indirect": "true",
+        "manifest": "package.json",
         "scope": "prod,dev",
         "version": "1.5.0",
         "version_source": "lockfile"
@@ -75,6 +80,7 @@
       "attrs": {
         "ecosystem": "npm",
         "indirect": "true",
+        "manifest": "package.json",
         "scope": "prod",
         "version": "2.1.0",
         "version_source": "lockfile"
@@ -87,6 +93,7 @@
       "attrs": {
         "declared": "^9.0.0",
         "ecosystem": "npm",
+        "manifest": "package.json",
         "scope": "prod",
         "version": "^9.0.0",
         "version_source": "manifest"
@@ -99,6 +106,7 @@
       "attrs": {
         "ecosystem": "npm",
         "indirect": "true",
+        "manifest": "package.json",
         "scope": "prod",
         "version": "1.1.0",
         "version_source": "lockfile"

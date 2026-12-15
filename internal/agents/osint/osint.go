@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 
@@ -25,24 +24,6 @@ type Agent struct{ lookup Lookuper }
 func New(lookup Lookuper) *Agent { return &Agent{lookup: lookup} }
 func (*Agent) Name() string      { return "osint" }
 
-var versionPattern = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
-
-func exactVersion(ecosystem, version string) bool {
-	if ecosystem == "Go" {
-		version = strings.TrimPrefix(version, "v")
-	}
-	m := versionPattern.FindStringSubmatch(version)
-	if m == nil {
-		return false
-	}
-	for _, part := range strings.Split(m[4], ".") {
-		if len(part) > 1 && part[0] == '0' && strings.Trim(part, "0123456789") == "" {
-			return false
-		}
-	}
-	return true
-}
-
 func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 	if scan == nil || scan.Structure == nil || scan.Findings == nil || a == nil || a.lookup == nil {
 		return fmt.Errorf("osint: missing scan, structure, findings or lookup")
@@ -54,17 +35,11 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 		if node.Kind != graph.Dependency {
 			continue
 		}
-		ecosystem := ""
-		switch node.Attrs["ecosystem"] {
-		case "go":
-			ecosystem = "Go"
-		case "npm":
-			ecosystem = "npm"
-		}
+		ecosystem := osvEcosystems[node.Attrs["ecosystem"]]
 		gap := func(reason string) error {
 			return scan.Findings.AddGap(findings.Gap{ComponentID: node.ID, Agent: a.Name(), Reason: reason})
 		}
-		if ecosystem == "" {
+		if _, ok := exactVersionCheck(ecosystem); !ok {
 			if err := gap("unsupported ecosystem"); err != nil {
 				return fmt.Errorf("osint: %w", err)
 			}
@@ -95,9 +70,10 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 					detail = append(detail, key+"="+value)
 				}
 			}
-			source := "go.mod"
-			if ecosystem == "npm" {
-				source = "package.json"
+			// recon records the manifest file each dependency came from.
+			source := node.Attrs["manifest"]
+			if source == "" {
+				source = "manifest"
 			}
 			if node.Attrs["version_source"] == "lockfile" {
 				source = "lockfile"

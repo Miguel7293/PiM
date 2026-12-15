@@ -150,8 +150,10 @@ func (s *SQLiteStore) Lookup(pkg Package, version string) ([]Vuln, error) {
 
 // ReplaceOSV consumes one record at a time in a single ecosystem transaction.
 // The producer must return any decoding error so the previous snapshot survives.
+// Which ecosystems are mirrored is decided by sources.Ecosystems; the store
+// only rejects names that cannot be an OSV ecosystem.
 func (s *SQLiteStore) ReplaceOSV(ctx context.Context, ecosystem string, produce func(func(Vuln) error) error) error {
-	if ecosystem != "Go" && ecosystem != "npm" {
+	if ecosystem == "" || strings.TrimSpace(ecosystem) != ecosystem || strings.ContainsAny(ecosystem, "/\\") {
 		return fmt.Errorf("unsupported ecosystem %q", ecosystem)
 	}
 	tx, err := s.db.BeginTx(ctx, nil)

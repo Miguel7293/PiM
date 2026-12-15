@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -58,7 +59,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem Go,npm]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -101,17 +102,25 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return fmt.Errorf("%w: %s", errUsage, args[0])
 	}
 }
+
+// mirrorUsage lists the OSV ecosystems with the approximate size of each
+// archive (December 2026), since the full download is large.
+const mirrorUsage = `Uso: pim mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]
+  --source osv descarga todos los ecosistemas OSV (~300 MB en total):
+    Go ~13 MB, npm ~225 MB, PyPI ~39 MB, Maven ~11 MB, crates.io ~4 MB, Packagist ~12 MB
+  --ecosystem limita la lista; p. ej. --source osv --ecosystem PyPI descarga solo PyPI`
+
 func mirror(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	f := flags("mirror update", stderr)
 	db := f.String("db", "", "ruta de la base")
-	ecosystems := f.String("ecosystem", "Go,npm", "ecosistemas")
+	ecosystems := f.String("ecosystem", strings.Join(sources.Ecosystems, ","), "ecosistemas OSV")
 	url := f.String("osv-url", "", "")
 	source := f.String("source", "osv,nvd,kev,epss", "fuentes")
 	nvdURL := f.String("nvd-url", "", "")
 	kevURL := f.String("kev-url", "", "")
 	epssURL := f.String("epss-url", "", "")
 	f.Usage = func() {
-		fmt.Fprintln(stderr, "Uso: pim mirror update [--db PATH] [--ecosystem Go,npm] [--source osv,nvd,kev,epss]")
+		fmt.Fprintln(stderr, mirrorUsage)
 	}
 	if err := f.Parse(args); err != nil {
 		return err
@@ -122,7 +131,7 @@ func mirror(ctx context.Context, args []string, stdout, stderr io.Writer) error 
 	names := strings.Split(*ecosystems, ",")
 	for i, name := range names {
 		names[i] = strings.TrimSpace(name)
-		if names[i] != "Go" && names[i] != "npm" {
+		if !slices.Contains(sources.Ecosystems, names[i]) {
 			return fmt.Errorf("ecosistema desconocido: %s", name)
 		}
 	}
