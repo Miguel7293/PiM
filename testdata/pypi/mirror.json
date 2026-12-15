@@ -1,0 +1,10 @@
+{"osv":[
+{"id":"GHSA-x84v-xcm2-53pg","aliases":["CVE-2018-18074"],"summary":"requests sends Authorization header on HTTPS to HTTP redirect","affected":[{"package":{"ecosystem":"PyPI","name":"requests"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"},{"fixed":"2.20.0"}]}]}],"database_specific":{"cwe_ids":["CWE-522"]}},
+{"id":"GHSA-j8r2-6x86-q33q","aliases":["CVE-2023-32681"],"summary":"requests leaks Proxy-Authorization headers on redirect","affected":[{"package":{"ecosystem":"PyPI","name":"requests"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"2.3.0"},{"fixed":"2.31.0"}]}]}],"database_specific":{"cwe_ids":["CWE-200"]}},
+{"id":"GHSA-462w-v97r-4m45","aliases":["CVE-2019-10906"],"summary":"Jinja2 sandbox escape via str.format_map","affected":[{"package":{"ecosystem":"PyPI","name":"jinja2"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"},{"fixed":"2.10.1"}]}]}]},
+{"id":"GHSA-g3rq-g295-4j3m","aliases":["CVE-2020-28493"],"summary":"Jinja2 ReDoS in the urlize filter","affected":[{"package":{"ecosystem":"PyPI","name":"jinja2"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"},{"fixed":"2.11.3"}]}]}]},
+{"id":"GHSA-rxjp-mfm9-w4wr","aliases":["CVE-2021-31542"],"summary":"Django path traversal via uploaded file names","affected":[{"package":{"ecosystem":"PyPI","name":"django"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"3.2"},{"fixed":"3.2.1"}]}]}]},
+{"id":"PIMTEST-JINJA2-OLD","summary":"Synthetic decoy: fixed before 2.10, must not match 2.10","affected":[{"package":{"ecosystem":"PyPI","name":"jinja2"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"},{"fixed":"2.8.1"}]}]}]},
+{"id":"PIMTEST-DJANGO-RC","summary":"Synthetic decoy: only a release candidate is listed, must not match 3.2","affected":[{"package":{"ecosystem":"PyPI","name":"django"},"versions":["3.2rc1"]}]},
+{"id":"PIMTEST-FLASK","summary":"Synthetic: flask is only declared with a range, so it must stay a gap","affected":[{"package":{"ecosystem":"PyPI","name":"flask"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"}]}]}]}
+]}

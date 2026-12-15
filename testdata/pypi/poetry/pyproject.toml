@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "Legacy_Shop"
+version = "0.1.0"
+description = "PiM test fixture"
+
+[tool.poetry.dependencies]
+python = "^3.8"
+Django = "3.2"
+requests = "2.19.1"
+Jinja2 = "2.10"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.0"
+
+[tool.poetry.scripts]
+shop-admin = "legacy_shop.cli:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

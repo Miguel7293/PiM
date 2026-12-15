@@ -17,7 +17,22 @@ func TestOSVEcosystemTable(t *testing.T) {
 	}
 }
 
+// fakeOSVEcosystem is mapped from fakeEcosystem by withFakeEcosystem and never
+// gets an exact-version check, so these tests survive new real ecosystems.
+const (
+	fakeEcosystem    = "pimfake"
+	fakeOSVEcosystem = "PimFakeEco"
+)
+
+// withFakeEcosystem maps fakeEcosystem to fakeOSVEcosystem for one test.
+func withFakeEcosystem(t *testing.T) {
+	t.Helper()
+	osvEcosystems[fakeEcosystem] = fakeOSVEcosystem
+	t.Cleanup(func() { delete(osvEcosystems, fakeEcosystem) })
+}
+
 func TestExactVersionPerEcosystem(t *testing.T) {
+	withFakeEcosystem(t)
 	for _, tc := range []struct {
 		eco, version string
 		want         bool
@@ -27,7 +42,7 @@ func TestExactVersionPerEcosystem(t *testing.T) {
 		{"npm", "1.2.3-beta.1", true},
 		{"npm", "1.2.3-01", false},
 		{"npm", "^1.2.3", false},
-		{"PyPI", "1.2.3", false}, // no check registered yet
+		{fakeOSVEcosystem, "1.2.3", false}, // mapped, but no check is registered
 	} {
 		if got := exactVersion(tc.eco, tc.version); got != tc.want {
 			t.Errorf("exactVersion(%q, %q) = %v, want %v", tc.eco, tc.version, got, tc.want)
@@ -74,8 +89,9 @@ func TestRegisteredEcosystemUsesManifestAttr(t *testing.T) {
 }
 
 func TestMappedEcosystemWithoutCheckIsUnsupported(t *testing.T) {
+	withFakeEcosystem(t)
 	f := &fake{}
-	s := scan(dep("requests", "pypi", "2.0.0"))
+	s := scan(dep("demo", fakeEcosystem, "1.2.3"))
 	if err := New(f).Run(context.Background(), s); err != nil {
 		t.Fatal(err)
 	}

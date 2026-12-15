@@ -1,0 +1,19 @@
+{
+    "_meta": {
+        "hash": {"sha256": "0000"},
+        "pipfile-spec": 6,
+        "requires": {"python_version": "3.8"},
+        "sources": [{"name": "pypi", "url": "https://pypi.org/simple", "verify_ssl": true}]
+    },
+    "default": {
+        "django": {"hashes": ["sha256:00"], "index": "pypi", "version": "==3.2"},
+        "jinja2": {"hashes": ["sha256:00"], "version": "==2.10"},
+        "markupsafe": {"version": "==1.1.1"},
+        "requests": {"hashes": ["sha256:00"], "index": "pypi", "version": "==2.19.1"},
+        "shop-plugins": {"editable": true, "path": "./plugins"}
+    },
+    "develop": {
+        "pytest": {"version": "==7.0.0"},
+        "requests": {"version": "==2.19.1"}
+    }
+}

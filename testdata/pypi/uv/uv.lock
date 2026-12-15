@@ -1,0 +1,48 @@
+version = 1
+requires-python = ">=3.8"
+
+[[package]]
+name = "django"
+version = "3.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asgiref" },
+    { name = "pytz" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/django-3.2.tar.gz", hash = "sha256:00", size = 1 }
+
+[[package]]
+name = "jinja2"
+version = "2.10"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "markupsafe" }]
+
+[[package]]
+name = "legacy-shop"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "django" },
+    { name = "jinja2" },
+    { name = "requests" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "django", specifier = "==3.2" },
+    { name = "jinja2", specifier = "==2.10" },
+    { name = "requests", specifier = "==2.19.1" },
+]
+
+[[package]]
+name = "markupsafe"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "requests"
+version = "2.19.1"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/requests-2.19.1-py2.py3-none-any.whl", hash = "sha256:00", size = 1 },
+]

@@ -1,0 +1,10 @@
+# Production requirements (fixture)
+--index-url https://pypi.org/simple
+Django==3.2
+requests[socks] == 2.19.1 \
+    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000
+Jinja2==2.10 ; python_version >= "3.6"  # pinned on purpose
+MarkupSafe==1.1.1
+flask>=2.0,<3
+-r dev-requirements.txt
+-e git+https://example.invalid/shop-plugins.git#egg=shop_plugins
