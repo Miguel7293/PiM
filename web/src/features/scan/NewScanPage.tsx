@@ -6,7 +6,8 @@ import type { MessageKey } from '../../i18n/catalogs';
 import { useI18n } from '../../i18n/useI18n';
 import { PageHeader } from '../../pages/PageHeader';
 import { useProjects } from '../../project/useProjects';
-import { apiErrorMessage } from './apiErrors';
+import { apiErrorMessage, isNoManifest } from './apiErrors';
+import { ECOSYSTEMS } from './manifests';
 import './scans.css';
 
 const STEPS: MessageKey[] = ['newScan.stepTarget', 'newScan.stepAuth', 'newScan.stepAi'];
@@ -25,7 +26,7 @@ export function NewScanPage() {
   const [authorized, setAuthorized] = useState(false);
   const [ai, setAi] = useState<AiChoice>('none');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ text: string; noManifest: boolean } | null>(null);
 
   const canContinue = step === 1 ? target.trim() !== '' : step === 2 ? authorized : true;
 
@@ -47,7 +48,7 @@ export function NewScanPage() {
       refresh();
       navigate(`/activity/${id}`);
     } catch (err) {
-      setError(apiErrorMessage(t, err));
+      setError({ text: apiErrorMessage(t, err), noManifest: isNoManifest(err) });
       setSubmitting(false);
     }
   };
@@ -93,9 +94,14 @@ export function NewScanPage() {
                 required
               />
             </div>
-            <p id={ids.targetHelp} className="pim-note">
-              {t('newScan.targetHelp')}
-            </p>
+            <div id={ids.targetHelp} className="pim-note">
+              <p className="pim-wizard__help">{t('newScan.targetHelp')}</p>
+              <ul className="pim-wizard__ecosystems" aria-label={t('newScan.ecosystemsLabel')}>
+                {ECOSYSTEMS.map((eco) => (
+                  <li key={eco}>{t(`newScan.eco.${eco}`)}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
 
@@ -157,7 +163,15 @@ export function NewScanPage() {
 
         {error && (
           <div className="pim-alert" role="alert">
-            {error}
+            {error.text}
+            {error.noManifest && step !== 1 && (
+              <>
+                {' '}
+                <button type="button" className="pim-alert__link" onClick={() => setStep(1)}>
+                  {t('apiError.noManifestHelp')}
+                </button>
+              </>
+            )}
           </div>
         )}
 

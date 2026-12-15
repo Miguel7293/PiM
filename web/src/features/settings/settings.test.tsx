@@ -218,10 +218,13 @@ describe('settings: local databases', () => {
 
   it('lists sources, embedded data and the public-data note', async () => {
     const api = getFakeApi();
-    api.on('GET', /^\/api\/settings\/mirrors$/, () => json(mirrorsView()));
+    const view = mirrorsView();
+    view.mirrors.splice(2, 0, { source: 'osv', ecosystem: 'crates.io', updated_at: '2026-12-01T09:00:00Z', records: 10, status: 'ok' });
+    api.on('GET', /^\/api\/settings\/mirrors$/, () => json(view));
     api.on('GET', /^\/api\/settings\/mirrors\/update$/, () => json({ state: 'idle', sources: [] }));
     renderMirrors();
     expect(await screen.findByText('OSV · Go')).toBeTruthy();
+    expect(screen.getByText('OSV · Rust (crates.io)')).toBeTruthy();
     expect(screen.getByText('Nunca')).toBeTruthy();
     expect(screen.getByText('Sin datos')).toBeTruthy();
     expect(screen.getByText('MITRE ATT&CK')).toBeTruthy();

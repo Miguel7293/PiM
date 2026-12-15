@@ -13,6 +13,7 @@ import { Button } from '../../design/components/Button';
 import { Card } from '../../design/components/Card';
 import { Table } from '../../design/components/Table';
 import { useI18n } from '../../i18n/useI18n';
+import { osvEcosystemLabel } from '../scan/manifests';
 import { useFormat } from '../dashboard/format';
 import { isConflict, settingsErrorText } from './errors';
 
@@ -21,7 +22,7 @@ type T = ReturnType<typeof useI18n>['t'];
 export const DEFAULT_POLL_MS = 2000;
 
 function sourceName(t: T, mirror: Pick<MirrorView, 'source' | 'ecosystem'>): string {
-  if (mirror.source === 'osv' && mirror.ecosystem) return t('settings.mirrors.osvEcosystem', { ecosystem: mirror.ecosystem });
+  if (mirror.source === 'osv' && mirror.ecosystem) return t('settings.mirrors.osvEcosystem', { ecosystem: osvEcosystemLabel(mirror.ecosystem) });
   return t(`settings.mirrors.source.${mirror.source}`);
 }
 

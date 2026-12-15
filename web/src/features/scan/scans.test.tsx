@@ -5,7 +5,7 @@ import { translate } from '../../i18n/catalogs';
 import { json, openStream, sse } from '../../test/fakeApi';
 import { getFakeApi, renderApp, resetPrefs, TEST_TOKEN } from '../../test/render';
 import { agentProgress, progressRatio } from './agents';
-import { apiErrorMessage } from './apiErrors';
+import { apiErrorMessage, isNoManifest } from './apiErrors';
 import { ApiError } from '../../api/client';
 import { targetName } from './ActivityPage';
 
@@ -129,18 +129,30 @@ describe('new scan wizard', () => {
     expect(screen.getByText(/resumen de los hallazgos sale/)).toBeTruthy();
   });
 
-  it('shows API errors in plain language', async () => {
-    getFakeApi().on('POST', /^\/api\/scans$/, () => json({ error: 'target has no go.mod or package.json' }, 400));
+  it('lists the supported ecosystems in the target help', () => {
+    renderApp('/scans/new');
+    const help = screen.getByRole('list', { name: 'Archivos que reconoce PiM en cada ecosistema' });
+    const items = within(help).getAllByRole('listitem').map((li) => li.textContent ?? '');
+    expect(items.map((text) => text.split(':')[0])).toEqual(['Go', 'npm', 'Python', 'Java', 'Rust', 'PHP']);
+    expect(items[4]).toContain('Cargo.lock');
+    expect(items[5]).toMatch(/composer\.lock.*«no evaluadas»/);
+  });
+
+  it('explains a missing manifest and links back to the help', async () => {
+    getFakeApi().on('POST', /^\/api\/scans$/, () => json({ error: 'target has no recognized manifest' }, 400));
     renderApp('/scans/new');
     fireEvent.change(screen.getByLabelText('Carpeta del proyecto'), { target: { value: '/tmp' } });
     fireEvent.click(button('Continuar'));
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(button('Continuar'));
     fireEvent.click(button('Iniciar evaluación'));
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      'La carpeta no tiene go.mod ni package.json. Elige la carpeta raíz del proyecto.',
-    );
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('La carpeta no tiene ningún manifiesto reconocido. Elige la carpeta raíz del proyecto.');
+    expect(alert.textContent).not.toMatch(/go\.mod|package\.json/);
     expect(heading()).toBe('Nueva evaluación');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Ver qué archivos reconoce PiM' }));
+    expect(screen.getByRole('list', { name: 'Archivos que reconoce PiM en cada ecosistema' })).toBeTruthy();
+    expect((screen.getByLabelText('Carpeta del proyecto') as HTMLInputElement).value).toBe('/tmp');
   });
 });
 
@@ -245,11 +257,31 @@ describe('scan helpers', () => {
   it('names targets by their folder', () => {
     expect(targetName('C:\\lab\\shop')).toBe('shop');
     expect(targetName('/src/app/go.mod')).toBe('app');
+    expect(targetName('C:\\lab\\billing\\pom.xml')).toBe('billing');
+    expect(targetName('/src/engine/Cargo.toml')).toBe('engine');
+    expect(targetName('/src/api/poetry.lock')).toBe('api');
+    // A lockfile read next to a manifest is not a target on its own.
+    expect(targetName('/src/engine/Cargo.lock')).toBe('Cargo.lock');
+  });
+
+  it('lists manifest targets by their project folder', async () => {
+    getFakeApi().on('GET', /^\/api\/scans$/, () =>
+      json({ scans: [scanView('completed', { id: 'a'.repeat(32), target: 'C:\\lab\\billing\\pom.xml' }), scanView('queued', { target: '/src/engine/Cargo.toml' })] }),
+    );
+    renderApp('/activity');
+    expect(await screen.findByRole('link', { name: 'billing' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'engine' })).toBeTruthy();
   });
 
   it('translates known API errors and passes others through', () => {
     const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) => translate('en', key, vars);
     expect(apiErrorMessage(t, new ApiError('scan already finished', 409))).toBe('The scan had already finished.');
+    const noManifest = 'The folder has no recognized manifest. Pick the root folder of the project.';
+    expect(apiErrorMessage(t, new ApiError('target has no recognized manifest', 400))).toBe(noManifest);
+    // v1.0 servers still send the old text.
+    expect(apiErrorMessage(t, new ApiError('target has no go.mod or package.json', 400))).toBe(noManifest);
+    expect(isNoManifest(new ApiError('target has no go.mod or package.json', 400))).toBe(true);
+    expect(isNoManifest(new ApiError('target does not exist', 400))).toBe(false);
     expect(apiErrorMessage(t, new ApiError('something new', 400))).toBe('PiM answered with an error: something new');
     expect(apiErrorMessage(t, new TypeError('Failed to fetch'))).toMatch(/Could not reach PiM/);
   });

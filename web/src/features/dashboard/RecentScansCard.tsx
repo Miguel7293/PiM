@@ -4,6 +4,7 @@ import { SegmentedBar, segmentsSummary } from '../../design/charts/SegmentedBar'
 import { Card } from '../../design/components/Card';
 import { Table, type Column } from '../../design/components/Table';
 import { useI18n } from '../../i18n/useI18n';
+import { ecosystemLabel } from '../scan/manifests';
 import { useFormat } from './format';
 import { severitySegments } from './severity';
 
@@ -19,7 +20,7 @@ export function RecentScansCard({ scans }: { scans: RecentScan[] }) {
       render: (s) => (
         <>
           <strong>{s.project}</strong>
-          <span className="pim-dash-eco">{s.ecosystem}</span>
+          <span className="pim-dash-eco">{ecosystemLabel(s.ecosystem)}</span>
         </>
       ),
     },

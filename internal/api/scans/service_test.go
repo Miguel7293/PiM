@@ -33,6 +33,36 @@ func openStore(t *testing.T, path string) *store.SQLiteStore {
 	return s
 }
 
+func TestCreateWithoutManifest(t *testing.T) {
+	s := openStore(t, filepath.Join(t.TempDir(), "pim.db"))
+	svc := newService(t, s, newGate().execute)
+	target := t.TempDir()
+	if err := os.WriteFile(filepath.Join(target, "README.md"), []byte("no manifest here\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(createRequest{Target: target, Authorized: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/scans", strings.NewReader(string(body)))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	svc.Handler().ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d: %s", rec.Code, http.StatusBadRequest, rec.Body)
+	}
+	var got map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode %q: %v", rec.Body, err)
+	}
+	// The web translates this exact text; it must not list manifest names.
+	if want := "target has no recognized manifest"; got["error"] != want {
+		t.Fatalf("error = %q, want %q", got["error"], want)
+	}
+}
+
 func project(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()

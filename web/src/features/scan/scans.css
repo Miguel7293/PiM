@@ -85,6 +85,17 @@
   line-height: 1.6;
 }
 
+.pim-wizard__help {
+  margin: 0 0 var(--space-2);
+}
+
+.pim-wizard__ecosystems {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+}
+
 .pim-field {
   display: flex;
   flex-direction: column;
@@ -194,6 +205,18 @@
 .pim-alert {
   background: var(--color-kev-bg);
   color: var(--color-kev-text);
+}
+
+/* Inherits the alert text color so the link keeps its contrast. */
+.pim-alert__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .pim-wizard__actions {

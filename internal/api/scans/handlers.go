@@ -179,7 +179,7 @@ func (s *Service) create(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, scanrun.ErrNoTarget):
 		WriteError(w, http.StatusBadRequest, "target does not exist")
 	case errors.Is(err, recon.ErrNoManifest):
-		WriteError(w, http.StatusBadRequest, "target has no go.mod or package.json")
+		WriteError(w, http.StatusBadRequest, "target has no recognized manifest")
 	case errors.Is(err, errNotAuthorized), errors.Is(err, errBadAI), errors.Is(err, errNoModels),
 		errors.Is(err, errBadModels), errors.Is(err, errScopeTooLong):
 		WriteError(w, http.StatusBadRequest, err.Error())

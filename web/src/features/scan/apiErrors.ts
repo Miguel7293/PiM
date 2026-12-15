@@ -6,6 +6,8 @@ import type { I18nValue } from '../../i18n/I18nProvider';
 
 const known: Record<string, MessageKey> = {
   'target does not exist': 'apiError.targetMissing',
+  'target has no recognized manifest': 'apiError.noManifest',
+  // Sent by v1.0 servers, before more ecosystems were supported.
   'target has no go.mod or package.json': 'apiError.noManifest',
   'authorized must be true: scan only targets you are allowed to assess': 'apiError.notAuthorized',
   'no model configuration is set (PIM_MODELS)': 'apiError.noModels',
@@ -23,6 +25,11 @@ const known: Record<string, MessageKey> = {
 export function errorText(t: I18nValue['t'], message: string): string {
   const key = known[message];
   return key ? t(key) : t('apiError.generic', { message });
+}
+
+/** Whether error is the API's "no recognized manifest" answer. */
+export function isNoManifest(error: unknown): boolean {
+  return error instanceof ApiError && known[error.message] === 'apiError.noManifest';
 }
 
 export function apiErrorMessage(t: I18nValue['t'], error: unknown): string {

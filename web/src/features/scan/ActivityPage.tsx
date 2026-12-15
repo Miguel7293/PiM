@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { PageHeader } from '../../pages/PageHeader';
 import { useFormat } from '../dashboard/format';
 import { apiErrorMessage } from './apiErrors';
+import { isManifestName } from './manifests';
 import { ScanStatusBadge } from './ScanStatusBadge';
 import './scans.css';
 
@@ -17,12 +18,12 @@ const POLL_MS = 5000;
 
 type ListState = { status: 'loading' } | { status: 'ready'; scans: ScanView[] } | { status: 'error'; error: unknown };
 
-/** Last path element of a target, "C:\lab\shop" -> "shop". */
+/** Last path element of a target, "C:\lab\shop" -> "shop"; a manifest target names its folder. */
 export function targetName(target: string): string {
   const parts = target.split(/[\\/]+/).filter(Boolean);
   const last = parts.at(-1) ?? target;
   const parent = parts.at(-2);
-  return (last === 'go.mod' || last === 'package.json') && parent ? parent : last;
+  return isManifestName(last) && parent ? parent : last;
 }
 
 export function ActivityPage() {
