@@ -52,7 +52,7 @@ func TestAgentGolden(t *testing.T) {
 	if a.Name() != "osint" {
 		t.Fatal(a.Name())
 	}
-	s := scan(dep("z", "npm", "1.2.3"), dep("a", "go", "v1.2.3"), dep("range", "npm", "^1.2.3"), dep("other", "maven", "1.2.3"))
+	s := scan(dep("z", "npm", "1.2.3"), dep("a", "go", "v1.2.3"), dep("range", "npm", "^1.2.3"), dep("other", "cargo", "1.2.3"))
 	if err := a.Run(context.Background(), s); err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestAgentGolden(t *testing.T) {
 	if string(got) != string(want) {
 		t.Fatalf("golden mismatch:\n%s", got)
 	}
-	s2 := scan(dep("other", "maven", "1.2.3"), dep("range", "npm", "^1.2.3"), dep("a", "go", "v1.2.3"), dep("z", "npm", "1.2.3"))
+	s2 := scan(dep("other", "cargo", "1.2.3"), dep("range", "npm", "^1.2.3"), dep("a", "go", "v1.2.3"), dep("z", "npm", "1.2.3"))
 	if err := a.Run(context.Background(), s2); err != nil {
 		t.Fatal(err)
 	}
