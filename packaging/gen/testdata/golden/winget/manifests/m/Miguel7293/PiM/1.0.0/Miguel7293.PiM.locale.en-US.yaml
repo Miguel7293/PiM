@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: Miguel7293.PiM
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Miguel7293
+PublisherUrl: https://github.com/Miguel7293
+PackageName: PiM
+PackageUrl: https://github.com/Miguel7293/PiM
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/Miguel7293/PiM/blob/v1.0.0/LICENSE
+ShortDescription: Finds known vulnerabilities in your projects and ranks which to fix first
+Moniker: pim
+Tags:
+- security
+- vulnerabilities
+- sca
+- cve
+ReleaseNotesUrl: https://github.com/Miguel7293/PiM/releases/tag/v1.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

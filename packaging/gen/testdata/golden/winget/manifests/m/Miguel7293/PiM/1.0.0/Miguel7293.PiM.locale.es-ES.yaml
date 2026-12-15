@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.10.0.schema.json
+PackageIdentifier: Miguel7293.PiM
+PackageVersion: 1.0.0
+PackageLocale: es-ES
+Publisher: Miguel7293
+PackageName: PiM
+License: AGPL-3.0-only
+ShortDescription: Encuentra vulnerabilidades conocidas en tus proyectos y prioriza cuáles arreglar primero
+ReleaseNotesUrl: https://github.com/Miguel7293/PiM/releases/tag/v1.0.0
+ManifestType: locale
+ManifestVersion: 1.10.0

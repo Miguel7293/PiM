@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.{{.WingetSchema}}.schema.json
+PackageIdentifier: {{.WingetID}}
+PackageVersion: {{.Version}}
+InstallerType: portable
+Commands:
+- pim
+Installers:
+- Architecture: x64
+  InstallerUrl: {{.URL "pim-windows-amd64.exe"}}
+  InstallerSha256: {{upper (.Hash "pim-windows-amd64.exe")}}
+ManifestType: installer
+ManifestVersion: {{.WingetSchema}}

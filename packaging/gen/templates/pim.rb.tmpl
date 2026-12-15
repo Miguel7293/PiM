@@ -1,0 +1,32 @@
+class Pim < Formula
+  desc "{{.DescriptionEN}}"
+  homepage "{{.Homepage}}"
+  version "{{.Version}}"
+  license "{{.License}}"
+
+  on_macos do
+    depends_on arch: :arm64
+
+    url "{{.URL "pim-darwin-arm64"}}"
+    sha256 "{{.Hash "pim-darwin-arm64"}}"
+  end
+
+  on_linux do
+    on_intel do
+      url "{{.URL "pim-linux-amd64"}}"
+      sha256 "{{.Hash "pim-linux-amd64"}}"
+    end
+    on_arm do
+      url "{{.URL "pim-linux-arm64"}}"
+      sha256 "{{.Hash "pim-linux-arm64"}}"
+    end
+  end
+
+  def install
+    bin.install Dir["pim-*"].first => "pim"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/pim version")
+  end
+end

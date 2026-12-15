@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.{{.WingetSchema}}.schema.json
+PackageIdentifier: {{.WingetID}}
+PackageVersion: {{.Version}}
+PackageLocale: en-US
+Publisher: {{.Owner}}
+PublisherUrl: https://github.com/{{.Owner}}
+PackageName: PiM
+PackageUrl: {{.Homepage}}
+License: {{.License}}
+LicenseUrl: {{.Homepage}}/blob/{{.Tag}}/LICENSE
+ShortDescription: {{.DescriptionEN}}
+Moniker: pim
+Tags:
+- security
+- vulnerabilities
+- sca
+- cve
+ReleaseNotesUrl: {{.Homepage}}/releases/tag/{{.Tag}}
+ManifestType: defaultLocale
+ManifestVersion: {{.WingetSchema}}

@@ -1,0 +1,18 @@
+{
+    "version": "1.0.0",
+    "description": "Finds known vulnerabilities in your projects and ranks which to fix first",
+    "homepage": "https://github.com/Miguel7293/PiM",
+    "license": "AGPL-3.0-only",
+    "url": "https://github.com/Miguel7293/PiM/releases/download/v1.0.0/pim-windows-amd64.exe#/pim.exe",
+    "hash": "c47ad091888d9c2ab7fd63045d929df730688d454bcb4ed34dd0b179de9e2c68",
+    "bin": "pim.exe",
+    "checkver": {
+        "github": "https://github.com/Miguel7293/PiM"
+    },
+    "autoupdate": {
+        "url": "https://github.com/Miguel7293/PiM/releases/download/v$version/pim-windows-amd64.exe#/pim.exe",
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    }
+}
