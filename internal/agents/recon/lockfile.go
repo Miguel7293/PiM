@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// maxLockfileSize bounds memory use while reading package-lock.json.
+// maxLockfileSize bounds memory use while reading a Node lockfile.
 var maxLockfileSize int64 = 64 << 20
 
 // lockPackage is one installed package, keyed by its install path
@@ -38,22 +38,55 @@ type lockV2Package struct {
 	PeerDependencies     map[string]string `json:"peerDependencies"`
 }
 
-// readNPMLock reads the package-lock.json next to a package.json.
-// It reports ok=false when there is no lockfile.
-func readNPMLock(dir string) (pkgs map[string]lockPackage, ok bool, err error) {
-	path := filepath.Join(dir, "package-lock.json")
-	data, err := readManifest(path, maxLockfileSize)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, false, nil
+// nodeLockfiles lists the lockfiles read next to a package.json, in order of
+// preference: the first one present wins.
+var nodeLockfiles = []struct {
+	file  string
+	parse func(p project, data []byte) (*nodeLock, error)
+}{
+	{"package-lock.json", func(_ project, data []byte) (*nodeLock, error) {
+		pkgs, err := parseNPMLock(data)
+		if err != nil {
+			return nil, err
+		}
+		return npmTreeLock(pkgs), nil
+	}},
+	{"pnpm-lock.yaml", func(p project, data []byte) (*nodeLock, error) { return parsePNPMLock(p, data) }},
+	{"yarn.lock", func(p project, data []byte) (*nodeLock, error) { return parseYarnLock(p, data) }},
+}
+
+// nodeLock is a parsed lockfile. resolve returns the key of the package that
+// the package keyed from loads for name; from == "" is the project root.
+type nodeLock struct {
+	pkgs    map[string]lockPackage
+	resolve func(from, name string) (string, bool)
+}
+
+func npmTreeLock(pkgs map[string]lockPackage) *nodeLock {
+	return &nodeLock{pkgs: pkgs, resolve: func(from, name string) (string, bool) {
+		return resolveInstall(pkgs, from, name)
+	}}
+}
+
+// readNodeLock reads the preferred lockfile next to a package.json.
+// It returns nil when there is none.
+func readNodeLock(p project, dir string) (*nodeLock, error) {
+	for _, lf := range nodeLockfiles {
+		path := filepath.Join(dir, lf.file)
+		data, err := readManifest(path, maxLockfileSize)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("read lockfile %q: %w", path, err)
+		}
+		lock, err := lf.parse(p, data)
+		if err != nil {
+			return nil, fmt.Errorf("lockfile %q: %w", path, err)
+		}
+		return lock, nil
 	}
-	if err != nil {
-		return nil, false, fmt.Errorf("read lockfile %q: %w", path, err)
-	}
-	pkgs, err = parseNPMLock(data)
-	if err != nil {
-		return nil, false, fmt.Errorf("lockfile %q: %w", path, err)
-	}
-	return pkgs, true, nil
+	return nil, nil
 }
 
 func parseNPMLock(data []byte) (map[string]lockPackage, error) {
@@ -171,11 +204,12 @@ func resolveInstall(pkgs map[string]lockPackage, from, name string) (string, boo
 	}
 }
 
-// applyNPMLock replaces declared ranges with installed versions and adds one
+// applyNodeLock replaces declared ranges with installed versions and adds one
 // dependency per distinct transitive name@version. Linked entries (workspaces
 // and local packages) are skipped: they are project source, not published
 // packages, so their own requirements attach to the component instead.
-func applyNPMLock(p project, pkgs map[string]lockPackage) project {
+func applyNodeLock(p project, lock *nodeLock) project {
+	pkgs := lock.pkgs
 	type lockNode struct {
 		name, version string
 		direct        bool
@@ -208,7 +242,8 @@ func applyNPMLock(p project, pkgs map[string]lockPackage) project {
 
 	var manifestOnly []dependency
 	for _, d := range p.deps {
-		pkg, ok := pkgs["node_modules/"+d.name]
+		key, ok := lock.resolve("", d.name)
+		pkg := pkgs[key]
 		if !ok || pkg.link {
 			manifestOnly = append(manifestOnly, d)
 			continue
@@ -233,7 +268,7 @@ func applyNPMLock(p project, pkgs map[string]lockPackage) project {
 			n.lockScopes["prod"] = true
 		}
 		for _, req := range pkg.requires {
-			childPath, ok := resolveInstall(pkgs, path, req)
+			childPath, ok := lock.resolve(path, req)
 			if !ok || pkgs[childPath].link {
 				continue
 			}
@@ -300,4 +335,72 @@ func joinSorted(set map[string]bool) string {
 	}
 	sort.Strings(values)
 	return strings.Join(values, "; ")
+}
+
+// keyedLock builds a nodeLock for lockfiles that name the exact package each
+// requirement resolves to (yarn, pnpm) instead of laying out node_modules.
+// edges maps a package key, or "" for the project, to its requirements by
+// name. Such lockfiles do not say which packages only development needs, so
+// a package is dev when no production dependency of p reaches it.
+func keyedLock(p project, pkgs map[string]lockPackage, edges map[string]map[string]string) *nodeLock {
+	resolve := func(from, name string) (string, bool) {
+		key, ok := edges[from][name]
+		if !ok {
+			return "", false
+		}
+		_, ok = pkgs[key]
+		return key, ok
+	}
+	reach := func(scope string) map[string]bool {
+		seen := map[string]bool{}
+		var queue []string
+		for _, d := range p.deps {
+			if !strings.Contains(","+d.attrs["scope"]+",", ","+scope+",") {
+				continue
+			}
+			if key, ok := resolve("", d.name); ok && !seen[key] {
+				seen[key] = true
+				queue = append(queue, key)
+			}
+		}
+		for len(queue) > 0 {
+			from := queue[0]
+			queue = queue[1:]
+			for name := range edges[from] {
+				if key, ok := resolve(from, name); ok && !seen[key] {
+					seen[key] = true
+					queue = append(queue, key)
+				}
+			}
+		}
+		return seen
+	}
+	prod, dev := reach("prod"), reach("dev")
+	for key, pkg := range pkgs {
+		pkg.requires = nil
+		for name := range edges[key] {
+			pkg.requires = append(pkg.requires, name)
+		}
+		sort.Strings(pkg.requires)
+		pkg.dev = dev[key] && !prod[key]
+		pkgs[key] = pkg
+	}
+	return &nodeLock{pkgs: pkgs, resolve: resolve}
+}
+
+// splitSpec splits "name@rest" where name may be scoped ("@scope/name").
+func splitSpec(spec string) (name, rest string, ok bool) {
+	start := 0
+	if strings.HasPrefix(spec, "@") {
+		start = 1
+	}
+	at := strings.Index(spec[start:], "@")
+	if at < 0 {
+		return "", "", false
+	}
+	at += start
+	if at <= start {
+		return "", "", false
+	}
+	return spec[:at], spec[at+1:], true
 }

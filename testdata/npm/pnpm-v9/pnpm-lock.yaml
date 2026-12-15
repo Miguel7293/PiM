@@ -1,0 +1,114 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      lodash:
+        specifier: ^4.17.15
+        version: 4.17.15
+      mkdirp:
+        specifier: ^0.5.1
+        version: 0.5.5
+      string-width-cjs:
+        specifier: npm:string-width@^4.2.0
+        version: string-width@4.2.0
+    devDependencies:
+      '@babel/traverse':
+        specifier: 7.20.0
+        version: 7.20.0(supports-color@5.5.0)
+      supports-color:
+        specifier: ^5.5.0
+        version: 5.5.0
+
+packages:
+
+  '@babel/traverse@7.20.0':
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=6.9.0'}
+
+  ansi-regex@5.0.0:
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=8'}
+
+  debug@4.3.4:
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=6.0'}
+    peerDependencies:
+      supports-color: '*'
+    peerDependenciesMeta:
+      supports-color:
+        optional: true
+
+  has-flag@3.0.0:
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=4'}
+
+  lodash@4.17.15:
+    resolution: {integrity: sha512-stripped}
+
+  minimist@1.2.5:
+    resolution: {integrity: sha512-stripped}
+
+  mkdirp@0.5.5:
+    resolution: {integrity: sha512-stripped}
+    hasBin: true
+
+  ms@2.1.2:
+    resolution: {integrity: sha512-stripped}
+
+  string-width@4.2.0:
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=8'}
+
+  strip-ansi@6.0.0:
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=8'}
+
+  supports-color@5.5.0:
+    resolution: {integrity: sha512-stripped}
+    engines: {node: '>=4'}
+
+snapshots:
+
+  '@babel/traverse@7.20.0(supports-color@5.5.0)':
+    dependencies:
+      debug: 4.3.4(supports-color@5.5.0)
+    transitivePeerDependencies:
+      - supports-color
+
+  ansi-regex@5.0.0: {}
+
+  debug@4.3.4(supports-color@5.5.0):
+    dependencies:
+      ms: 2.1.2
+    optionalDependencies:
+      supports-color: 5.5.0
+
+  has-flag@3.0.0: {}
+
+  lodash@4.17.15: {}
+
+  minimist@1.2.5: {}
+
+  mkdirp@0.5.5:
+    dependencies:
+      minimist: 1.2.5
+
+  ms@2.1.2: {}
+
+  string-width@4.2.0:
+    dependencies:
+      strip-ansi: 6.0.0
+
+  strip-ansi@6.0.0:
+    dependencies:
+      ansi-regex: 5.0.0
+
+  supports-color@5.5.0:
+    dependencies:
+      has-flag: 3.0.0

@@ -1,0 +1,14 @@
+{
+  "name": "lockdemo-yarn-berry",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "lodash": "^4.17.15",
+    "mkdirp": "^0.5.1",
+    "string-width-cjs": "npm:string-width@^4.2.0"
+  },
+  "devDependencies": {
+    "@babel/traverse": "7.20.0",
+    "supports-color": "^5.5.0"
+  }
+}
