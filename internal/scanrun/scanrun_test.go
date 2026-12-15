@@ -31,25 +31,15 @@ func npmProject(t *testing.T) string {
 	return dir
 }
 
-// resolvedPath is what ResolveTarget returns for path: the temp dir may sit
-// behind a link (/var -> /private/var on macOS).
-func resolvedPath(t *testing.T, path string) string {
-	t.Helper()
-	resolved, err := filepath.EvalSymlinks(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return resolved
-}
-
 func TestResolveTarget(t *testing.T) {
-	project := resolvedPath(t, npmProject(t))
-	if got, err := ResolveTarget(project); err != nil || got != project {
-		t.Fatalf("project dir = %q, %v", got, err)
-	}
+	project := npmProject(t)
 	manifest := filepath.Join(project, "package.json")
-	if got, err := ResolveTarget(manifest); err != nil || got != manifest {
-		t.Fatalf("manifest = %q, %v", got, err)
+	for _, target := range []string{project, manifest} {
+		got, err := ResolveTarget(target)
+		if err != nil {
+			t.Fatalf("ResolveTarget(%q): %v", target, err)
+		}
+		assertResolved(t, got, target)
 	}
 	empty := t.TempDir()
 	if _, err := ResolveTarget(empty); !errors.Is(err, recon.ErrNoManifest) {
@@ -183,7 +173,7 @@ func TestResolveTargetRejectsSymlinkManifest(t *testing.T) {
 }
 
 func TestResolveTargetIntermediateSymlinks(t *testing.T) {
-	root := resolvedPath(t, t.TempDir())
+	root := t.TempDir()
 	project := filepath.Join(root, "project")
 	if err := os.Mkdir(project, 0700); err != nil {
 		t.Fatal(err)
@@ -198,9 +188,11 @@ func TestResolveTargetIntermediateSymlinks(t *testing.T) {
 		}
 	}
 	link("project", "local")
-	if got, err := ResolveTarget(filepath.Join(root, "local", "go.mod")); err != nil || got != filepath.Join(project, "go.mod") {
-		t.Fatalf("local link: %q, %v", got, err)
+	got, err := ResolveTarget(filepath.Join(root, "local", "go.mod"))
+	if err != nil {
+		t.Fatalf("local link: %v", err)
 	}
+	assertResolved(t, got, filepath.Join(project, "go.mod"))
 	link(`\\pim-test.invalid\share`, "remote")
 	link("remote", "chain")
 	link("loop2", "loop1")
@@ -231,18 +223,21 @@ func TestResolveTargetJunction(t *testing.T) {
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", junction, project).CombinedOutput(); err != nil {
 		t.Fatalf("mklink: %v: %s", err, out)
 	}
-	if got, err := ResolveTarget(junction); err != nil || got != project {
-		t.Fatalf("final junction: %q, %v", got, err)
+	got, err := ResolveTarget(junction)
+	if err != nil {
+		t.Fatalf("final junction: %v", err)
 	}
+	assertResolved(t, got, project)
 	manifestLink := filepath.Join(root, "go.mod")
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", manifestLink, project).CombinedOutput(); err != nil {
 		t.Fatalf("mklink manifest: %v: %s", err, out)
 	}
 	for _, name := range []string{"go.mod", "GO.MOD", "go.mod::$INDEX_ALLOCATION"} {
 		got, err := ResolveTarget(filepath.Join(root, name))
-		if err != nil || got != project {
-			t.Fatalf("junction %s: %q, %v", name, got, err)
+		if err != nil {
+			t.Fatalf("junction %s: %v", name, err)
 		}
+		assertResolved(t, got, project)
 	}
 	fileLink := filepath.Join(root, "file-link")
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", fileLink, filepath.Join(project, "go.mod")).CombinedOutput(); err != nil {
@@ -252,10 +247,11 @@ func TestResolveTargetJunction(t *testing.T) {
 	if _, err := ResolveTarget(fileLink); !errors.Is(err, ErrNoTarget) {
 		t.Fatalf("linked file: %v", err)
 	}
-	got, err := ResolveTarget(filepath.Join(junction, "go.mod"))
-	if err != nil || got != filepath.Join(project, "go.mod") {
-		t.Fatalf("junction: %q, %v", got, err)
+	got, err = ResolveTarget(filepath.Join(junction, "go.mod"))
+	if err != nil {
+		t.Fatalf("junction: %v", err)
 	}
+	assertResolved(t, got, filepath.Join(project, "go.mod"))
 }
 
 func TestResolveTargetWindowsRootedLinks(t *testing.T) {

@@ -38,17 +38,6 @@ func npmTarget(t *testing.T) string {
 	return dir
 }
 
-// resolvedPath is the target as the API stores it: the temp dir may sit
-// behind a link (/var -> /private/var on macOS).
-func resolvedPath(t *testing.T, path string) string {
-	t.Helper()
-	resolved, err := filepath.EvalSymlinks(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return resolved
-}
-
 // fixtureStore fills every mirror from local data; no test reaches the network.
 func fixtureStore(t *testing.T) *store.SQLiteStore {
 	t.Helper()
@@ -263,7 +252,6 @@ func TestScanAPIFullFlow(t *testing.T) {
 	s := fixtureStore(t)
 	c := newScanAPI(t, s)
 	target := npmTarget(t)
-	resolved := resolvedPath(t, target)
 
 	var created struct{ ID, Status string }
 	if err := json.Unmarshal(c.call("POST", "/api/scans", createBody(target, ""), http.StatusAccepted), &created); err != nil || len(created.ID) != 32 || created.Status != "queued" {
@@ -325,9 +313,10 @@ func TestScanAPIFullFlow(t *testing.T) {
 	if err := json.Unmarshal(c.call("GET", "/api/scans/"+created.ID, "", http.StatusOK), &status); err != nil {
 		t.Fatal(err)
 	}
-	if status.Status != "completed" || status.Target != resolved || status.Summary.Findings != 1 || status.Summary.KEV != 1 || status.Summary.Paths == 0 || status.DurationMS == nil {
+	if status.Status != "completed" || status.Summary.Findings != 1 || status.Summary.KEV != 1 || status.Summary.Paths == 0 || status.DurationMS == nil {
 		t.Fatalf("status = %+v", status)
 	}
+	assertResolved(t, status.Target, target)
 
 	var result struct {
 		ID       string
@@ -380,7 +369,7 @@ func TestScanAPIFullFlow(t *testing.T) {
 		t.Fatalf("projects = %+v, %v", projects, err)
 	}
 	p := projects.Projects[0]
-	if p.ID != status.ProjectID || p.ID != scans.ProjectID(resolved) || p.Name != "demo-app" || p.Path != resolved || p.Ecosystem != "npm" {
+	if p.ID != status.ProjectID || p.ID != scans.ProjectID(status.Target) || p.Name != "demo-app" || p.Path != status.Target || p.Ecosystem != "npm" {
 		t.Fatalf("project = %+v", p)
 	}
 
