@@ -1,8 +1,11 @@
 .git
+.github
 .gitignore
 dist
+tasks
 web/node_modules
 web/dist
+web/e2e/.results
 .env
 .env.*
 data

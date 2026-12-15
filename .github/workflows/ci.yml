@@ -1,0 +1,158 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Actions are pinned by commit SHA; the comment names the release.
+jobs:
+  go:
+    name: go (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::gofmt found unformatted files:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Test
+        run: go test -race ./...
+      - name: Check go.mod and go.sum are tidy
+        run: go mod tidy -diff
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.14.0
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # The build already runs it; this step keeps the check visible on its own.
+      - name: Check for external requests
+        run: node scripts/check-external.mjs
+
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # The runner image ships Google Chrome: use it instead of downloading
+      # Playwright's browsers.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      PIM_E2E_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.14.0
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:e2e
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: web/e2e/.results/
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --build-arg VERSION=ci --build-arg COMMIT="$GITHUB_SHA" -t pim:ci .
+      - name: Start container
+        run: |
+          data=$(mktemp -d)
+          # The image runs as uid 65532, which must be able to write here.
+          chmod 0777 "$data"
+          docker run -d --name pim -p 127.0.0.1:8787:8787 \
+            -v "$data:/pim-data" -e PIM_DATA_DIR=/pim-data pim:ci
+      - name: Smoke test
+        run: |
+          token=""
+          for _ in $(seq 1 60); do
+            token=$(docker logs pim 2>/dev/null | sed -n 's/.*#token=\([0-9a-f][0-9a-f]*\).*/\1/p' | head -n 1)
+            [ -n "$token" ] && break
+            if [ "$(docker inspect -f '{{.State.Running}}' pim)" != true ]; then
+              echo "::error::container exited"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ -z "$token" ]; then
+            echo "::error::pim serve printed no URL with a token"
+            exit 1
+          fi
+          base=http://127.0.0.1:8787
+
+          status=$(curl -sS -o index.html -w '%{http_code}' "$base/")
+          [ "$status" = 200 ] || { echo "::error::GET / answered $status"; cat index.html; exit 1; }
+          grep -q '<div id="root">' index.html || { echo "::error::GET / is not the web UI"; cat index.html; exit 1; }
+          asset=$(grep -o '/assets/[^"]*\.js' index.html | head -n 1)
+          [ -n "$asset" ] || { echo "::error::index.html references no script"; exit 1; }
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "$base$asset")
+          [ "$status" = 200 ] || { echo "::error::GET $asset answered $status"; exit 1; }
+
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/scans")
+          [ "$status" = 401 ] || { echo "::error::GET /api/scans without token answered $status, want 401"; exit 1; }
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "$base/api/scans")
+          [ "$status" = 200 ] || { echo "::error::GET /api/scans with token answered $status, want 200"; exit 1; }
+          echo "web UI served, API refuses requests without token"
+      - name: Container logs
+        if: always()
+        run: docker logs pim || true
