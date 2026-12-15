@@ -47,12 +47,13 @@ func dep(id, eco, version string) graph.Node {
 	return graph.Node{ID: id, Kind: graph.Dependency, Label: id, Attrs: map[string]string{"ecosystem": eco, "version": version, "scope": "prod", "indirect": "true", "manifest": manifest}}
 }
 func TestAgentGolden(t *testing.T) {
+	withFakeEcosystem(t)
 	f := &fake{}
 	a := New(f)
 	if a.Name() != "osint" {
 		t.Fatal(a.Name())
 	}
-	s := scan(dep("z", "npm", "1.2.3"), dep("a", "go", "v1.2.3"), dep("range", "npm", "^1.2.3"), dep("other", "cargo", "1.2.3"))
+	s := scan(dep("z", "npm", "1.2.3"), dep("a", "go", "v1.2.3"), dep("range", "npm", "^1.2.3"), dep("other", fakeEcosystem, "1.2.3"))
 	if err := a.Run(context.Background(), s); err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +83,7 @@ func TestAgentGolden(t *testing.T) {
 	if string(got) != string(want) {
 		t.Fatalf("golden mismatch:\n%s", got)
 	}
-	s2 := scan(dep("other", "cargo", "1.2.3"), dep("range", "npm", "^1.2.3"), dep("a", "go", "v1.2.3"), dep("z", "npm", "1.2.3"))
+	s2 := scan(dep("other", fakeEcosystem, "1.2.3"), dep("range", "npm", "^1.2.3"), dep("a", "go", "v1.2.3"), dep("z", "npm", "1.2.3"))
 	if err := a.Run(context.Background(), s2); err != nil {
 		t.Fatal(err)
 	}

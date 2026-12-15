@@ -1,0 +1,18 @@
+[package]
+name = "pim-cargo-fixture"
+version = "0.1.0"
+edition = "2021"
+description = """
+Offline PiM fixture.
+[not-a-table]
+"""
+
+[dependencies]
+regex = "1.5"
+smallvec = { version = "1.6", features = ["union"] }
+serde = "1"
+mini-git = { git = "https://example.invalid/mini-git.git" }
+
+[[bin]]
+name = "tool"
+path = "src/tool.rs"
