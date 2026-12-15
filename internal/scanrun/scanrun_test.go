@@ -31,8 +31,19 @@ func npmProject(t *testing.T) string {
 	return dir
 }
 
+// resolvedPath is what ResolveTarget returns for path: the temp dir may sit
+// behind a link (/var -> /private/var on macOS).
+func resolvedPath(t *testing.T, path string) string {
+	t.Helper()
+	resolved, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resolved
+}
+
 func TestResolveTarget(t *testing.T) {
-	project := npmProject(t)
+	project := resolvedPath(t, npmProject(t))
 	if got, err := ResolveTarget(project); err != nil || got != project {
 		t.Fatalf("project dir = %q, %v", got, err)
 	}
@@ -172,7 +183,7 @@ func TestResolveTargetRejectsSymlinkManifest(t *testing.T) {
 }
 
 func TestResolveTargetIntermediateSymlinks(t *testing.T) {
-	root := t.TempDir()
+	root := resolvedPath(t, t.TempDir())
 	project := filepath.Join(root, "project")
 	if err := os.Mkdir(project, 0700); err != nil {
 		t.Fatal(err)
