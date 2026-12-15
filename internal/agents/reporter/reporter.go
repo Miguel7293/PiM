@@ -214,18 +214,34 @@ var markdownEscaper = strings.NewReplacer(
 	"\n", " ",
 )
 
-// urlScheme matches the schemes that GFM turns into links with no markup.
-var urlScheme = regexp.MustCompile(`(?i)(h)tt(ps?://)`)
+// Patterns of the text GFM turns into links with no markup ("extended
+// autolinks"). They run on already escaped text, so "_" may appear as "\_".
+var (
+	urlScheme   = regexp.MustCompile(`(?i)(h)tt(ps?://)`)
+	otherScheme = regexp.MustCompile(`(?i)(^|[^\p{L}\p{N}])(mailto|xmpp|javascript|ftp|file):`)
+	wwwPrefix   = regexp.MustCompile(`(?i)(www)\.([\p{L}\p{N}\\_-])`)
+	// GFM only links an address whose domain has a dot and ends in a letter,
+	// so "pkg@1.2.3" and "@scope/pkg" are left alone.
+	emailAt = regexp.MustCompile(`([\p{L}\p{N}.+_-])@((?:[\p{L}\p{N}\\_-]+\.)+[\p{L}\p{N}\\_-]*\p{L})`)
+)
 
 // escape makes third-party text render as literal text inside one table cell
 // or list item: backslashes, pipes, backticks and the emphasis, heading, image
 // and link characters (* _ # ! [ ] ( )) are backslash-escaped; < and > become
-// &lt; and &gt;, so no raw HTML or <url> autolink survives; line breaks are
-// flattened to spaces; and the http:// and https:// schemes, in any case, are
-// defanged to hxxp:// and hxxps:// (the usual security-report convention) so
-// bare URLs are not autolinked.
+// &lt; and &gt;, so no raw HTML or <url> autolink survives; and line breaks
+// are flattened to spaces.
+//
+// Bare links are defanged the usual security-report way, so no viewer
+// autolinks them: http:// and https://, in any case, become hxxp:// and
+// hxxps://; the ":" of mailto:, xmpp:, javascript:, ftp: and file: becomes
+// "[:]"; the dot of "www." becomes "[.]"; and the "@" of an e-mail address
+// becomes "[@]". The brackets are emitted escaped, so they render literally.
 func escape(s string) string {
-	return urlScheme.ReplaceAllString(markdownEscaper.Replace(s), "${1}xx${2}")
+	s = markdownEscaper.Replace(s)
+	s = urlScheme.ReplaceAllString(s, "${1}xx${2}")
+	s = otherScheme.ReplaceAllString(s, `${1}${2}\[:\]`)
+	s = wwwPrefix.ReplaceAllString(s, `${1}\[.\]${2}`)
+	return emailAt.ReplaceAllString(s, `${1}\[@\]${2}`)
 }
 
 func orNone(s string) string {

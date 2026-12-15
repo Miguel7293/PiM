@@ -7,6 +7,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -464,23 +465,73 @@ func TestMarkdownNeutralizesLinksAndHTML(t *testing.T) {
 	}
 }
 
+// gfmAutolink approximates the GFM extended autolink rules (www., http(s)://,
+// ftp://, mailto:/xmpp: and bare e-mail addresses ending in a letter), plus
+// javascript:, on markdown whose backslash escapes have been resolved.
+var gfmAutolink = regexp.MustCompile(`(?i)www\.[a-z0-9_-]|\b(?:https?|ftp|file)://|(?:mailto|xmpp|javascript):|[a-z0-9.+_-]@(?:[a-z0-9_-]+\.)+[a-z0-9_-]*[a-z]`)
+
+var mdBackslashEscape = regexp.MustCompile("\\\\([!-/:-@\\[-`{-~])")
+
+func TestMarkdownNeutralizesAutolinks(t *testing.T) {
+	hostiles := []string{"www.evil.example", "a@evil.example", "mailto:a@evil.example", "xmpp:a@evil.example", "ftp://evil.example", "file:///etc/passwd", "javascript:alert(1)"}
+	hostile := strings.Join(hostiles, " ")
+	f := fixtureFindings()[3]
+	f.Summary = hostile
+	f.Evidence = []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: hostile}}
+	gap := findings.Gap{ComponentID: "pkg:npm/@scope/pkg@1.2.3", Agent: "osv", Reason: hostile}
+	scan := newScan(t, []findings.Finding{f}, []findings.Gap{gap})
+	for _, lang := range []Lang{ES, EN} {
+		md := string(render(t, markdownFn(lang), scan))
+		rendered := mdBackslashEscape.ReplaceAllString(md, "$1")
+		if m := gfmAutolink.FindAllString(rendered, -1); len(m) > 0 {
+			t.Errorf("%s: autolinks survived: %q\n%s", lang, m, md)
+		}
+		for _, h := range hostiles {
+			if strings.Contains(md, h) {
+				t.Errorf("%s: %q left verbatim", lang, h)
+			}
+		}
+		for _, keep := range []string{"pkg:npm/@scope/pkg@1.2.3", "left-pad@1.0.0"} {
+			if !strings.Contains(md, keep) {
+				t.Errorf("%s: %q was altered:\n%s", lang, keep, md)
+			}
+		}
+	}
+}
+
 func TestEscape(t *testing.T) {
 	cases := map[string]string{
-		"plain":     "plain",
-		"a|b":       `a\|b`,
-		"x`y":       "x\\`y",
-		"l1\nl2":    "l1 l2",
-		"l1\r\nl2":  "l1 l2",
-		`back\`:     `back\\`,
-		`already\|`: `already\\\|`,
-		"<img>":     "&lt;img&gt;",
-		"[a](b)":    `\[a\]\(b\)`,
-		"![i](b)":   `\!\[i\]\(b\)`,
-		"*a* _b_":   `\*a\* \_b\_`,
-		"# h":       `\# h`,
-		"http://x":  "hxxp://x",
-		"HTTPS://x": "HxxPS://x",
-		"httpx":     "httpx",
+		"plain":                   "plain",
+		"a|b":                     `a\|b`,
+		"x`y":                     "x\\`y",
+		"l1\nl2":                  "l1 l2",
+		"l1\r\nl2":                "l1 l2",
+		`back\`:                   `back\\`,
+		`already\|`:               `already\\\|`,
+		"<img>":                   "&lt;img&gt;",
+		"[a](b)":                  `\[a\]\(b\)`,
+		"![i](b)":                 `\!\[i\]\(b\)`,
+		"*a* _b_":                 `\*a\* \_b\_`,
+		"# h":                     `\# h`,
+		"http://x":                "hxxp://x",
+		"HTTPS://x":               "HxxPS://x",
+		"httpx":                   "httpx",
+		"www.evil.example":        `www\[.\]evil.example`,
+		"WWW.evil.example":        `WWW\[.\]evil.example`,
+		"a@evil.example":          `a\[@\]evil.example`,
+		"a_b@evil.example":        `a\_b\[@\]evil.example`,
+		"mailto:a@evil.example":   `mailto\[:\]a\[@\]evil.example`,
+		"xmpp:a@evil.example":     `xmpp\[:\]a\[@\]evil.example`,
+		"ftp://evil.example":      `ftp\[:\]//evil.example`,
+		"file:///etc/passwd":      `file\[:\]///etc/passwd`,
+		"javascript:alert(1)":     `javascript\[:\]alert\(1\)`,
+		"_mailto:x":               `\_mailto\[:\]x`,
+		"profile: x":              "profile: x",
+		"@scope/pkg":              "@scope/pkg",
+		"1.2.3":                   "1.2.3",
+		"pkg@1.2.3":               "pkg@1.2.3",
+		"@scope/pkg@1.2.3":        "@scope/pkg@1.2.3",
+		"golang.org/x/net@v0.6.0": "golang.org/x/net@v0.6.0",
 	}
 	for in, want := range cases {
 		if got := escape(in); got != want {
