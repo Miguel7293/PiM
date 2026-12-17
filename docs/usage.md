@@ -42,30 +42,65 @@ about your projects is sent: only public files are downloaded.
 | Flag | Default | Meaning |
 |---|---|---|
 | `--db PATH` | `$PIM_DATA_DIR/pim.db` | Mirror database file |
-| `--ecosystem LIST` | `Go,npm` | OSV ecosystems to download (only `Go` and `npm` are accepted) |
+| `--ecosystem LIST` | `Go,npm,PyPI,Maven,crates.io,Packagist` | OSV ecosystems to download, by their exact OSV name (case-sensitive) |
 | `--source LIST` | `osv,nvd,kev,epss` | Sources to update, in that order; no duplicates |
 | `--osv-url URL` | OSV public bucket | Override the OSV download base URL (internal mirror) |
 | `--nvd-url URL` | NVD API 2.0 | Override the NVD API URL |
 | `--kev-url URL` | CISA KEV JSON feed | Override the KEV feed URL |
 | `--epss-url URL` | EPSS daily CSV | Override the EPSS CSV URL |
 
+The OSV download is about 300 MB for the six ecosystems (approximate sizes
+of each archive in December 2026). `pim mirror update --help` prints them:
+
+```
+Uso: pim mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]
+  --source osv descarga todos los ecosistemas OSV (~300 MB en total):
+    Go ~13 MB, npm ~225 MB, PyPI ~39 MB, Maven ~11 MB, crates.io ~4 MB, Packagist ~12 MB
+  --ecosystem limita la lista; p. ej. --source osv --ecosystem PyPI descarga solo PyPI
+```
+
+(`--help` then ends with `pim: flag: help requested` and exit code 1.)
+
 For each source it prints `NAME: actualizado (DURATION)` or
-`NAME: error (DURATION)` and stops at the first failure. An NVD API key, if
+`NAME: error (DURATION)` and stops at the first failure. An unknown name in
+`--ecosystem` is refused before anything is downloaded. An NVD API key, if
 stored as `NVD_API_KEY` (see `pim secrets`) or exported in the environment,
 is sent only to the NVD API to raise its rate limit.
 
 ```sh
-pim mirror update                      # everything
-pim mirror update --source osv         # only OSV, Go and npm
-pim mirror update --source kev,epss    # quick refresh of KEV and EPSS
+pim mirror update                                    # everything
+pim mirror update --source osv                       # only OSV, all six ecosystems
+pim mirror update --source osv --ecosystem PyPI,Maven
+pim mirror update --source kev,epss                  # quick refresh of KEV and EPSS
 ```
 
-The web UI can also update the mirrors from **Settings**.
+A scan of an ecosystem that is not in the mirror reports the gap
+"ecosystem not mirrored" and `pim scan` asks you to run `pim mirror update`.
+
+The web UI can also update the mirrors from **Settings**; in v1.1 its OSV
+update covers only Go and npm, so use `pim mirror update` for the other
+ecosystems.
 
 #### `pim scan TARGET`
 
-Runs the full analysis on a local directory (or directly on a `go.mod` or
-`package.json`) and writes the report. `TARGET` must come **before** the flags.
+Runs the full analysis on a local directory (or directly on one of its
+manifests) and writes the report. `TARGET` must come **before** the flags.
+
+Recognized manifests, looked up in the top folder of `TARGET` only:
+
+| Ecosystem | Manifest | Read next to it |
+|---|---|---|
+| Go | `go.mod` | The packages under the module root |
+| npm | `package.json` | `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock` (the first one present) |
+| PyPI | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` | `pyproject.toml` (name and console scripts). Only the most preferred one in the folder is used, in this order |
+| Maven | `gradle.lockfile`, `pom.xml` | `settings.gradle(.kts)` and `build.gradle(.kts)` for a lockfile. A lockfile replaces a `pom.xml` in the same folder |
+| crates.io | `Cargo.toml` | `Cargo.lock` |
+| Packagist | `composer.json` | `composer.lock` |
+
+Manifests of different ecosystems in one folder are all analyzed. A target
+with none of them fails with `no recognized manifest` (the API answers
+`target has no recognized manifest`). What each manifest leaves unevaluated
+is listed in the [README](../README.md#supported-in-v11).
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -165,7 +200,7 @@ After `pim serve`, open the printed URL. The interface offers:
 
 The report of a scan is also available from the API at
 `GET /api/scans/{id}/report?format=md|json|html&lang=es|en` (with the session
-token as `Authorization: Bearer`). The **Reports** page is a placeholder in v1.
+token as `Authorization: Bearer`), and from the **Reports** page.
 
 ---
 
@@ -187,9 +222,10 @@ Todo comando que guarda algo usa el directorio de datos:
 | `models.json` | Configuración de modelos de IA que lee `pim serve` (ver [ai-models.md](ai-models.md)) |
 
 > [!IMPORTANT]
-> Si `PIM_DATA_DIR` no está definida, estos archivos se crean en el
-> **directorio actual**. Fíjala a un directorio dentro de tu perfil de usuario
-> para usar siempre el mismo espejo, la misma llave y los mismos secretos.
+> `PIM_DATA_DIR` cambia el valor por defecto: `%LOCALAPPDATA%\PiM` en
+> Windows, `~/Library/Application Support/PiM` en macOS, o
+> `$XDG_DATA_HOME/pim` (si no, `~/.local/share/pim`) en Linux.
+> `pim version` muestra el directorio de datos y la ruta de la llave.
 
 ### Comandos
 
@@ -206,31 +242,68 @@ ningún dato de tus proyectos: solo se descargan archivos públicos.
 | Flag | Por defecto | Significado |
 |---|---|---|
 | `--db RUTA` | `$PIM_DATA_DIR/pim.db` | Archivo de la base del espejo |
-| `--ecosystem LISTA` | `Go,npm` | Ecosistemas OSV a descargar (solo se aceptan `Go` y `npm`) |
+| `--ecosystem LISTA` | `Go,npm,PyPI,Maven,crates.io,Packagist` | Ecosistemas OSV a descargar, con su nombre exacto de OSV (distingue mayúsculas) |
 | `--source LISTA` | `osv,nvd,kev,epss` | Fuentes a actualizar, en ese orden; sin duplicados |
 | `--osv-url URL` | bucket público de OSV | Cambia la URL base de descarga de OSV (espejo interno) |
 | `--nvd-url URL` | API 2.0 de NVD | Cambia la URL de la API de NVD |
 | `--kev-url URL` | feed JSON de CISA KEV | Cambia la URL del feed de KEV |
 | `--epss-url URL` | CSV diario de EPSS | Cambia la URL del CSV de EPSS |
 
-Por cada fuente imprime `NOMBRE: actualizado (DURACIÓN)` o
-`NOMBRE: error (DURACIÓN)` y se detiene en el primer fallo. La clave de la API
-de NVD, si está guardada como `NVD_API_KEY` (ver `pim secrets`) o exportada en
-el entorno, se envía solo a la API de NVD para subir su límite de peticiones.
+La descarga de OSV ocupa unos 300 MB para los seis ecosistemas (tamaños
+aproximados de cada archivo en diciembre de 2026). `pim mirror update --help`
+los muestra:
 
-```sh
-pim mirror update                      # todo
-pim mirror update --source osv         # solo OSV, Go y npm
-pim mirror update --source kev,epss    # refresco rápido de KEV y EPSS
+```
+Uso: pim mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]
+  --source osv descarga todos los ecosistemas OSV (~300 MB en total):
+    Go ~13 MB, npm ~225 MB, PyPI ~39 MB, Maven ~11 MB, crates.io ~4 MB, Packagist ~12 MB
+  --ecosystem limita la lista; p. ej. --source osv --ecosystem PyPI descarga solo PyPI
 ```
 
-La interfaz web también puede actualizar los espejos desde **Ajustes**.
+(`--help` termina después con `pim: flag: help requested` y código de salida 1.)
+
+Por cada fuente imprime `NOMBRE: actualizado (DURACIÓN)` o
+`NOMBRE: error (DURACIÓN)` y se detiene en el primer fallo. Un nombre
+desconocido en `--ecosystem` se rechaza antes de descargar nada. La clave de
+la API de NVD, si está guardada como `NVD_API_KEY` (ver `pim secrets`) o
+exportada en el entorno, se envía solo a la API de NVD para subir su límite
+de peticiones.
+
+```sh
+pim mirror update                                    # todo
+pim mirror update --source osv                       # solo OSV, los seis ecosistemas
+pim mirror update --source osv --ecosystem PyPI,Maven
+pim mirror update --source kev,epss                  # refresco rápido de KEV y EPSS
+```
+
+Escanear un ecosistema que no está en el espejo deja el hueco "ecosystem not
+mirrored" y `pim scan` pide ejecutar `pim mirror update`.
+
+La interfaz web también puede actualizar los espejos desde **Ajustes**; en la
+v1.1 su actualización de OSV solo cubre Go y npm, así que usa
+`pim mirror update` para los demás ecosistemas.
 
 #### `pim scan OBJETIVO`
 
 Ejecuta el análisis completo sobre un directorio local (o directamente sobre
-un `go.mod` o `package.json`) y escribe el informe. `OBJETIVO` va **antes** de
-los flags.
+uno de sus manifiestos) y escribe el informe. `OBJETIVO` va **antes** de los
+flags.
+
+Manifiestos reconocidos, buscados solo en la carpeta superior de `OBJETIVO`:
+
+| Ecosistema | Manifiesto | Lo que se lee a su lado |
+|---|---|---|
+| Go | `go.mod` | Los paquetes bajo la raíz del módulo |
+| npm | `package.json` | `package-lock.json`, `pnpm-lock.yaml` o `yarn.lock` (el primero presente) |
+| PyPI | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` | `pyproject.toml` (nombre y scripts de consola). Solo se usa el preferido de la carpeta, en este orden |
+| Maven | `gradle.lockfile`, `pom.xml` | `settings.gradle(.kts)` y `build.gradle(.kts)` con el lockfile. Un lockfile sustituye a un `pom.xml` de la misma carpeta |
+| crates.io | `Cargo.toml` | `Cargo.lock` |
+| Packagist | `composer.json` | `composer.lock` |
+
+Se analizan todos los manifiestos de ecosistemas distintos de una carpeta. Un
+objetivo sin ninguno falla con `no recognized manifest` (la API responde
+`target has no recognized manifest`). Lo que cada manifiesto deja sin evaluar
+está en el [README](../README.md#soportado-en-la-v11).
 
 | Flag | Por defecto | Significado |
 |---|---|---|
@@ -307,7 +380,7 @@ Muestra el resumen de comandos.
 
 | Variable | La usa | Significado |
 |---|---|---|
-| `PIM_DATA_DIR` | todos | Directorio de datos (ver arriba). Vacía: directorio actual |
+| `PIM_DATA_DIR` | todos | Directorio de datos (ver arriba). Vacía: directorio por usuario por defecto |
 | `PIM_ADDR` | `serve` | Dirección de escucha. Vacía: `127.0.0.1:8787`; un `:PUERTO` solo también se enlaza a `127.0.0.1`. Cualquier host distinto de `127.0.0.1`, `localhost` o `::1` se rechaza salvo con `PIM_ALLOW_REMOTE=1` |
 | `PIM_ALLOW_REMOTE` | `serve` | `1` permite un `PIM_ADDR` fuera de loopback (necesario dentro de un contenedor) e imprime una advertencia. Cualquier otro valor se ignora |
 | `PIM_MODELS` | `scan`, `serve` | Ruta de la configuración de modelos. `scan`: valor por defecto de `--models` (sin definir, no hay modelo). `serve`: por defecto `$PIM_DATA_DIR/models.json` |
@@ -332,5 +405,4 @@ Tras `pim serve`, abre la URL impresa. La interfaz ofrece:
 
 El informe de un escaneo también se obtiene desde la API con
 `GET /api/scans/{id}/report?format=md|json|html&lang=es|en` (con el token de
-sesión como `Authorization: Bearer`). La página **Informes** es un marcador de
-posición en la v1.
+sesión como `Authorization: Bearer`), y desde la página **Informes**.

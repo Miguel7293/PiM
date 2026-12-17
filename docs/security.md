@@ -13,7 +13,7 @@ the vulnerabilities of your projects and, optionally, AI provider keys. The
 design assumes that **other local processes and web pages open in the same
 browser are not trusted**, and that the operator is.
 
-| Threat | Mitigation in v1 |
+| Threat | Mitigation in v1.1 |
 |---|---|
 | Another machine on the network reaches the API | The server binds to `127.0.0.1:8787` by default and **refuses** any non-loopback `PIM_ADDR` unless `PIM_ALLOW_REMOTE=1`, which prints a warning |
 | A local process or a web page calls the API | Every `/api/` request needs `Authorization: Bearer <token>`. The token is 32 random bytes, new on every `pim serve`, compared in constant time |
@@ -23,13 +23,14 @@ browser are not trusted**, and that the operator is.
 | Script injection or framing of the UI | Strict `Content-Security-Policy` (`'self'` only, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
 | Oversized requests | Body size limit on `/api/`, header limit (64 KiB) and server timeouts |
 | A scan target that makes Windows authenticate to a remote host | UNC and device paths (`\\host\share`, `//host/share`, `\\?\…`) are refused before touching the file system; intermediate links are resolved locally, remote destinations and Windows rooted paths without a volume are rejected, and the resolved target is used by the CLI and API; manifest files must be regular files, symlinks are rejected, and reads are limited to 4 MiB (64 MiB for package-lock.json). Target reads use os.OpenRoot, Unix file opens are nonblocking, and Go source reads are limited to 64 KiB |
+| A hostile manifest or lockfile in the scanned project (huge files, deep nesting, XML entities, links that lead elsewhere) | Every manifest has a read cap (4 MiB by default; 2 MiB for `pom.xml`; 64 MiB for npm, Python, `Cargo.lock` and `composer.lock` lockfiles; 1 MiB for Gradle scripts) and an oversized file is refused, not truncated. Parsers never use the network and never run anything: a remote Maven `<parent>`, an imported BOM, `requirements.txt` includes (`-r`, `-c`) and URL requirements are recorded as coverage gaps, never fetched or opened. Siblings are read only through the scan target's `os.OpenRoot`, so nothing outside that folder is read. `pom.xml` with entity declarations is refused. Requirement URLs are copied into the report as written (defanged, e.g. `hxxps://`), **including any credentials in them**: do not scan manifests with embedded tokens, or rotate them |
 | A token holder exfiltrates keys or findings through the model settings | Keys only go to the provider's official endpoint and keyless `base_url` must be loopback (see [ai-models.md](ai-models.md#security-rules-of-the-settings-api)). The API never returns key values and never reads arbitrary environment variables |
 | Keys at rest | Encrypted (see below) |
 
 `GET /healthz` and the static UI files are served without a token; they
 contain no data.
 
-**Out of scope in v1:** multi-user access, TLS (not needed on loopback), and a
+**Out of scope in v1.1:** multi-user access, TLS (not needed on loopback), and a
 compromised operator account: a process running as your user can read
 `secret.key` and `pim.db`.
 
@@ -98,7 +99,7 @@ proveedores de IA. El diseño asume que **otros procesos locales y las páginas
 web abiertas en el mismo navegador no son de confianza**, y que el operador
 sí lo es.
 
-| Amenaza | Mitigación en la v1 |
+| Amenaza | Mitigación en la v1.1 |
 |---|---|
 | Otra máquina de la red alcanza la API | El servidor escucha en `127.0.0.1:8787` por defecto y **rechaza** cualquier `PIM_ADDR` fuera de loopback salvo con `PIM_ALLOW_REMOTE=1`, que imprime una advertencia |
 | Un proceso local o una página web llama a la API | Toda petición a `/api/` exige `Authorization: Bearer <token>`. El token son 32 bytes aleatorios, nuevo en cada `pim serve`, comparado en tiempo constante |
@@ -108,13 +109,14 @@ sí lo es.
 | Inyección de scripts o incrustar la interfaz | `Content-Security-Policy` estricta (solo `'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
 | Peticiones desmesuradas | Límite de tamaño del cuerpo en `/api/`, de cabeceras (64 KiB) y tiempos máximos del servidor |
 | Un objetivo de escaneo que hace que Windows se autentique ante un host remoto | Las rutas UNC y de dispositivo (`\\host\share`, `//host/share`, `\\?\…`) se rechazan antes de tocar el sistema de archivos; se resuelven los enlaces simbólicos y puntos de reanálisis intermedios, se rechazan los destinos remotos y las rutas Windows con raíz sin volumen, y la CLI y la API usan el objetivo resuelto; los manifiestos deben ser archivos regulares, se rechazan los enlaces simbólicos y la lectura se limita a 4 MiB (64 MiB para package-lock.json). Las lecturas del objetivo usan os.OpenRoot, las aperturas en Unix son no bloqueantes y las de archivos Go se limitan a 64 KiB |
+| Un manifiesto o lockfile hostil en el proyecto escaneado (archivos enormes, anidamiento profundo, entidades XML, enlaces que llevan a otro sitio) | Cada manifiesto tiene un tope de lectura (4 MiB por defecto; 2 MiB para `pom.xml`; 64 MiB para los lockfiles de npm, Python, `Cargo.lock` y `composer.lock`; 1 MiB para los scripts de Gradle) y un archivo que lo supera se rechaza, no se trunca. Los parsers nunca usan la red ni ejecutan nada: un `<parent>` remoto de Maven, un BOM importado, las inclusiones de `requirements.txt` (`-r`, `-c`) y los requisitos por URL quedan como huecos de cobertura, nunca se descargan ni se abren. Los archivos vecinos se leen solo a través del `os.OpenRoot` del objetivo, así que no se lee nada fuera de esa carpeta. Se rechaza un `pom.xml` con declaraciones de entidades. Las URL de los requisitos se copian en el informe tal como están escritas (neutralizadas, p. ej. `hxxps://`), **incluidas las credenciales que contengan**: no escanees manifiestos con tokens incrustados, o rótalos |
 | Quien tiene el token exfiltra claves o hallazgos mediante la configuración de modelos | Las claves solo van al endpoint oficial del proveedor y un `base_url` sin clave debe ser loopback (ver [ai-models.md](ai-models.md#reglas-de-seguridad-de-la-api-de-ajustes)). La API nunca devuelve valores de claves ni lee variables de entorno arbitrarias |
 | Claves en reposo | Cifradas (ver abajo) |
 
 `GET /healthz` y los archivos estáticos de la interfaz se sirven sin token;
 no contienen datos.
 
-**Fuera del alcance de la v1:** acceso multiusuario, TLS (innecesario en
+**Fuera del alcance de la v1.1:** acceso multiusuario, TLS (innecesario en
 loopback) y una cuenta del operador comprometida: un proceso que corre con tu
 usuario puede leer `secret.key` y `pim.db`.
 

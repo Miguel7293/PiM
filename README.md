@@ -15,7 +15,7 @@ Maps the attack surface, cross-references it with known vulnerabilities and deli
 
 <br/>
 
-![Version](https://img.shields.io/badge/version-v1.0.0--rc-2563EB?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.1.0-2563EB?style=flat-square)
 ![Type](https://img.shields.io/badge/type-vulnerability%20assessment-2563EB?style=flat-square)
 ![Deployment](https://img.shields.io/badge/deployment-self--hosted-0F172A?style=flat-square)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-2563EB?style=flat-square)](LICENSE)
@@ -65,35 +65,41 @@ finding is mapped to a standard methodology (MITRE ATT&CK, CWE/CAPEC or OWASP).
 
 ## Installation
 
-PiM is a single binary with the web interface embedded. Pick one way:
+PiM is a single binary with the web interface embedded. The full guide,
+including how to verify a download, is [docs/install.md](docs/install.md).
 
-**1. Prebuilt binary from the build script.** Requires Git, Go 1.25+ and
-Node.js 22+. It builds the web UI and then `pim` for Windows (amd64), Linux
-(amd64, arm64) and macOS (arm64) into `dist/`, with a `SHA256SUMS` file.
-
-```sh
-./scripts/build.sh          # Linux / macOS
-```
-
-```powershell
-.\scripts\build.ps1         # Windows
-```
-
-**2. Docker.** The image stores everything in the `/data` volume and runs
-`pim serve`. **Publish the port only on loopback:**
+**1. GitHub release (recommended).** Each
+[release](https://github.com/Miguel7293/PiM/releases) ships
+`pim-windows-amd64.exe`, `pim-linux-amd64`, `pim-linux-arm64`,
+`pim-darwin-arm64` and a `SHA256SUMS` file. Check the hash, and optionally
+the build provenance attestation, before running it:
 
 ```sh
-docker build -t pim .
-docker run --rm --entrypoint /pim -v pim-data:/data pim mirror update
-docker run --rm -p 127.0.0.1:8787:8787 -v pim-data:/data \
-  -v "$PWD/my-app:/src/my-app:ro" pim
+sha256sum --ignore-missing -c SHA256SUMS               # macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
+gh attestation verify pim-linux-amd64 --owner Miguel7293
+```
+
+**2. Docker.** The image `ghcr.io/miguel7293/pim` (`linux/amd64`,
+`linux/arm64`) stores everything in the `/data` volume and runs `pim serve`.
+**Publish the port only on loopback:**
+
+```sh
+docker run -d --name pim -p 127.0.0.1:8787:8787 -v pim-data:/data \
+  -v "$PWD/my-app:/src/my-app:ro" ghcr.io/miguel7293/pim:1.1.0
+docker exec pim /pim mirror update
+docker logs pim
 ```
 
 The server prints `http://0.0.0.0:8787/#token=…`: open it as
 `http://127.0.0.1:8787/#token=…`. Projects to scan must be mounted into the
 container (above, `/src/my-app`).
 
-**3. From source.** Requires Go 1.25+ and Node.js 22+.
+**3. Package managers (coming soon).** `brew`, `scoop` and `winget`
+manifests are generated for every release, but they are not published in
+those catalogs yet. Until they are, use the release binaries; the commands
+that will work are in [docs/install.md](docs/install.md#package-managers).
+
+**4. From source.** Requires Go 1.25+ and Node.js 22+.
 
 ```sh
 cd web && npm ci && npm run build && cd ..
@@ -101,30 +107,33 @@ go build -o pim ./cmd/pim
 ```
 
 Without the `npm run build` step the binary still works, but the web
-interface only shows a page explaining how to build it.
+interface only shows a page explaining how to build it. `./scripts/build.sh`
+(or `.\scripts\build.ps1` on Windows) builds every platform into `dist/` with
+the same `SHA256SUMS` as the release.
 
 > [!TIP]
-> Set `PIM_DATA_DIR` to a fixed directory (e.g. `~/.pim`): the mirror, the
-> encryption key and the model configuration live there. Otherwise they are
-> created in the current directory. Back up `secret.key` separately.
+> The mirror, the encryption key and the model configuration live in the data
+> directory: `%LOCALAPPDATA%\PiM` on Windows,
+> `~/Library/Application Support/PiM` on macOS, `~/.local/share/pim` on Linux,
+> or `PIM_DATA_DIR` if you set it. `pim version` prints it. Back up
+> `secret.key` separately.
 
 ## Quick start
 
 ```sh
-export PIM_DATA_DIR="$HOME/.pim"   # PowerShell: $env:PIM_DATA_DIR = "$HOME\.pim"
-
-pim mirror update                  # 1. download OSV (Go, npm), NVD, KEV and EPSS
+pim mirror update                  # 1. download OSV (six ecosystems), NVD, KEV and EPSS
 pim scan ./my-app                  # 2. Markdown report on stdout
 pim scan ./my-app --format html --lang en --out report.html
 pim serve                          # 3. web interface
 ```
 
 1. `pim mirror update` downloads the public databases into the local mirror.
-   It sends no data about your projects. The first run downloads everything;
-   later runs refresh it.
-2. `pim scan` analyzes a directory that contains a `go.mod` or a
-   `package.json`, prints each agent's progress on stderr and writes the
-   report (`md`, `json` or `html`, in Spanish or English).
+   It sends no data about your projects. OSV alone is about 300 MB for the
+   six ecosystems; `--ecosystem` limits it (see
+   [docs/usage.md](docs/usage.md#pim-mirror-update)). Later runs refresh it.
+2. `pim scan` analyzes a directory that contains one of the manifests below,
+   prints each agent's progress on stderr and writes the report (`md`,
+   `json` or `html`, in Spanish or English).
 3. `pim serve` prints a line like
    `http://127.0.0.1:8787/#token=3f9c…`. Open **that exact URL** (it carries
    the session token, which changes on every start). From the interface you
@@ -135,28 +144,37 @@ pim serve                          # 3. web interface
 No AI model is needed: without one, every result comes from deterministic
 rules. To add one, see [docs/ai-models.md](docs/ai-models.md).
 
-### Supported in v1
+### Supported in v1.1
 
-| Ecosystem | What PiM reads |
-|---|---|
-| **Go** | `go.mod` (modules, `replace`) and the Go toolchain version (`toolchain`, or the `go` directive as a minimum) |
-| **npm** | `package.json` + `package-lock.json` v1, v2 or v3 (exact and transitive versions) |
+| Ecosystem (OSV) | Manifest `pim scan` recognizes | Exact versions come from | Not evaluated (coverage gap) |
+|---|---|---|---|
+| **Go** | `go.mod` | `go.mod` (`require`, `replace`); Go standard library from `toolchain`, or the `go` directive as a minimum | — |
+| **npm** | `package.json` | The first lockfile found: `package-lock.json` (v1–v3), `pnpm-lock.yaml` (v6, v9) or `yarn.lock` (classic and Berry), transitive dependencies included | npm without a lockfile: `package.json` only has ranges |
+| **PyPI** | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` (one per folder, in that order of preference) | The lockfile; in `requirements.txt` only `name==version` | `requirements.txt` lines without `==`, URLs, `-e`, and `-r`/`-c` includes (never opened) |
+| **Maven** | `gradle.lockfile`, `pom.xml` (the lockfile wins) | `gradle.lockfile`; in `pom.xml` literal versions, its own `<properties>` and `<dependencyManagement>` | `pom.xml` versions from a remote `<parent>`, an imported BOM or an outside property; version ranges; `build.gradle` without a lockfile |
+| **crates.io** | `Cargo.toml` | `Cargo.lock` (crates.io packages only) | git, path and other-registry crates; without `Cargo.lock` no dependency is read |
+| **Packagist** | `composer.json` | `composer.lock` | constraints of `composer.json` without a lockfile; `php` and `ext-*` are skipped |
 
-**Limitations:** only dependency analysis (SCA) of Go and npm; no analysis of
-your own source code, no network or black-box scanning, no PyPI, Maven,
-`yarn.lock` or `pnpm-lock.yaml`. Without a `package-lock.json`, npm ranges are
-not looked up and appear as coverage gaps. Findings are **potential**: they
-are not confirmed by exploitation. Details in
-[docs/how-it-works.md](docs/how-it-works.md).
+Several ecosystems in one folder (e.g. `go.mod` and `package.json`) are all
+analyzed. Only the top folder of the target is read, and lockfiles are only
+read next to their manifest.
+
+**Limitations:** only dependency analysis (SCA); no analysis of your own
+source code, no network or black-box scanning. Whatever is "not evaluated" is
+not looked up and appears in the report as a coverage gap, never as a clean
+result. Findings are **potential**: they are not confirmed by exploitation.
+Details in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
+| [docs/install.md](docs/install.md) | Release downloads, checksum and attestation checks, package managers, container image |
 | [docs/usage.md](docs/usage.md) | Every command and flag, exit codes, environment variables, web interface |
 | [docs/ai-models.md](docs/ai-models.md) | `models.json`, providers, model per agent, failover, key rules, hardware for local models |
 | [docs/security.md](docs/security.md) | Threat model, session token, what data leaves and when, key backup, reporting vulnerabilities |
 | [docs/how-it-works.md](docs/how-it-works.md) | Agent pipeline, graphs, verifier, prioritization formula, coverage, Juice Shop reference result |
+| [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | What is new in v1.1, behavior changes and how to upgrade from v1.0 |
 
 ---
 
@@ -416,8 +434,9 @@ Threat model, what data leaves and when, and how to report a vulnerability:
 
 ## Roadmap
 
-PiM works end to end in **v1.0.0-rc**: white-box analysis of Go and npm
-dependencies, from manifests to a SOC-style report and a web interface.
+PiM works end to end in **v1.1.0**: white-box analysis of Go, npm, PyPI,
+Maven, crates.io and Packagist dependencies, from manifests to a SOC-style
+report and a web interface.
 
 **Done**
 
@@ -431,13 +450,17 @@ dependencies, from manifests to a SOC-style report and a web interface.
 - [x] Swappable AI models with model per agent and failover (Anthropic, OpenAI-compatible, Ollama)
 - [x] End-to-end SOC-style report (Markdown, JSON, HTML; Spanish and English) with coverage
 - [x] Test environment: end-to-end test against OWASP Juice Shop
-- [x] Local web interface: dashboard, scans, findings, attack paths, settings
+- [x] Local web interface: dashboard, scans, findings, attack paths, reports, settings
+- [x] v1.1: more ecosystems (PyPI, Maven/Gradle, crates.io, Packagist)
+- [x] v1.1: `yarn.lock` and `pnpm-lock.yaml`
+- [x] v1.1: CI, reproducible releases with checksums and provenance attestation
+- [x] v1.1: container image on `ghcr.io`
+- [x] v1.1: Homebrew, Scoop and winget manifests (publication in the catalogs coming soon)
 
 **Pending**
 
 - [ ] Black box: analysis of deployed systems without source code
-- [ ] More ecosystems: PyPI, Maven and others; `yarn.lock` and `pnpm-lock.yaml`
-- [ ] Reports page in the web interface
+- [ ] Reachability: whether your code actually calls the vulnerable function
 - [ ] PoM — optional offensive validation in sandboxes
 
 ---
@@ -519,35 +542,43 @@ OWASP).
 
 ### Instalación
 
-PiM es un único binario con la interfaz web incrustada. Elige una forma:
+PiM es un único binario con la interfaz web incrustada. La guía completa,
+incluida la verificación de la descarga, está en
+[docs/install.md](docs/install.md#español).
 
-**1. Binario precompilado con el script de build.** Requiere Git, Go 1.25+ y
-Node.js 22+. Compila la interfaz web y luego `pim` para Windows (amd64), Linux
-(amd64, arm64) y macOS (arm64) en `dist/`, con un archivo `SHA256SUMS`.
-
-```sh
-./scripts/build.sh          # Linux / macOS
-```
-
-```powershell
-.\scripts\build.ps1         # Windows
-```
-
-**2. Docker.** La imagen guarda todo en el volumen `/data` y ejecuta
-`pim serve`. **Publica el puerto solo en loopback:**
+**1. Release de GitHub (recomendado).** Cada
+[release](https://github.com/Miguel7293/PiM/releases) publica
+`pim-windows-amd64.exe`, `pim-linux-amd64`, `pim-linux-arm64`,
+`pim-darwin-arm64` y un archivo `SHA256SUMS`. Comprueba el hash y, si
+quieres, la atestación de procedencia antes de ejecutarlo:
 
 ```sh
-docker build -t pim .
-docker run --rm --entrypoint /pim -v pim-data:/data pim mirror update
-docker run --rm -p 127.0.0.1:8787:8787 -v pim-data:/data \
-  -v "$PWD/mi-app:/src/mi-app:ro" pim
+sha256sum --ignore-missing -c SHA256SUMS               # macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
+gh attestation verify pim-linux-amd64 --owner Miguel7293
+```
+
+**2. Docker.** La imagen `ghcr.io/miguel7293/pim` (`linux/amd64`,
+`linux/arm64`) guarda todo en el volumen `/data` y ejecuta `pim serve`.
+**Publica el puerto solo en loopback:**
+
+```sh
+docker run -d --name pim -p 127.0.0.1:8787:8787 -v pim-data:/data \
+  -v "$PWD/mi-app:/src/mi-app:ro" ghcr.io/miguel7293/pim:1.1.0
+docker exec pim /pim mirror update
+docker logs pim
 ```
 
 El servidor imprime `http://0.0.0.0:8787/#token=…`: ábrela como
 `http://127.0.0.1:8787/#token=…`. Los proyectos a escanear deben montarse en
 el contenedor (arriba, `/src/mi-app`).
 
-**3. Desde el código fuente.** Requiere Go 1.25+ y Node.js 22+.
+**3. Gestores de paquetes (próximamente).** Cada release genera los
+manifiestos de `brew`, `scoop` y `winget`, pero aún no están publicados en
+esos catálogos. Mientras tanto usa los binarios de la release; los comandos
+que funcionarán están en
+[docs/install.md](docs/install.md#gestores-de-paquetes).
+
+**4. Desde el código fuente.** Requiere Go 1.25+ y Node.js 22+.
 
 ```sh
 cd web && npm ci && npm run build && cd ..
@@ -555,30 +586,34 @@ go build -o pim ./cmd/pim
 ```
 
 Sin el paso `npm run build` el binario funciona igual, pero la interfaz web
-solo muestra una página que explica cómo compilarla.
+solo muestra una página que explica cómo compilarla. `./scripts/build.sh`
+(o `.\scripts\build.ps1` en Windows) compila todas las plataformas en `dist/`
+con el mismo `SHA256SUMS` que la release.
 
 > [!TIP]
-> Fija `PIM_DATA_DIR` a un directorio estable (p. ej. `~/.pim`): ahí viven el
-> espejo, la llave de cifrado y la configuración de modelos. Si no, se crean
-> en el directorio actual. Respalda `secret.key` por separado.
+> El espejo, la llave de cifrado y la configuración de modelos viven en el
+> directorio de datos: `%LOCALAPPDATA%\PiM` en Windows,
+> `~/Library/Application Support/PiM` en macOS, `~/.local/share/pim` en
+> Linux, o `PIM_DATA_DIR` si la defines. `pim version` lo muestra. Respalda
+> `secret.key` por separado.
 
 ### Inicio rápido
 
 ```sh
-export PIM_DATA_DIR="$HOME/.pim"   # PowerShell: $env:PIM_DATA_DIR = "$HOME\.pim"
-
-pim mirror update                  # 1. descarga OSV (Go, npm), NVD, KEV y EPSS
+pim mirror update                  # 1. descarga OSV (seis ecosistemas), NVD, KEV y EPSS
 pim scan ./mi-app                  # 2. informe Markdown por stdout
 pim scan ./mi-app --format html --lang es --out informe.html
 pim serve                          # 3. interfaz web
 ```
 
 1. `pim mirror update` descarga las bases públicas al espejo local. No envía
-   ningún dato de tus proyectos. La primera vez lo descarga todo; las
-   siguientes lo refrescan.
-2. `pim scan` analiza un directorio que contenga un `go.mod` o un
-   `package.json`, muestra el progreso de cada agente por stderr y escribe el
-   informe (`md`, `json` o `html`, en español o inglés).
+   ningún dato de tus proyectos. Solo OSV ocupa unos 300 MB para los seis
+   ecosistemas; `--ecosystem` lo limita (ver
+   [docs/usage.md](docs/usage.md#pim-mirror-update-1)). Las siguientes veces
+   lo refresca.
+2. `pim scan` analiza un directorio que contenga uno de los manifiestos de
+   abajo, muestra el progreso de cada agente por stderr y escribe el informe
+   (`md`, `json` o `html`, en español o inglés).
 3. `pim serve` imprime una línea como
    `http://127.0.0.1:8787/#token=3f9c…`. Abre **esa URL exacta** (lleva el
    token de sesión, que cambia en cada arranque). Desde la interfaz puedes
@@ -590,28 +625,37 @@ No hace falta ningún modelo de IA: sin él, todos los resultados salen de
 reglas deterministas. Para añadir uno, ver
 [docs/ai-models.md](docs/ai-models.md).
 
-#### Soportado en la v1
+#### Soportado en la v1.1
 
-| Ecosistema | Qué lee PiM |
-|---|---|
-| **Go** | `go.mod` (módulos, `replace`) y la versión del toolchain de Go (`toolchain`, o la directiva `go` como mínimo) |
-| **npm** | `package.json` + `package-lock.json` v1, v2 o v3 (versiones exactas y transitivas) |
+| Ecosistema (OSV) | Manifiesto que reconoce `pim scan` | De dónde salen las versiones exactas | No evaluado (hueco de cobertura) |
+|---|---|---|---|
+| **Go** | `go.mod` | `go.mod` (`require`, `replace`); la biblioteca estándar de Go de `toolchain`, o de la directiva `go` como mínimo | — |
+| **npm** | `package.json` | El primer lockfile presente: `package-lock.json` (v1–v3), `pnpm-lock.yaml` (v6, v9) o `yarn.lock` (clásico y Berry), con dependencias transitivas | npm sin lockfile: `package.json` solo tiene rangos |
+| **PyPI** | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` (uno por carpeta, en ese orden de preferencia) | El lockfile; en `requirements.txt` solo `nombre==versión` | Líneas de `requirements.txt` sin `==`, URLs, `-e` e inclusiones `-r`/`-c` (nunca se abren) |
+| **Maven** | `gradle.lockfile`, `pom.xml` (gana el lockfile) | `gradle.lockfile`; en `pom.xml` versiones literales, sus propias `<properties>` y `<dependencyManagement>` | Versiones de `pom.xml` que vienen de un `<parent>` remoto, un BOM importado o una propiedad externa; rangos de versión; `build.gradle` sin lockfile |
+| **crates.io** | `Cargo.toml` | `Cargo.lock` (solo paquetes de crates.io) | Crates de git, de ruta local o de otro registro; sin `Cargo.lock` no se lee ninguna dependencia |
+| **Packagist** | `composer.json` | `composer.lock` | Restricciones de `composer.json` sin lockfile; se omiten `php` y `ext-*` |
 
-**Limitaciones:** solo análisis de dependencias (SCA) de Go y npm; sin
-análisis de tu propio código, sin escaneo de red ni de caja negra, sin PyPI,
-Maven, `yarn.lock` ni `pnpm-lock.yaml`. Sin `package-lock.json`, los rangos de
-npm no se buscan y aparecen como huecos de cobertura. Los hallazgos son
-**potenciales**: no están confirmados mediante explotación. Detalles en
-[docs/how-it-works.md](docs/how-it-works.md).
+Si una carpeta tiene varios ecosistemas (p. ej. `go.mod` y `package.json`),
+se analizan todos. Solo se lee la carpeta superior del objetivo, y los
+lockfiles solo junto a su manifiesto.
+
+**Limitaciones:** solo análisis de dependencias (SCA); sin análisis de tu
+propio código, sin escaneo de red ni de caja negra. Lo "no evaluado" no se
+busca y aparece en el informe como hueco de cobertura, nunca como resultado
+limpio. Los hallazgos son **potenciales**: no están confirmados mediante
+explotación. Detalles en [docs/how-it-works.md](docs/how-it-works.md).
 
 ### Documentación
 
 | Documento | Contenido |
 |---|---|
+| [docs/install.md](docs/install.md#español) | Descarga de releases, verificación de checksum y atestación, gestores de paquetes, imagen de contenedor |
 | [docs/usage.md](docs/usage.md) | Todos los comandos y flags, códigos de salida, variables de entorno, interfaz web |
 | [docs/ai-models.md](docs/ai-models.md) | `models.json`, proveedores, modelo por agente, failover, reglas de claves, hardware para modelos locales |
 | [docs/security.md](docs/security.md) | Modelo de amenazas, token de sesión, qué datos salen y cuándo, respaldo de la llave, reporte de vulnerabilidades |
 | [docs/how-it-works.md](docs/how-it-works.md) | Pipeline de agentes, grafos, verificador, fórmula de priorización, cobertura, resultado de referencia con Juice Shop |
+| [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | Novedades de la v1.1, cambios de comportamiento y cómo actualizar desde la v1.0 |
 
 ### Principios
 
@@ -853,9 +897,9 @@ vulnerabilidad: [docs/security.md](docs/security.md).
 
 ### Hoja de ruta
 
-PiM funciona de extremo a extremo en la **v1.0.0-rc**: análisis de caja
-blanca de las dependencias de Go y npm, desde los manifiestos hasta un informe
-estilo SOC y una interfaz web.
+PiM funciona de extremo a extremo en la **v1.1.0**: análisis de caja blanca
+de las dependencias de Go, npm, PyPI, Maven, crates.io y Packagist, desde los
+manifiestos hasta un informe estilo SOC y una interfaz web.
 
 **Hecho**
 
@@ -869,13 +913,17 @@ estilo SOC y una interfaz web.
 - [x] Modelos de IA intercambiables con modelo por agente y failover (Anthropic, compatibles con OpenAI, Ollama)
 - [x] Informe estilo SOC de extremo a extremo (Markdown, JSON, HTML; español e inglés) con cobertura
 - [x] Entorno de pruebas: prueba de extremo a extremo contra OWASP Juice Shop
-- [x] Interfaz web local: panel, escaneos, hallazgos, rutas de ataque, ajustes
+- [x] Interfaz web local: panel, escaneos, hallazgos, rutas de ataque, informes, ajustes
+- [x] v1.1: más ecosistemas (PyPI, Maven/Gradle, crates.io, Packagist)
+- [x] v1.1: `yarn.lock` y `pnpm-lock.yaml`
+- [x] v1.1: CI, releases reproducibles con checksums y atestación de procedencia
+- [x] v1.1: imagen de contenedor en `ghcr.io`
+- [x] v1.1: manifiestos de Homebrew, Scoop y winget (publicación en los catálogos próximamente)
 
 **Pendiente**
 
 - [ ] Caja negra: análisis de sistemas desplegados sin código fuente
-- [ ] Más ecosistemas: PyPI, Maven y otros; `yarn.lock` y `pnpm-lock.yaml`
-- [ ] Página de informes en la interfaz web
+- [ ] Alcanzabilidad: si tu código llama de verdad a la función vulnerable
 - [ ] PoM — validación ofensiva opcional en sandboxes
 
 ### Uso responsable

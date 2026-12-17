@@ -34,30 +34,44 @@ The attack graph is built before verification, when every finding is still a
 candidate. If the verifier changes any status, the attack graph is rebuilt
 from the verified statuses (at most two rounds).
 
-### Supported ecosystems in v1
+### Supported ecosystems in v1.1
 
 | Ecosystem | Files read | Versions |
 |---|---|---|
 | **Go** | `go.mod` (`require`, `replace`, `go` and `toolchain` directives) and the packages under the module root (`vendor/` and `testdata/` are ignored) | Module versions from `go.mod`; the Go standard library as a dependency whose version comes from `toolchain`, or from the `go` directive when there is no `toolchain` |
-| **npm** | `package.json` and, next to it, `package-lock.json` **v1, v2 or v3** | Exact installed versions and transitive dependencies from the lockfile; `dependencies` vs. `devDependencies` scope |
+| **npm** | `package.json` and, next to it, the first of `package-lock.json` (**v1, v2 or v3**), `pnpm-lock.yaml` (v6, v9) or `yarn.lock` (classic and Berry) | Exact installed versions and transitive dependencies from the lockfile; `dependencies` vs. `devDependencies` scope (for pnpm and yarn a package is dev when no production dependency reaches it) |
+| **PyPI** | One of `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` (that order of preference), plus `pyproject.toml` for the name and console scripts | Every package of the lockfile; in `requirements.txt` only `name==version` |
+| **Maven** | `gradle.lockfile` (with the Gradle settings and build scripts) or else `pom.xml` | Every entry of the lockfile (test-only ones get `test` scope); in `pom.xml`, literal versions and those resolved from its own `<properties>` and `<dependencyManagement>` |
+| **crates.io** | `Cargo.toml` and `Cargo.lock` | Exact versions of crates.io packages from `Cargo.lock` |
+| **Packagist** | `composer.json` and `composer.lock` | Exact versions from `composer.lock` (`require` vs. `require-dev` scope) |
 
 **Limitations**
 
-- Only Go and npm. PyPI, Maven and other ecosystems are not analyzed (a
-  manifest of another ecosystem is not recognized).
-- npm without `package-lock.json`: `package.json` only has ranges (`^1.2.0`),
-  which are not looked up; each one is recorded as a coverage gap ("version is
-  a range, not an exact version"). Commit and scan the lockfile.
-- `yarn.lock` and `pnpm-lock.yaml` are not read.
+- Recognized manifests are only looked up in the top folder of the target;
+  monorepo subfolders must be scanned one by one.
+- Anything whose exact version is unknown is not looked up and is recorded as
+  a coverage gap ("version is a range, not an exact version", or the reason
+  given by the parser), never as a clean result. That covers npm without a
+  lockfile, `requirements.txt` lines without `==`, URL and editable
+  requirements, `pom.xml` versions from a remote `<parent>`, an imported BOM
+  or an outside property, Maven version ranges, and `composer.json` without
+  `composer.lock`. Commit and scan the lockfile.
+- Without `Cargo.lock` no Rust dependency is read; git, path and other
+  registry crates are gaps.
+- Nothing is resolved over the network: `-r`/`-c` includes and remote parents
+  are never fetched.
+- `build.gradle` alone is not recognized: generate a `gradle.lockfile`
+  (`gradle dependencies --write-locks`).
 - Go: a version taken from the `go` directive is only the **minimum** Go
   version, not necessarily the one used to build; such standard library
   findings are kept as **candidates**. Add a `toolchain` line for an exact
   analysis.
 - Only dependencies are analyzed (software composition analysis). There is no
   analysis of your own source code, no network scanning and no black-box mode
-  in v1.
-- Entry points are inferred from Go `main` packages and npm `main`, `bin` and
-  `node <file>` scripts.
+  in v1.1.
+- Entry points are inferred from Go `main` packages, npm `main`, `bin` and
+  `node <file>` scripts, Python console scripts and well-known root files,
+  Cargo `[[bin]]` targets and `src/main.rs`.
 
 ### The two graphs
 
@@ -217,30 +231,45 @@ hallazgos son aún candidatos. Si el verificador cambia algún estado, el grafo
 de ataque se reconstruye con los estados verificados (como máximo dos
 rondas).
 
-### Ecosistemas soportados en la v1
+### Ecosistemas soportados en la v1.1
 
 | Ecosistema | Archivos que lee | Versiones |
 |---|---|---|
 | **Go** | `go.mod` (directivas `require`, `replace`, `go` y `toolchain`) y los paquetes bajo la raíz del módulo (se ignoran `vendor/` y `testdata/`) | Versiones de módulos de `go.mod`; la biblioteca estándar de Go como dependencia con la versión de `toolchain`, o de la directiva `go` si no hay `toolchain` |
-| **npm** | `package.json` y, a su lado, `package-lock.json` **v1, v2 o v3** | Versiones exactas instaladas y dependencias transitivas del lockfile; ámbito `dependencies` frente a `devDependencies` |
+| **npm** | `package.json` y, a su lado, el primero de `package-lock.json` (**v1, v2 o v3**), `pnpm-lock.yaml` (v6, v9) o `yarn.lock` (clásico y Berry) | Versiones exactas instaladas y dependencias transitivas del lockfile; ámbito `dependencies` frente a `devDependencies` (en pnpm y yarn un paquete es de desarrollo si ninguna dependencia de producción llega a él) |
+| **PyPI** | Uno de `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements.txt` (en ese orden de preferencia), más `pyproject.toml` para el nombre y los scripts de consola | Todos los paquetes del lockfile; en `requirements.txt` solo `nombre==versión` |
+| **Maven** | `gradle.lockfile` (con los scripts de settings y build de Gradle) o, si no, `pom.xml` | Todas las entradas del lockfile (las solo de test reciben ámbito `test`); en `pom.xml`, las versiones literales y las resueltas con sus propias `<properties>` y `<dependencyManagement>` |
+| **crates.io** | `Cargo.toml` y `Cargo.lock` | Versiones exactas de los paquetes de crates.io de `Cargo.lock` |
+| **Packagist** | `composer.json` y `composer.lock` | Versiones exactas de `composer.lock` (ámbito `require` frente a `require-dev`) |
 
 **Limitaciones**
 
-- Solo Go y npm. PyPI, Maven y otros ecosistemas no se analizan (un
-  manifiesto de otro ecosistema no se reconoce).
-- npm sin `package-lock.json`: `package.json` solo tiene rangos (`^1.2.0`),
-  que no se buscan; cada uno queda como hueco de cobertura ("version is a
-  range, not an exact version"). Versiona y escanea el lockfile.
-- No se leen `yarn.lock` ni `pnpm-lock.yaml`.
+- Los manifiestos se buscan solo en la carpeta superior del objetivo; las
+  subcarpetas de un monorepo se escanean una a una.
+- Lo que no tiene versión exacta conocida no se busca y queda como hueco de
+  cobertura ("version is a range, not an exact version", o el motivo que da
+  el parser), nunca como resultado limpio. Eso incluye npm sin lockfile, las
+  líneas de `requirements.txt` sin `==`, los requisitos por URL o editables,
+  las versiones de `pom.xml` que vienen de un `<parent>` remoto, un BOM
+  importado o una propiedad externa, los rangos de versión de Maven y
+  `composer.json` sin `composer.lock`. Versiona y escanea el lockfile.
+- Sin `Cargo.lock` no se lee ninguna dependencia de Rust; los crates de git,
+  de ruta local o de otro registro son huecos.
+- Nada se resuelve por red: las inclusiones `-r`/`-c` y los parents remotos
+  nunca se descargan.
+- `build.gradle` solo no se reconoce: genera un `gradle.lockfile`
+  (`gradle dependencies --write-locks`).
 - Go: una versión tomada de la directiva `go` es solo la versión **mínima**
   de Go, no necesariamente la usada para compilar; esos hallazgos de la
   biblioteca estándar se quedan como **candidatos**. Añade una línea
   `toolchain` para un análisis exacto.
 - Solo se analizan dependencias (análisis de composición de software). En la
-  v1 no hay análisis de tu propio código, ni escaneo de red, ni modo de caja
+  v1.1 no hay análisis de tu propio código, ni escaneo de red, ni modo de caja
   negra.
-- Los puntos de entrada se infieren de los paquetes `main` de Go y de `main`,
-  `bin` y los scripts `node <archivo>` de npm.
+- Los puntos de entrada se infieren de los paquetes `main` de Go; de `main`,
+  `bin` y los scripts `node <archivo>` de npm; de los scripts de consola y
+  archivos raíz conocidos de Python; y de los `[[bin]]` y `src/main.rs` de
+  Cargo.
 
 ### Los dos grafos
 
