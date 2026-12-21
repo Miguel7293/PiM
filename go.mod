@@ -5,6 +5,7 @@ go 1.25.0
 toolchain go1.27.4
 
 require (
+	github.com/odvcencio/gotreesitter v0.59.0
 	golang.org/x/sys v0.47.0
 	modernc.org/sqlite v1.34.5
 )
