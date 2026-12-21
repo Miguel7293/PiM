@@ -12,11 +12,13 @@ import './layout/layout.css';
 // Before the router reads the location, so the token never reaches it.
 captureToken();
 
+// useTransitions is off because the findings search is an input controlled by
+// the URL: a deferred navigation makes the caret jump while typing.
 const root = document.getElementById('root');
 if (root) {
   createRoot(root).render(
     <StrictMode>
-      <BrowserRouter>
+      <BrowserRouter useTransitions={false}>
         <App />
       </BrowserRouter>
     </StrictMode>,
