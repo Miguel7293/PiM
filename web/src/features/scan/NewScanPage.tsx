@@ -1,198 +1,256 @@
-import { useId, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { createScan, type AiChoice } from '../../api/scans';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { createScan } from '../../api/scans';
+import { getModels, type ModelsView } from '../../api/settings';
 import { Button } from '../../design/components/Button';
-import type { MessageKey } from '../../i18n/catalogs';
 import { useI18n } from '../../i18n/useI18n';
 import { PageHeader } from '../../pages/PageHeader';
 import { useProjects } from '../../project/useProjects';
-import { apiErrorMessage, isNoManifest } from './apiErrors';
+import { apiErrorMessage, isNoManifest, isTargetError } from './apiErrors';
 import { ECOSYSTEMS } from './manifests';
 import './scans.css';
 
-const STEPS: MessageKey[] = ['newScan.stepTarget', 'newScan.stepAuth', 'newScan.stepAi'];
-const AI_CHOICES: AiChoice[] = ['none', 'config'];
 const MAX_SCOPE = 1000;
+
+/**
+ * What the form knows about the model configuration. "unknown": the settings
+ * could not be read, so the option stays usable and the server decides.
+ */
+type ModelState = 'loading' | 'none' | 'invalid' | 'local' | 'cloud' | 'unknown';
+
+const loopback = /^https?:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:\d+)?(\/|$)/i;
+
+function modelState(view: ModelsView): ModelState {
+  const models = Object.values(view.models ?? {});
+  if (!view.configured || models.length === 0) return 'none';
+  if (!view.valid) return 'invalid';
+  // An Ollama on another machine also takes the summary off this one.
+  const leaves = models.some((m) => m.provider !== 'ollama' || (m.base_url !== undefined && m.base_url !== '' && !loopback.test(m.base_url)));
+  return leaves ? 'cloud' : 'local';
+}
+
+type Focusable = 'target' | 'auth' | null;
 
 export function NewScanPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { refresh } = useProjects();
-  const ids = { target: useId(), targetHelp: useId(), scope: useId(), scopeHelp: useId(), authHint: useId() };
+  const ids = {
+    target: useId(),
+    targetHelp: useId(),
+    targetError: useId(),
+    ecosystems: useId(),
+    scope: useId(),
+    scopeHelp: useId(),
+    authError: useId(),
+    model: useId(),
+    modelStatus: useId(),
+  };
+  const targetRef = useRef<HTMLInputElement>(null);
+  const authRef = useRef<HTMLInputElement>(null);
+  const ecosystemsRef = useRef<HTMLDetailsElement>(null);
 
-  const [step, setStep] = useState(1);
   const [target, setTarget] = useState('');
   const [scope, setScope] = useState('');
   const [authorized, setAuthorized] = useState(false);
-  const [ai, setAi] = useState<AiChoice>('none');
+  const [useModel, setUseModel] = useState(false);
+  const [models, setModels] = useState<ModelState>('loading');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<{ text: string; noManifest: boolean } | null>(null);
+  const [targetError, setTargetError] = useState<{ text: string; manifestLink: boolean } | null>(null);
+  const [authError, setAuthError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Focus moves after the render that wires aria-describedby to the error,
+  // so a screen reader reads the new message with the field.
+  const [focusRequest, setFocusRequest] = useState<{ field: Focusable }>({ field: null });
 
-  const canContinue = step === 1 ? target.trim() !== '' : step === 2 ? authorized : true;
+  useEffect(() => {
+    const controller = new AbortController();
+    getModels(controller.signal)
+      .then((view) => setModels(modelState(view)))
+      .catch(() => {
+        if (!controller.signal.aborted) setModels('unknown');
+      });
+    return () => controller.abort();
+  }, []);
 
-  const next = () => {
-    if (canContinue) setStep((s) => Math.min(3, s + 1));
-  };
+  useEffect(() => {
+    if (focusRequest.field === 'target') targetRef.current?.focus();
+    if (focusRequest.field === 'auth') authRef.current?.focus();
+  }, [focusRequest]);
+
+  const modelAvailable = models === 'local' || models === 'cloud' || models === 'unknown';
+  const showCloudWarning = useModel && modelAvailable && models !== 'local';
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (step < 3) {
-      next();
+    if (submitting) return;
+    setError(null);
+    if (target.trim() === '') {
+      setTargetError({ text: t('newScan.targetRequired'), manifestLink: false });
+      setAuthError(!authorized);
+      setFocusRequest({ field: 'target' });
       return;
     }
-    if (!authorized || submitting) return;
+    if (!authorized) {
+      setAuthError(true);
+      setFocusRequest({ field: 'auth' });
+      return;
+    }
     setSubmitting(true);
-    setError(null);
+    setTargetError(null);
     try {
+      const ai = useModel && modelAvailable ? 'config' : 'none';
       const { id } = await createScan({ target: target.trim(), scope: scope.trim(), authorized, ai });
       refresh();
       navigate(`/activity/${id}`);
     } catch (err) {
-      setError({ text: apiErrorMessage(t, err), noManifest: isNoManifest(err) });
+      if (isTargetError(err)) {
+        setTargetError({ text: apiErrorMessage(t, err), manifestLink: isNoManifest(err) });
+        setFocusRequest({ field: 'target' });
+      } else {
+        setError(apiErrorMessage(t, err));
+      }
       setSubmitting(false);
     }
   };
+
+  const openEcosystems = () => {
+    const details = ecosystemsRef.current;
+    if (!details) return;
+    details.open = true;
+    details.querySelector('summary')?.focus();
+  };
+
+  const targetDescribedBy = targetError ? `${ids.targetError} ${ids.targetHelp}` : ids.targetHelp;
 
   return (
     <div className="pim-wizard">
       <PageHeader title={t('scans.newTitle')} subtitle={t('newScan.subtitle')} />
 
-      <ol className="pim-steps" aria-label={t('newScan.steps')}>
-        {STEPS.map((label, i) => {
-          const n = i + 1;
-          const state = n < step ? 'done' : n === step ? 'current' : 'todo';
-          return (
-            <li key={label} className={`pim-steps__item pim-steps__item--${state}`} aria-current={n === step ? 'step' : undefined}>
-              <span className="pim-steps__dot" aria-hidden="true">
-                {state === 'done' ? '✓' : n}
-              </span>
-              <span>{t(label)}</span>
-              {state === 'done' && <span className="pim-visually-hidden">{t('newScan.stepDone')}</span>}
-            </li>
-          );
-        })}
-      </ol>
-
-      <form className="pim-card pim-wizard__panel" onSubmit={submit} noValidate>
-        {step === 1 && (
-          <div className="pim-wizard__step">
-            <h2 className="pim-wizard__title">{t('newScan.targetTitle')}</h2>
-            <div className="pim-field">
-              <label htmlFor={ids.target} className="pim-field__label">
-                {t('newScan.targetLabel')}
-              </label>
-              <input
-                id={ids.target}
-                className="pim-input pim-mono"
-                type="text"
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-                placeholder={t('newScan.targetPlaceholder')}
-                aria-describedby={ids.targetHelp}
-                autoComplete="off"
-                spellCheck={false}
-                required
-              />
-            </div>
-            <div id={ids.targetHelp} className="pim-note">
-              <p className="pim-wizard__help">{t('newScan.targetHelp')}</p>
-              <ul className="pim-wizard__ecosystems" aria-label={t('newScan.ecosystemsLabel')}>
-                {ECOSYSTEMS.map((eco) => (
-                  <li key={eco}>{t(`newScan.eco.${eco}`)}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="pim-wizard__step">
-            <h2 className="pim-wizard__title">{t('newScan.authTitle')}</h2>
-            <p className="pim-wizard__text">{t('newScan.authLaw')}</p>
-            <div className="pim-field">
-              <label htmlFor={ids.scope} className="pim-field__label">
-                {t('newScan.scopeLabel')}
-              </label>
-              <textarea
-                id={ids.scope}
-                className="pim-input pim-input--area"
-                rows={3}
-                maxLength={MAX_SCOPE}
-                value={scope}
-                onChange={(e) => setScope(e.target.value)}
-                placeholder={t('newScan.scopePlaceholder')}
-                aria-describedby={ids.scopeHelp}
-              />
-              <span id={ids.scopeHelp} className="pim-note">
-                {t('newScan.scopeHelp')}
-              </span>
-            </div>
-            <label className="pim-check">
-              <input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} required />
-              <span>{t('newScan.authConfirm')}</span>
-            </label>
-            {!authorized && (
-              <p id={ids.authHint} className="pim-note">
-                {t('newScan.authRequired')}
-              </p>
-            )}
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="pim-wizard__step">
-            <h2 className="pim-wizard__title">{t('newScan.aiTitle')}</h2>
-            <p className="pim-wizard__text">{t('newScan.aiIntro')}</p>
-            <fieldset className="pim-choices">
-              <legend className="pim-visually-hidden">{t('newScan.aiLegend')}</legend>
-              {AI_CHOICES.map((choice) => (
-                <label key={choice} className="pim-choice">
-                  <input type="radio" name="ai" value={choice} checked={ai === choice} onChange={() => setAi(choice)} />
-                  <span className="pim-choice__title">{t(`newScan.ai.${choice}`)}</span>
-                  <span className="pim-choice__desc">{t(`newScan.ai.${choice}.desc`)}</span>
-                </label>
+      <form className="pim-card pim-scan-form" onSubmit={submit} noValidate>
+        <div className="pim-field">
+          <label htmlFor={ids.target} className="pim-field__label">
+            {t('newScan.targetLabel')}
+          </label>
+          <input
+            ref={targetRef}
+            id={ids.target}
+            className="pim-input pim-mono"
+            type="text"
+            value={target}
+            onChange={(e) => {
+              setTarget(e.target.value);
+              setTargetError(null);
+            }}
+            placeholder={t('newScan.targetPlaceholder')}
+            aria-describedby={targetDescribedBy}
+            aria-invalid={targetError ? true : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            required
+          />
+          {targetError && (
+            <p id={ids.targetError} className="pim-field__error">
+              {targetError.text}
+              {targetError.manifestLink && (
+                <>
+                  {' '}
+                  <button type="button" className="pim-alert__link" onClick={openEcosystems}>
+                    {t('apiError.noManifestHelp')}
+                  </button>
+                </>
+              )}
+            </p>
+          )}
+          <p id={ids.targetHelp} className="pim-note">
+            {t('newScan.targetHelp')}
+          </p>
+          <details ref={ecosystemsRef} className="pim-scan-form__ecosystems">
+            <summary>{t('newScan.ecosystemsToggle')}</summary>
+            <ul id={ids.ecosystems} className="pim-note" aria-label={t('newScan.ecosystemsLabel')}>
+              {ECOSYSTEMS.map((eco) => (
+                <li key={eco}>{t(`newScan.eco.${eco}`)}</li>
               ))}
-            </fieldset>
-            {ai === 'config' && (
-              <div className="pim-warn" role="note">
-                {t('newScan.cloudWarning')}
-              </div>
-            )}
+            </ul>
+          </details>
+        </div>
+
+        <fieldset className="pim-scan-form__auth">
+          <legend className="pim-field__label">{t('newScan.authTitle')}</legend>
+          <p className="pim-note">{t('newScan.authLaw')}</p>
+          <div className="pim-field">
+            <label htmlFor={ids.scope} className="pim-field__label">
+              {t('newScan.scopeLabel')}
+            </label>
+            <textarea
+              id={ids.scope}
+              className="pim-input pim-input--area"
+              rows={2}
+              maxLength={MAX_SCOPE}
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+              placeholder={t('newScan.scopePlaceholder')}
+              aria-describedby={ids.scopeHelp}
+            />
+            <span id={ids.scopeHelp} className="pim-note">
+              {t('newScan.scopeHelp')}
+            </span>
+          </div>
+          <label className="pim-check">
+            <input
+              ref={authRef}
+              type="checkbox"
+              checked={authorized}
+              onChange={(e) => {
+                setAuthorized(e.target.checked);
+                if (e.target.checked) setAuthError(false);
+              }}
+              aria-describedby={authError ? ids.authError : undefined}
+              aria-invalid={authError ? true : undefined}
+              required
+            />
+            <span>{t('newScan.authConfirm')}</span>
+          </label>
+          {authError && (
+            <p id={ids.authError} className="pim-field__error">
+              {t('newScan.authRequired')}
+            </p>
+          )}
+        </fieldset>
+
+        <div className="pim-scan-form__model">
+          <input
+            id={ids.model}
+            type="checkbox"
+            checked={useModel && modelAvailable}
+            disabled={!modelAvailable}
+            onChange={(e) => setUseModel(e.target.checked)}
+            aria-describedby={modelAvailable ? undefined : ids.modelStatus}
+          />
+          <label htmlFor={ids.model}>{t('newScan.useModel')}</label>
+          {(models === 'none' || models === 'invalid') && (
+            <span id={ids.modelStatus} className="pim-note">
+              {t(models === 'none' ? 'newScan.modelNone' : 'newScan.modelInvalid')}{' '}
+              <Link to="/settings">{t('newScan.modelSettings')}</Link>
+            </span>
+          )}
+        </div>
+        {showCloudWarning && (
+          <div className="pim-warn" role="note">
+            {t('newScan.cloudWarning')}
           </div>
         )}
 
         {error && (
           <div className="pim-alert" role="alert">
-            {error.text}
-            {error.noManifest && step !== 1 && (
-              <>
-                {' '}
-                <button type="button" className="pim-alert__link" onClick={() => setStep(1)}>
-                  {t('apiError.noManifestHelp')}
-                </button>
-              </>
-            )}
+            {error}
           </div>
         )}
 
-        <div className="pim-wizard__actions">
-          <Button onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1 || submitting}>
-            {t('newScan.back')}
+        <div className="pim-scan-form__actions">
+          <Button variant="primary" type="submit" disabled={submitting}>
+            {t(submitting ? 'newScan.starting' : 'newScan.start')}
           </Button>
-          {step < 3 ? (
-            <Button
-              variant="primary"
-              type="submit"
-              disabled={!canContinue}
-              aria-describedby={step === 2 && !authorized ? ids.authHint : undefined}
-            >
-              {t('newScan.continue')}
-            </Button>
-          ) : (
-            <Button variant="primary" type="submit" disabled={submitting}>
-              {t(submitting ? 'newScan.starting' : 'newScan.start')}
-            </Button>
-          )}
         </div>
       </form>
     </div>

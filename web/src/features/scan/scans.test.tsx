@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AgentEvent, ScanView } from '../../api/scans';
+import type { ModelsView } from '../../api/settings';
 import { translate } from '../../i18n/catalogs';
 import { json, openStream, sse } from '../../test/fakeApi';
 import { getFakeApi, renderApp, resetPrefs, TEST_TOKEN } from '../../test/render';
 import { agentProgress, progressRatio } from './agents';
-import { apiErrorMessage, isNoManifest } from './apiErrors';
+import { apiErrorMessage, isNoManifest, isTargetError } from './apiErrors';
 import { ApiError } from '../../api/client';
 import { targetName } from './ActivityPage';
 
@@ -91,68 +92,134 @@ describe('dashboard with the API', () => {
   });
 });
 
-describe('new scan wizard', () => {
+const models = (view: Partial<ModelsView>) => () =>
+  json({ configured: true, valid: true, models: {}, agents: {}, cooldown_seconds: 0, ...view });
+const localModel = { provider: 'ollama', model: 'llama3', key_configured: false };
+const cloudModel = { provider: 'anthropic', model: 'claude', key_env: 'ANTHROPIC_API_KEY', key_configured: true };
+const targetInput = () => screen.getByLabelText('Carpeta del proyecto') as HTMLInputElement;
+const modelBox = () => screen.getByRole('checkbox', { name: 'Usar modelo configurado' }) as HTMLInputElement;
+
+describe('new scan form', () => {
   beforeEach(resetPrefs);
   afterEach(cleanup);
 
-  it('needs a target, then does not advance without authorization', () => {
+  it('shows every field and the start button on one screen', async () => {
+    getFakeApi().on('GET', /^\/api\/settings\/models$/, models({ models: { local: localModel } }));
     renderApp('/scans/new');
-    const cont = button('Continuar') as HTMLButtonElement;
-    expect(cont.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Carpeta del proyecto'), { target: { value: 'C:\\lab\\shop' } });
-    expect(cont.disabled).toBe(false);
-    fireEvent.click(cont);
-
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Autorización');
+    expect(targetInput()).toBeTruthy();
+    expect(screen.getByLabelText('Alcance autorizado')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ })).toBeTruthy();
     expect(document.body.textContent).toContain('Ley N.º 30096');
-    const next = button('Continuar') as HTMLButtonElement;
-    expect(next.disabled).toBe(true);
-    fireEvent.click(next);
-    fireEvent.submit(next.closest('form')!);
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Autorización');
+    expect(button('Iniciar evaluación')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
+    await waitFor(() => expect(modelBox().disabled).toBe(false));
+    expect(modelBox().checked).toBe(false);
+  });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ }));
-    expect(next.disabled).toBe(false);
-    fireEvent.click(next);
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Análisis con IA');
+  it('asks for a target, then for authorization, without posting', async () => {
+    renderApp('/scans/new');
+    fireEvent.click(button('Iniciar evaluación'));
+    const target = targetInput();
+    await waitFor(() => expect(document.activeElement).toBe(target));
+    expect(target.getAttribute('aria-invalid')).toBe('true');
+    const described = (target.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent);
+    expect(described).toContain('Escribe la ruta de la carpeta del proyecto.');
+
+    fireEvent.change(target, { target: { value: 'C:\\lab\\shop' } });
+    expect(target.getAttribute('aria-invalid')).toBeNull();
+    fireEvent.click(button('Iniciar evaluación'));
+    const auth = screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ });
+    await waitFor(() => expect(document.activeElement).toBe(auth));
+    expect(document.getElementById(auth.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Marca la casilla para iniciar la evaluación.');
     expect(getFakeApi().requests.some((r) => r.method === 'POST')).toBe(false);
   });
 
-  it('warns that configured AI may send a summary to the cloud', () => {
+  it('disables the model option with a link to settings when no model is configured', async () => {
+    getFakeApi().on('GET', /^\/api\/settings\/models$/, models({ configured: false }));
     renderApp('/scans/new');
-    fireEvent.change(screen.getByLabelText('Carpeta del proyecto'), { target: { value: '/src/app' } });
-    fireEvent.click(button('Continuar'));
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(button('Continuar'));
+    const link = await screen.findByRole('link', { name: 'Ir a Ajustes' });
+    expect(link.getAttribute('href')).toBe('/settings');
+    expect(modelBox().disabled).toBe(true);
+    expect(document.getElementById(modelBox().getAttribute('aria-describedby') ?? '')?.textContent).toContain('No hay modelos configurados.');
+  });
+
+  it('warns about the cloud only for a cloud model', async () => {
+    const api = getFakeApi();
+    api.on('GET', /^\/api\/settings\/models$/, models({ models: { local: localModel } }));
+    renderApp('/scans/new');
+    await waitFor(() => expect(modelBox().disabled).toBe(false));
+    fireEvent.click(modelBox());
     expect(screen.queryByText(/resumen de los hallazgos sale/)).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: /Con IA configurada/ }));
+    cleanup();
+
+    api.on('GET', /^\/api\/settings\/models$/, models({ models: { local: localModel, cloud: cloudModel } }));
+    renderApp('/scans/new');
+    await waitFor(() => expect(modelBox().disabled).toBe(false));
+    expect(screen.queryByText(/resumen de los hallazgos sale/)).toBeNull();
+    fireEvent.click(modelBox());
     expect(screen.getByText(/resumen de los hallazgos sale/)).toBeTruthy();
+  });
+
+  it('sends the configured model when the option is ticked', async () => {
+    const api = getFakeApi();
+    api.on('GET', /^\/api\/settings\/models$/, models({ models: { local: localModel } }));
+    api.on('POST', /^\/api\/scans$/, () => json({ error: 'too many scans waiting; try again later' }, 503));
+    renderApp('/scans/new');
+    await waitFor(() => expect(modelBox().disabled).toBe(false));
+    fireEvent.change(targetInput(), { target: { value: '/src/app' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ }));
+    fireEvent.click(modelBox());
+    fireEvent.click(button('Iniciar evaluación'));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('Hay demasiadas evaluaciones en espera. Inténtalo más tarde.');
+    expect(api.requests.find((r) => r.method === 'POST')!.body).toMatchObject({ ai: 'config' });
   });
 
   it('lists the supported ecosystems in the target help', () => {
     renderApp('/scans/new');
-    const help = screen.getByRole('list', { name: 'Archivos que reconoce PiM en cada ecosistema' });
-    const items = within(help).getAllByRole('listitem').map((li) => li.textContent ?? '');
+    const help = screen.getByRole('list', { name: 'Archivos que reconoce PiM en cada ecosistema', hidden: true });
+    const items = within(help).getAllByRole('listitem', { hidden: true }).map((li) => li.textContent ?? '');
     expect(items.map((text) => text.split(':')[0])).toEqual(['Go', 'npm', 'Python', 'Java', 'Rust', 'PHP']);
     expect(items[4]).toContain('Cargo.lock');
-    expect(items[5]).toMatch(/composer\.lock.*«no evaluadas»/);
+    expect(items[5]).toMatch(/composer\.lock.*"no evaluadas"/);
   });
 
-  it('explains a missing manifest and links back to the help', async () => {
+  it('shows a missing manifest under the target, links to the help and focuses the field', async () => {
     getFakeApi().on('POST', /^\/api\/scans$/, () => json({ error: 'target has no recognized manifest' }, 400));
     renderApp('/scans/new');
-    fireEvent.change(screen.getByLabelText('Carpeta del proyecto'), { target: { value: '/tmp' } });
-    fireEvent.click(button('Continuar'));
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(button('Continuar'));
+    fireEvent.change(targetInput(), { target: { value: '/tmp' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ }));
     fireEvent.click(button('Iniciar evaluación'));
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('La carpeta no tiene ningún manifiesto reconocido. Elige la carpeta raíz del proyecto.');
-    expect(alert.textContent).not.toMatch(/go\.mod|package\.json/);
-    expect(heading()).toBe('Nueva evaluación');
-    fireEvent.click(within(alert).getByRole('button', { name: 'Ver qué archivos reconoce PiM' }));
-    expect(screen.getByRole('list', { name: 'Archivos que reconoce PiM en cada ecosistema' })).toBeTruthy();
-    expect((screen.getByLabelText('Carpeta del proyecto') as HTMLInputElement).value).toBe('/tmp');
+    const target = targetInput();
+    await waitFor(() => expect(document.activeElement).toBe(target));
+    expect(target.getAttribute('aria-invalid')).toBe('true');
+    const errorId = (target.getAttribute('aria-describedby') ?? '').split(' ')[0]!;
+    const error = document.getElementById(errorId)!;
+    expect(error.textContent).toContain('La carpeta no tiene ningún manifiesto reconocido.');
+    expect(error.textContent).toContain('package.json, go.mod, requirements.txt, poetry.lock, pom.xml, Cargo.toml, composer.json');
+    expect(error.textContent).toContain('una web estática sin dependencias no tiene nada que analizar');
+    expect(target.closest('.pim-field')!.contains(error)).toBe(true);
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    const details = target.closest('.pim-field')!.querySelector('details')!;
+    expect(details.open).toBe(false);
+    fireEvent.click(within(error).getByRole('button', { name: 'Ver qué archivos reconoce PiM' }));
+    expect(details.open).toBe(true);
+    expect(document.activeElement).toBe(details.querySelector('summary'));
+    expect(targetInput().value).toBe('/tmp');
+
+    fireEvent.change(targetInput(), { target: { value: '/src/app' } });
+    expect(document.getElementById(errorId)).toBeNull();
+  });
+
+  it('shows a missing path under the target too', async () => {
+    getFakeApi().on('POST', /^\/api\/scans$/, () => json({ error: 'target does not exist' }, 400));
+    renderApp('/scans/new');
+    fireEvent.change(targetInput(), { target: { value: '/nope' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ }));
+    fireEvent.click(button('Iniciar evaluación'));
+    await waitFor(() => expect(document.activeElement).toBe(targetInput()));
+    expect(targetInput().closest('.pim-field')!.textContent).toContain('La ruta no existe o no se puede usar.');
   });
 });
 
@@ -185,10 +252,8 @@ describe('scan flow', () => {
 
     renderApp('/scans/new');
     fireEvent.change(screen.getByLabelText('Carpeta del proyecto'), { target: { value: '  C:\\lab\\shop  ' } });
-    fireEvent.click(button('Continuar'));
     fireEvent.change(screen.getByLabelText('Alcance autorizado'), { target: { value: 'lab interno' } });
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(button('Continuar'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ }));
     fireEvent.click(button('Iniciar evaluación'));
 
     expect(await screen.findByRole('heading', { name: 'Evaluación completada' })).toBeTruthy();
@@ -276,12 +341,17 @@ describe('scan helpers', () => {
   it('translates known API errors and passes others through', () => {
     const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) => translate('en', key, vars);
     expect(apiErrorMessage(t, new ApiError('scan already finished', 409))).toBe('The scan had already finished.');
-    const noManifest = 'The folder has no recognized manifest. Pick the root folder of the project.';
+    const noManifest =
+      'The folder has no recognized manifest. PiM looks for package.json, go.mod, requirements.txt, poetry.lock, pom.xml, Cargo.toml, composer.json... Pick the root folder of the project; a static website with no dependencies has nothing to analyse.';
     expect(apiErrorMessage(t, new ApiError('target has no recognized manifest', 400))).toBe(noManifest);
     // v1.0 servers still send the old text.
     expect(apiErrorMessage(t, new ApiError('target has no go.mod or package.json', 400))).toBe(noManifest);
     expect(isNoManifest(new ApiError('target has no go.mod or package.json', 400))).toBe(true);
     expect(isNoManifest(new ApiError('target does not exist', 400))).toBe(false);
+    expect(isTargetError(new ApiError('target does not exist', 400))).toBe(true);
+    expect(isTargetError(new ApiError('target has no recognized manifest', 400))).toBe(true);
+    expect(isTargetError(new ApiError('scope is too long', 400))).toBe(false);
+    expect(isTargetError(new TypeError('Failed to fetch'))).toBe(false);
     expect(apiErrorMessage(t, new ApiError('something new', 400))).toBe('PiM answered with an error: something new');
     expect(apiErrorMessage(t, new TypeError('Failed to fetch'))).toMatch(/Could not reach PiM/);
   });

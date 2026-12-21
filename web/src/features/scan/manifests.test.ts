@@ -47,4 +47,12 @@ describe('manifests', () => {
       expect(catalogs.en[`newScan.eco.${eco}`], eco).toBeTruthy();
     }
   });
+
+  it('names only real manifests in the missing-manifest message', () => {
+    for (const lang of ['es', 'en'] as const) {
+      const named = catalogs[lang]['apiError.noManifest'].match(/[\w-]+\.(?:json|mod|txt|lock|xml|toml)\b/g) ?? [];
+      expect(named.length, lang).toBeGreaterThanOrEqual(7);
+      for (const name of named) expect(isManifestName(name), `${lang}: ${name}`).toBe(true);
+    }
+  });
 });

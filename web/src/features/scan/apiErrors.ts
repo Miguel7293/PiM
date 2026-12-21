@@ -32,6 +32,13 @@ export function isNoManifest(error: unknown): boolean {
   return error instanceof ApiError && known[error.message] === 'apiError.noManifest';
 }
 
+/** Whether error is about the target path, so the form shows it on that field. */
+export function isTargetError(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false;
+  const key = known[error.message];
+  return key === 'apiError.noManifest' || key === 'apiError.targetMissing';
+}
+
 export function apiErrorMessage(t: I18nValue['t'], error: unknown): string {
   if (error instanceof ApiError) return errorText(t, error.message);
   return t('apiError.network');

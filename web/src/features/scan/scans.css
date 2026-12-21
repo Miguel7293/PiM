@@ -1,4 +1,4 @@
-/* New scan wizard and live progress. Values come only from tokens.css. */
+/* New scan form and live progress. Values come only from tokens.css. */
 
 .pim-wizard {
   width: 100%;
@@ -9,74 +9,9 @@
   gap: var(--space-6);
 }
 
-.pim-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.pim-steps__item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-secondary);
-}
-
-.pim-steps__item--current {
-  border-color: var(--color-accent-bright);
-  color: var(--color-text);
-}
-
-.pim-steps__item--done {
-  color: var(--color-text);
-}
-
-.pim-steps__dot {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  background: var(--color-row-divider);
-  color: var(--color-text);
-}
-
-.pim-steps__item--current .pim-steps__dot {
-  background: var(--color-accent);
-  color: var(--color-accent-on);
-}
-
-.pim-steps__item--done .pim-steps__dot {
-  background: var(--status-supported-bg);
-  color: var(--status-supported-text);
-}
-
-.pim-wizard__panel {
+.pim-scan-form {
   padding: var(--space-6);
   gap: var(--space-5);
-}
-
-.pim-wizard__step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.pim-wizard__title {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
 }
 
 .pim-wizard__text {
@@ -85,15 +20,63 @@
   line-height: 1.6;
 }
 
-.pim-wizard__help {
-  margin: 0 0 var(--space-2);
+.pim-scan-form__ecosystems summary {
+  width: fit-content;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
 }
 
-.pim-wizard__ecosystems {
-  margin: 0;
+.pim-scan-form__ecosystems ul {
+  margin: var(--space-2) 0 0;
   padding-left: var(--space-5);
   display: grid;
   gap: var(--space-1);
+}
+
+.pim-scan-form__auth {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pim-scan-form__auth legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.pim-field__error {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--color-kev-text);
+}
+
+.pim-scan-form__model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pim-scan-form__model input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent-bright);
+}
+
+.pim-scan-form__model label {
+  cursor: pointer;
+}
+
+.pim-scan-form__model input:disabled + label {
+  cursor: default;
+  color: var(--color-text-secondary);
 }
 
 .pim-field {
@@ -143,52 +126,6 @@
   accent-color: var(--color-accent-bright);
 }
 
-.pim-choices {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-}
-
-.pim-choice {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 14px 14px 44px;
-  border-radius: var(--radius-lg);
-  border: 2px solid var(--color-border-strong);
-  background: var(--color-bg);
-  cursor: pointer;
-}
-
-.pim-choice:has(input:checked) {
-  border-color: var(--color-accent-bright);
-}
-
-.pim-choice input {
-  position: absolute;
-  top: 16px;
-  left: 14px;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--color-accent-bright);
-}
-
-.pim-choice__title {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-
-.pim-choice__desc {
-  font-size: var(--text-md);
-  color: var(--color-text-secondary);
-  line-height: 1.45;
-}
-
 .pim-warn,
 .pim-alert {
   padding: var(--space-3) 14px;
@@ -219,10 +156,10 @@
   cursor: pointer;
 }
 
-.pim-wizard__actions {
+.pim-scan-form__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);

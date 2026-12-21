@@ -25,17 +25,22 @@ test.describe('PiM en español', () => {
     await page.getByRole('main').getByRole('link', { name: es['nav.newScan'] }).click();
     await expect(page.getByRole('heading', { level: 1, name: es['scans.newTitle'] })).toBeVisible();
 
-    await page.getByRole('textbox', { name: es['newScan.targetLabel'] }).fill(juiceShop());
-    await snap(page, testInfo, 'nueva-evaluacion-objetivo');
-    await page.getByRole('button', { name: es['newScan.continue'] }).click();
+    // One screen: every field and the start button are there from the start.
+    const start = page.getByRole('button', { name: es['newScan.start'] });
+    await expect(start).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: es['newScan.useModel'] })).not.toBeChecked();
 
-    const continueButton = page.getByRole('button', { name: es['newScan.continue'] });
-    await expect(continueButton).toBeDisabled();
-    await page.getByRole('checkbox', { name: es['newScan.authConfirm'] }).check();
-    await snap(page, testInfo, 'nueva-evaluacion-autorizacion');
-    await continueButton.click();
+    const target = page.getByRole('textbox', { name: es['newScan.targetLabel'] });
+    await target.fill(juiceShop());
+    // Without authorization nothing is sent and the checkbox gets the focus.
+    await start.click();
+    const auth = page.getByRole('checkbox', { name: es['newScan.authConfirm'] });
+    await expect(auth).toBeFocused();
+    await expect(page).toHaveURL(/\/scans\/new$/);
 
-    await page.getByRole('button', { name: es['newScan.start'] }).click();
+    await auth.check();
+    await snap(page, testInfo, 'nueva-evaluacion');
+    await start.click();
     await expect(page).toHaveURL(/\/activity\/[0-9a-f]+$/);
 
     // Live progress: the bar, the agents and the event log from the stream.
