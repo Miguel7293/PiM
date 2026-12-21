@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import type { MirrorStatus } from '../../api/dashboard';
 import { Card } from '../../design/components/Card';
 import { useI18n } from '../../i18n/useI18n';
@@ -18,25 +17,27 @@ const freshnessKey = {
   bundled: 'dashboard.mirrorBundled',
 } as const;
 
+/** Each local database and how long ago it was downloaded. */
 export function MirrorsCard({ mirrors, now }: { mirrors: MirrorStatus[]; now: string }) {
   const { t } = useI18n();
   const f = useFormat();
   return (
-    <Card title={t('dashboard.mirrors')} action={<Link to="/settings">{t('dashboard.mirrorsUpdate')}</Link>}>
-      <ul className="pim-dash-list">
+    <Card title={t('dashboard.mirrors')}>
+      <ul className="pim-dash-mirrors">
         {mirrors.map((m) => {
           const state = freshness(m);
           const when = m.updated_at ? f.age(m.updated_at, now) : (m.version ?? '');
+          const description = mirrorDescription(t, m.id);
           return (
-            <li key={m.id} className="pim-dash-mirror">
-              <span className="pim-dash-mirror__text">
-                <span className="pim-dash-mirror__name">{mirrorName(t, m.id)}</span>
-                <span className="pim-dash-mirror__desc">{mirrorDescription(t, m.id)}</span>
-              </span>
-              <span className="pim-dash-mirror__age">
-                <span className={`pim-dash-dot pim-dash-dot--${state}`} aria-hidden="true" />
-                {state === 'stale' ? `${when} · ${t(freshnessKey[state])}` : when}
-                {state !== 'stale' && <span className="pim-visually-hidden">{` · ${t(freshnessKey[state])}`}</span>}
+            <li key={m.id} className="pim-dash-mirror" title={description || undefined}>
+              <span className="pim-dash-mirror__name">{mirrorName(t, m.id)}</span>
+              <span className={`pim-dash-mirror__age pim-dash-mirror__age--${state}`}>
+                {when}
+                {state === 'stale' ? (
+                  ` · ${t(freshnessKey[state])}`
+                ) : (
+                  <span className="pim-visually-hidden">{` · ${t(freshnessKey[state])}`}</span>
+                )}
               </span>
             </li>
           );

@@ -4,6 +4,7 @@ import * as api from '../../api/dashboard';
 import { renderApp, resetPrefs } from '../../test/render';
 import { formatters } from './format';
 import { riskLevel, stateName, tacticName } from './labels';
+import { cveAlias } from './PriorityCard';
 
 async function openDashboard() {
   renderApp('/');
@@ -17,78 +18,126 @@ describe('main dashboard', () => {
   beforeEach(resetPrefs);
   afterEach(cleanup);
 
-  it('shows the potential-findings notice and the latest scan', async () => {
+  it('shows the heading with target, last run and the potential-findings notice', async () => {
     await openDashboard();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Dashboard de evaluación');
+    const meta = document.querySelector('.pim-dash-head__meta')!;
+    expect(meta.textContent).toMatch(/^Objetivo \/src\/juice-shop · Última ejecución: .* \(1 min 12 s\)$/);
     expect(screen.getByRole('note').textContent).toMatch(/potenciales/);
     expect(screen.getByRole('link', { name: 'Ver informe completo' }).getAttribute('href')).toBe('/reports');
-    expect(screen.getByText(/^Última evaluación: .* · 1 min 12 s$/)).toBeTruthy();
   });
 
-  it('renders the risk ring and the five KPI tiles with sparklines', async () => {
+  it('shows the risk index with its level and the five KPI tiles', async () => {
     await openDashboard();
     const kpis = region('Indicadores');
-    expect(within(kpis).getByRole('img', { name: 'Puntuación de riesgo 78 de 100' })).toBeTruthy();
-    expect(kpis.textContent).toContain('Alto');
-    expect(kpis.textContent).toContain('▼ 9 desde el');
-    for (const [key, value] of [['critical', '2'], ['high', '5'], ['kev', '1'], ['fixable', '17'], ['unassessed', '3']]) {
+    // One image only: the risk index (the end-to-end test relies on it).
+    const risk = within(kpis).getByRole('img');
+    expect(risk.getAttribute('aria-label')).toMatch(/^Puntuación de riesgo 78 de 100, Alto\./);
+    expect(risk.textContent).toBe('Índice de riesgo78Alto');
+    const tiles: [string, string, string][] = [
+      ['critical', '2', 'Crítica'],
+      ['high', '5', 'Alta'],
+      ['kev', '1', 'CISA KEV'],
+      ['fixable', '17', '85 % de los hallazgos'],
+      ['unassessed', '3', 'versiones sin resolver'],
+    ];
+    for (const [key, value, note] of tiles) {
       const tile = screen.getByTestId(`kpi-${key}`);
       expect(tile.querySelector('.pim-kpi__value')?.textContent).toBe(value);
-      expect(tile.querySelector('.pim-sparkline')).toBeTruthy();
+      expect(tile.querySelector('.pim-dash-kpi__note')?.textContent).toBe(note);
     }
-    expect(screen.getByTestId('kpi-fixable').textContent).toContain('85 % de los hallazgos');
+    expect(screen.getByTestId('kpi-critical').querySelector('[title]')?.getAttribute('title')).toMatch(/Atiéndela primero/);
   });
 
   it('renders every section with the sample data', async () => {
     await openDashboard();
-    expect(within(region('Hallazgos por evaluación')).getAllByRole('img')).toHaveLength(8);
-    expect(within(region('Severidad vs. probabilidad')).getAllByRole('img')).toHaveLength(20);
-    expect(within(region('Severidad vs. probabilidad')).getByText('ATENDER YA')).toBeTruthy();
+    const history = region('Hallazgos por evaluación');
+    const bars = within(history).getAllByRole('img');
+    expect(bars).toHaveLength(8);
+    expect(history.querySelectorAll('.pim-dash-history__total')[7]?.textContent).toBe('20');
+    expect(history.querySelector('.pim-dash-history__row--latest')).toBe(bars[7]!.parentElement);
+
+    const scatter = region('Severidad vs. probabilidad');
+    expect(within(scatter).getAllByRole('img')).toHaveLength(20);
+    expect(within(scatter).getByText('ATENDER YA')).toBeTruthy();
+    expect(scatter.textContent).toContain('EPSS (X) · CVSS (Y)');
 
     const priority = region('Hallazgos prioritarios');
     expect(within(priority).getAllByRole('row')).toHaveLength(8);
     expect(priority.textContent).toContain('CVE-2015-9235');
     expect(priority.textContent).toContain('≥ 4.2.2');
     expect(priority.textContent).toContain('sin corrección');
-    expect(within(priority).getByRole('link', { name: 'Ver los 20' }).getAttribute('href')).toBe('/findings');
+    expect(priority.textContent).toContain('Con evidencia');
+    expect(within(priority).getByRole('link', { name: 'Ver los 20 hallazgos' }).getAttribute('href')).toBe('/findings');
 
     const path = region('Ruta de ataque principal');
     expect(within(path).getAllByRole('listitem')).toHaveLength(5);
     expect(path.textContent).toContain('T1190');
-    expect(path.textContent).toContain('jsonwebtoken 0.4.0 · CVE-2015-9235');
+    expect(path.textContent).toContain('jsonwebtoken@0.4.0');
     expect(path.textContent).not.toContain('state:');
+    expect(within(path).getByRole('link', { name: 'Abrir grafo completo (2 rutas)' }).getAttribute('href')).toBe('/paths');
 
+    // Only the six tactics with findings, in matrix order.
     const coverage = region('Cobertura MITRE ATT&CK');
-    expect(within(coverage).getAllByRole('listitem')).toHaveLength(15);
+    const tactics = within(coverage).getAllByRole('listitem');
+    expect(tactics.map((li) => li.querySelector('.pim-dash-tactic__id')?.textContent)).toEqual([
+      'TA0001', 'TA0002', 'TA0004', 'TA0006', 'TA0009', 'TA0040',
+    ]);
+    expect(tactics[0]!.getAttribute('aria-label')).toBe('Acceso inicial: 6 hallazgos');
     expect(coverage.textContent).toContain('8 de 15 tácticas revisadas');
-    expect(coverage.querySelectorAll('.pim-dash-tactic--off')).toHaveLength(7);
-    expect(coverage.querySelector('.pim-seq-4')?.textContent).toContain('TA0001');
 
-    expect(within(region('OWASP Top 10 (2021)')).getAllByRole('listitem')).toHaveLength(10);
+    // OWASP: categories with findings, most first.
+    const owasp = within(region('OWASP Top 10 (2021)')).getAllByRole('listitem');
+    expect(owasp.map((li) => li.querySelector('.pim-dash-owasp__code')?.textContent)).toEqual([
+      'A06', 'A03', 'A01', 'A07', 'A02', 'A08', 'A05',
+    ]);
+
+    const mirrors = region('Bases locales');
+    expect(within(mirrors).getAllByRole('listitem')).toHaveLength(5);
+    expect(mirrors.textContent).toContain('hace 2 horas');
+    expect(mirrors.textContent).toContain('desactualizada');
+
     expect(within(region('Componentes más afectados')).getAllByRole('img').length).toBeGreaterThan(0);
     expect(region('Agentes · última ejecución').textContent).toContain('1124 dependencias · 4 entradas');
     expect(within(region('Agentes · última ejecución')).getAllByRole('img', { name: 'Terminado' })).toHaveLength(6);
-    expect(region('Bases locales').textContent).toContain('desactualizada');
     const recent = region('Evaluaciones recientes');
     expect(within(recent).getAllByRole('row')).toHaveLength(5);
     expect(recent.textContent).toContain('Local (Ollama)');
     expect(recent.textContent).toContain('Fallida');
   });
 
+  it('shows no fabricated data from the design mock-up', async () => {
+    await openDashboard();
+    const main = screen.getByRole('main').textContent ?? '';
+    for (const made of ['Abierto', 'En revisión', '/tcp', '/rest/', 'v1.4']) expect(main).not.toContain(made);
+  });
+
   it('the history chart has a tooltip on hover and on keyboard focus', async () => {
     await openDashboard();
     const chart = region('Hallazgos por evaluación');
-    const columns = within(chart).getAllByRole('img');
-    fireEvent.mouseEnter(columns[0]!);
+    const bars = within(chart).getAllByRole('img');
+    fireEvent.mouseEnter(bars[0]!);
     expect(within(chart).getByRole('tooltip').textContent).toMatch(/26 hallazgos/);
-    fireEvent.mouseLeave(columns[0]!);
+    fireEvent.mouseLeave(bars[0]!);
     expect(within(chart).queryByRole('tooltip')).toBeNull();
 
-    const last = columns.at(-1)!;
+    const last = bars.at(-1)!;
     act(() => last.focus());
     expect(document.activeElement).toBe(last);
     const tip = within(chart).getByRole('tooltip');
     expect(tip.textContent).toMatch(/20 hallazgos/);
     expect(tip.textContent).toContain('Crítica');
+    expect(last.getAttribute('aria-describedby')).toBe(tip.id);
+    fireEvent.keyDown(last, { key: 'Escape' });
+    expect(within(chart).queryByRole('tooltip')).toBeNull();
+  });
+
+  it('the scatter chart has a tooltip on keyboard focus', async () => {
+    await openDashboard();
+    const chart = region('Severidad vs. probabilidad');
+    const point = within(chart).getAllByRole('img')[0]!;
+    act(() => point.focus());
+    expect(within(chart).getByRole('tooltip').textContent).toContain('CVSS');
   });
 
   it.each([
@@ -108,20 +157,28 @@ describe('main dashboard', () => {
     expect(within(card).queryByRole('table')).toBeNull();
   });
 
-  it('switching to English translates tactics, OWASP and path states', async () => {
+  it('the coverage table keeps every tactic, reviewed or not', async () => {
     await openDashboard();
-    expect(screen.getByText('Sigilo')).toBeTruthy();
-    expect(screen.getByText('Deterioro de defensas')).toBeTruthy();
+    const card = region('Cobertura MITRE ATT&CK');
+    fireEvent.click(within(card).getByRole('button', { name: 'Ver como tabla' }));
+    expect(within(within(card).getByRole('table')).getAllByRole('row')).toHaveLength(16);
+    expect(card.textContent).toContain('Sigilo');
+  });
+
+  it('switching to English translates the heading, tactics, OWASP and path states', async () => {
+    await openDashboard();
+    expect(screen.getByText('Acceso inicial')).toBeTruthy();
     expect(screen.getByText('Inyección')).toBeTruthy();
     expect(screen.getByText('Ejecución de código en el servidor')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Assessment dashboard');
     expect(screen.getByRole('region', { name: 'MITRE ATT&CK coverage' })).toBeTruthy();
-    expect(screen.getByText('Stealth')).toBeTruthy();
-    expect(screen.getByText('Defense Impairment')).toBeTruthy();
+    expect(screen.getByText('Initial Access')).toBeTruthy();
     expect(screen.getByText('Injection')).toBeTruthy();
     expect(screen.getByText('Code execution on the server')).toBeTruthy();
-    expect(screen.queryByText('Sigilo')).toBeNull();
+    expect(screen.getByRole('link', { name: 'View all 20 findings' })).toBeTruthy();
+    expect(screen.queryByText('Acceso inicial')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'View as table' })).toHaveLength(5);
   });
 
@@ -129,6 +186,14 @@ describe('main dashboard', () => {
     vi.spyOn(api, 'getDashboard').mockRejectedValue(new Error('down'));
     renderApp('/');
     expect(await screen.findByText('No se pudo cargar el dashboard.')).toBeTruthy();
+  });
+});
+
+describe('cveAlias', () => {
+  it('takes the CVE from the aliases only when vuln_id is not one', () => {
+    expect(cveAlias({ vuln_id: 'GHSA-5mrr-rgp6-x4gr', aliases: ['GHSA-x', 'CVE-2020-28496'] })).toBe('CVE-2020-28496');
+    expect(cveAlias({ vuln_id: 'CVE-2015-9235', aliases: ['CVE-2015-9235'] })).toBeUndefined();
+    expect(cveAlias({ vuln_id: 'GO-2024-1000' })).toBeUndefined();
   });
 });
 

@@ -2,15 +2,13 @@ import { Link, NavLink } from 'react-router-dom';
 import { useDashboard } from '../features/dashboard/useDashboard';
 import { useI18n } from '../i18n/useI18n';
 import { useProjects } from '../project/useProjects';
-import { Icon } from './icons';
-import { LogoMark, Wordmark } from './Logo';
+import { Wordmark } from './Logo';
 import { analysisNav, operationNav, type NavItem } from './routes';
 
 function NavEntry({ item, count }: { item: NavItem; count?: number }) {
   const { t } = useI18n();
   return (
     <NavLink to={item.path} end={item.path === '/'} className="pim-nav__item">
-      <Icon name={item.icon} />
       {t(item.label)}
       {count !== undefined && (
         <>
@@ -30,18 +28,18 @@ function FindingsNavEntry({ item, projectId }: { item: NavItem; projectId: strin
   return <NavEntry item={item} count={state.status === 'ready' ? state.data.findings_total : undefined} />;
 }
 
+// The API reports no product version, so the header shows only the
+// wordmark rather than a made-up number.
 export function Sidebar() {
   const { t } = useI18n();
   const projects = useProjects();
   return (
     <nav className="pim-sidebar" aria-label={t('nav.label')}>
-      <Link to="/" className="pim-logo" aria-label={t('app.home')}>
-        <LogoMark />
-        <span className="pim-logo__text">
+      <div className="pim-sidebar__head">
+        <Link to="/" className="pim-logo" aria-label={t('app.home')}>
           <Wordmark />
-          <span className="pim-logo__tagline">{t('app.tagline')}</span>
-        </span>
-      </Link>
+        </Link>
+      </div>
       <span className="pim-nav__section">{t('nav.analysis')}</span>
       {analysisNav.map((item) =>
         item.path === '/findings' && projects.status === 'ready' && projects.selected ? (
@@ -55,13 +53,10 @@ export function Sidebar() {
       {operationNav.map((item) => (
         <NavEntry key={item.path} item={item} />
       ))}
-      <div className="pim-local">
-        <span className="pim-local__title">
-          <span className="pim-local__dot" aria-hidden="true" />
-          {t('local.title')} · <span className="pim-mono">{t('local.address')}</span>
-        </span>
-        <span className="pim-local__description">{t('local.description')}</span>
-      </div>
+      <p className="pim-local" title={t('local.description')}>
+        {t('local.title')} · {t('local.address')}
+        <span className="pim-visually-hidden">. {t('local.description')}</span>
+      </p>
     </nav>
   );
 }

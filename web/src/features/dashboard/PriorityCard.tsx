@@ -7,6 +7,12 @@ import { Table, type Column } from '../../design/components/Table';
 import { useI18n } from '../../i18n/useI18n';
 import { useFormat } from './format';
 
+/** The CVE an advisory is also known as, when vuln_id is not one already. */
+export function cveAlias(finding: { vuln_id: string; aliases?: string[] }): string | undefined {
+  if (finding.vuln_id.startsWith('CVE-')) return undefined;
+  return finding.aliases?.find((a) => a.startsWith('CVE-'));
+}
+
 export function PriorityCard({ findings, total }: { findings: PriorityFinding[]; total: number }) {
   const { t } = useI18n();
   const f = useFormat();
@@ -21,29 +27,19 @@ export function PriorityCard({ findings, total }: { findings: PriorityFinding[];
     {
       key: 'vuln',
       header: t('table.vulnerability'),
-      render: (r) => (
-        <>
-          <span className="pim-dash-mono">{r.vuln_id}</span>
-          {r.score.kev && <span className="pim-kev">{t('table.kev')}</span>}
-        </>
-      ),
+      render: (r) => {
+        const cve = cveAlias(r);
+        return (
+          <span className="pim-dash-vuln">
+            <span className="pim-dash-mono pim-dash-vuln__id">{r.vuln_id}</span>
+            {cve && <span className="pim-dash-mono pim-dash-vuln__alias">{cve}</span>}
+            {r.score.kev && <span className="pim-kev">{t('table.kev')}</span>}
+          </span>
+        );
+      },
     },
     { key: 'cvss', header: t('table.cvss'), align: 'right', render: (r) => r.score.cvss?.toFixed(1) ?? '—' },
-    {
-      key: 'epss',
-      header: t('table.epss'),
-      render: (r) =>
-        r.score.epss === undefined ? (
-          '—'
-        ) : (
-          <span className="pim-dash-epss">
-            <span className="pim-dash-epss__track" aria-hidden="true">
-              <span className="pim-dash-epss__bar" style={{ width: `${Math.round(r.score.epss * 100)}%` }} />
-            </span>
-            {f.percent(r.score.epss)}
-          </span>
-        ),
-    },
+    { key: 'epss', header: t('table.epss'), align: 'right', render: (r) => (r.score.epss === undefined ? '—' : f.percent(r.score.epss)) },
     {
       key: 'fix',
       header: t('table.fix'),
@@ -60,7 +56,7 @@ export function PriorityCard({ findings, total }: { findings: PriorityFinding[];
   return (
     <Card
       title={title}
-      className="pim-dash--w3"
+      className="pim-dash-priority"
       action={<Link to="/findings">{t('dashboard.viewAllFindings', { count: total })}</Link>}
     >
       <Table caption={title} columns={columns} rows={findings} rowKey={(r) => r.id} />

@@ -24,21 +24,29 @@
 }
 
 .pim-sidebar {
-  flex: 1 1 190px;
+  flex: 0 1 200px;
   max-width: 100%;
   background: var(--color-sidebar);
   border-right: 1px solid var(--color-border);
-  padding: var(--space-3) var(--space-2);
+  padding: 0 var(--space-2) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.pim-logo {
+/* Same height as the top bar, so both borders line up. */
+.pim-sidebar__head {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 2px var(--space-2) var(--space-3);
+  min-height: 49px;
+  margin: 0 calc(-1 * var(--space-2)) var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pim-logo {
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
   color: var(--color-text-strong);
 }
@@ -59,7 +67,7 @@
 
 .pim-wordmark {
   font-weight: var(--weight-bold);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   letter-spacing: 0.01em;
 }
 
@@ -81,7 +89,7 @@
 }
 
 .pim-nav__section--spaced {
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
 }
 
 .pim-nav__item {
@@ -90,15 +98,11 @@
   gap: var(--space-2);
   padding: 0 var(--space-2);
   min-height: var(--nav-item-height);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   color: var(--color-text-nav);
   text-decoration: none;
-  font-size: var(--text-base);
-}
-
-.pim-nav__item svg {
-  flex: none;
-  color: var(--color-text-muted);
+  font-size: var(--text-md);
 }
 
 .pim-nav__item:hover {
@@ -108,13 +112,9 @@
 
 .pim-nav__item[aria-current='page'] {
   background: var(--color-nav-active);
-  box-shadow: inset 2px 0 0 var(--color-accent-bright);
+  border-color: var(--color-border-strong);
   color: var(--color-text-strong);
   font-weight: var(--weight-semibold);
-}
-
-.pim-nav__item[aria-current='page'] svg {
-  color: var(--color-text);
 }
 
 .pim-nav__count {
@@ -126,34 +126,12 @@
 }
 
 .pim-local {
-  margin-top: auto;
-  padding: var(--space-3) var(--space-2) 0;
+  margin: auto calc(-1 * var(--space-2)) 0;
+  padding: var(--space-3) var(--space-4) 0;
   border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pim-local__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-}
-
-.pim-local__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-ok);
-}
-
-.pim-local__description {
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  line-height: 1.4;
 }
 
 .pim-topbar {
@@ -161,13 +139,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-height: 49px;
   padding: var(--space-2) var(--space-6);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-topbar);
 }
 
 .pim-topbar__project {
-  margin-right: auto;
   min-width: 0;
 }
 
@@ -176,6 +154,12 @@
   flex-direction: row;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Project names and ecosystems are identifiers: monospace, as in the design. */
+.pim-topbar__project .pim-select__control {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 .pim-search {
@@ -190,6 +174,7 @@
   color: var(--color-text-muted);
   flex: 0 1 260px;
   min-width: 0;
+  margin-right: auto;
 }
 
 .pim-search:focus-within {

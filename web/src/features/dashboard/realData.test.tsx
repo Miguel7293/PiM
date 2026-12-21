@@ -70,8 +70,10 @@ describe('dashboard with real data', () => {
 
     const latest = within(card).getAllByRole('img').at(-1)!;
     expect(latest.getAttribute('aria-label')).toMatch(/61 hallazgos.*Desconocida 61/);
-    const bars = [...latest.parentElement!.querySelectorAll('rect[fill]')];
-    expect(bars.at(-1)?.getAttribute('fill')).toBe('var(--sev-unknown)');
+    const segments = [...latest.querySelectorAll('.pim-dash-history__seg')];
+    expect(segments.map((seg) => seg.getAttribute('data-severity'))).toEqual(['unknown']);
+    const earlier = [...within(card).getAllByRole('img')[0]!.querySelectorAll('.pim-dash-history__seg')];
+    expect(earlier.map((seg) => seg.getAttribute('data-severity'))).toEqual(['critical', 'high', 'medium', 'low']);
 
     act(() => latest.focus());
     const tip = within(card).getByRole('tooltip');
@@ -109,11 +111,13 @@ describe('dashboard with real data', () => {
 
   it('prints the documented risk bands in Spanish and English', async () => {
     await openDashboard();
-    expect(screen.getByTestId('risk-scale').textContent).toBe(
+    // The scale is the risk index's tooltip and part of its accessible name.
+    const scale = (text: string | null) => text?.match(/(Escala|Scale): .*$/)?.[0];
+    expect(scale(screen.getByTestId('risk').getAttribute('title'))).toBe(
       'Escala: 0–39 Bajo · 40–69 Medio · 70–89 Alto · 90–100 Crítico',
     );
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
-    expect(screen.getByTestId('risk-scale').textContent).toBe(
+    expect(scale(screen.getByTestId('risk').getAttribute('aria-label'))).toBe(
       'Scale: 0–39 Low · 40–69 Medium · 70–89 High · 90–100 Critical',
     );
   });

@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom';
 import { buttonClass } from '../design/components/Button';
 import { Card } from '../design/components/Card';
 import { EmptyState } from '../design/components/EmptyState';
-import { Notice } from '../design/components/Notice';
 import { Dashboard } from '../features/dashboard/Dashboard';
-import { useFormat } from '../features/dashboard/format';
 import { useDashboard } from '../features/dashboard/useDashboard';
 import { useI18n } from '../i18n/useI18n';
 import { useProjects } from '../project/useProjects';
@@ -46,26 +44,19 @@ export function DashboardPage() {
       </>
     );
   }
-  return <ProjectDashboard key={projects.selected} projectId={projects.selected} />;
+  const project = projects.projects.find((p) => p.id === projects.selected);
+  return <ProjectDashboard key={projects.selected} projectId={projects.selected} target={project?.path || undefined} />;
 }
 
-function ProjectDashboard({ projectId }: { projectId: string }) {
+function ProjectDashboard({ projectId, target }: { projectId: string; target?: string }) {
   const { t } = useI18n();
-  const f = useFormat();
   const state = useDashboard(projectId);
 
-  const subtitle =
-    state.status === 'ready'
-      ? t('dashboard.lastScan', {
-          date: f.dateTime(state.data.latest_scan.started_at),
-          duration: f.duration(state.data.latest_scan.duration_ms),
-        })
-      : t('dashboard.subtitle');
-
+  // The ready dashboard draws its own heading, next to the risk index.
+  if (state.status === 'ready') return <Dashboard data={state.data} target={target} />;
   return (
     <>
-      <PageHeader title={t('dashboard.title')} subtitle={subtitle} />
-      <Notice action={<Link to="/reports">{t('dashboard.fullReport')}</Link>} />
+      <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
       {state.status === 'loading' && (
         <p className="pim-note" role="status">
           {t('common.loading')}
@@ -87,7 +78,6 @@ function ProjectDashboard({ projectId }: { projectId: string }) {
       {state.status === 'error' && (
         <EmptyState title={t('dashboard.loadError')} description={t('dashboard.loadErrorHint')} />
       )}
-      {state.status === 'ready' && <Dashboard data={state.data} />}
     </>
   );
 }

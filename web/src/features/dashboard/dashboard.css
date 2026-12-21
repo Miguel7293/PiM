@@ -1,72 +1,151 @@
 /* Main dashboard. Values come only from tokens.css and the chart tokens. */
 
-.pim-dash-row {
+.pim-dash {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Columns of equal width that wrap to fewer per line before they get too
+   narrow, so the page holds at 1024 px without scrolling sideways. */
+.pim-dash-grid {
+  display: grid;
   gap: var(--space-5) var(--space-8);
+  align-items: start;
 }
 
-.pim-dash-row > .pim-card {
-  flex: 1 1 300px;
+.pim-dash-grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
 }
 
-.pim-dash-row > .pim-dash--w2 {
-  flex: 2 1 520px;
-}
-
-.pim-dash-row > .pim-dash--w3 {
-  flex: 3 1 620px;
-}
-
-.pim-dash-row > .pim-dash--n2 {
-  flex: 2 1 340px;
+.pim-dash-grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-5) var(--space-6);
 }
 
 .pim-dash-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
 }
 
-/* The one framed block of the dashboard: the tiles share a border and are
-   split by 1px lines (the gap shows the frame colour). Tiles grow to fill
-   every wrapped line, so no empty cell shows the frame colour. */
-.pim-dash-kpis {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-border);
-  overflow: hidden;
+.pim-dash-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
-/* Doubled class: beats .pim-kpi whatever order the stylesheets load in. */
-.pim-kpi.pim-dash-risk {
-  flex: 2.4 1 380px;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--space-3);
+.pim-dash-footnote {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.45;
 }
 
-.pim-dash-risk__text {
+.pim-dash-more {
+  font-size: var(--text-md);
+}
+
+/* Heading line: title and target on the left, risk index on the right. */
+.pim-dash-overview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
+}
+
+.pim-dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+
+.pim-dash-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.pim-dash-risk__level {
+.pim-dash-head__title {
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
   color: var(--color-text-strong);
 }
 
-.pim-dash-help {
+.pim-dash-head__meta {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pim-dash-head__target {
+  color: var(--color-text);
+  white-space: normal;
+}
+
+.pim-dash-risk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pim-dash-risk__label {
+  font-size: var(--text-md);
+  color: var(--color-link);
+}
+
+.pim-dash-risk__value {
+  font-size: var(--text-kpi);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-strong);
+}
+
+.pim-dash-risk__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+/* Five separate tiles on one line at 1280 px; they wrap below that. */
+.pim-dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.pim-kpi.pim-dash-kpi {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pim-dash-kpi__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.pim-dash-kpi__note {
+  margin-left: auto;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  line-height: 1.35;
+  text-align: right;
 }
 
 .pim-dash-swatch--dashed {
@@ -74,37 +153,83 @@
   border: 1px dashed var(--color-text-muted);
 }
 
-.pim-dash-mono {
+/* The shared scatter keeps its aspect ratio; capping its width keeps it as
+   short as the history chart beside it. Tooltips are placed relative to
+   this box, so they stay on their points. */
+.pim-dash-scatter .pim-chart {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.pim-dash-axes {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* History: one stacked bar per scan, date before it and total after it. */
+.pim-dash-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.pim-dash-history__row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-dash-history__row--latest {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.pim-dash-history__date {
   font-family: var(--font-mono);
-  font-size: var(--text-md);
   white-space: nowrap;
 }
 
-.pim-dash-num {
-  font-variant-numeric: tabular-nums;
-}
-
-.pim-dash-epss {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-soft);
-}
-
-.pim-dash-epss__track {
-  flex: none;
-  width: 40px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--color-border);
-  overflow: hidden;
-}
-
-.pim-dash-epss__bar {
+.pim-dash-history__track {
   display: block;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  cursor: default;
+}
+
+.pim-dash-history__bar {
+  display: flex;
+  gap: 1px;
   height: 100%;
-  background: var(--sev-low);
+}
+
+.pim-dash-history__seg {
+  flex: 0 1 0;
+  min-width: 2px;
+}
+
+.pim-dash-history__total {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pim-dash-vuln {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+}
+
+.pim-dash-vuln__id {
+  color: var(--color-link);
+}
+
+.pim-dash-vuln__alias {
+  color: var(--color-text-secondary);
 }
 
 .pim-dash-fix {
@@ -119,101 +244,76 @@
   color: var(--color-text-secondary);
 }
 
+/* Attack path: one step per line, technique at the end of the line. */
 .pim-dash-path {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 var(--space-3);
   list-style: none;
+  border-left: 2px solid var(--color-border-strong);
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
 }
 
 .pim-dash-path__step {
   display: flex;
-  gap: var(--space-3);
-}
-
-.pim-dash-path__rail {
-  flex: none;
-  width: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.pim-dash-path__dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 5px;
-  border-radius: 50%;
-  border: 2px solid;
-  background: var(--color-bg);
-}
-
-.pim-dash-path__line {
-  flex: 1;
-  width: 1px;
-  min-height: 20px;
-  background: var(--color-border-strong);
-}
-
-.pim-dash-path__body {
-  display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding-bottom: var(--space-2);
+}
+
+.pim-dash-path__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
 }
 
 .pim-dash-path__state {
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.pim-dash-path__tech {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-link);
 }
 
 .pim-dash-path__via {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.pim-dash-path__tech {
-  margin-left: auto;
-  flex: none;
-  padding-top: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-soft);
-}
-
-.pim-dash-coverage {
-  overflow-x: auto;
-}
-
+/* ATT&CK: a small box per tactic with findings. */
 .pim-dash-tactics {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .pim-dash-tactic {
-  min-height: 60px;
   padding: 6px var(--space-2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  background: var(--color-surface);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-
-.pim-dash-tactic--off {
-  border: 1px dashed var(--color-border-strong);
 }
 
 .pim-dash-tactic__name {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   line-height: 1.25;
+  color: var(--color-text-strong);
 }
 
 .pim-dash-tactic__meta {
@@ -227,22 +327,106 @@
 .pim-dash-tactic__id {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  opacity: 0.85;
+  color: var(--color-text-secondary);
 }
 
 .pim-dash-tactic__count {
-  font-size: var(--text-lg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
-.pim-dash-legend-row {
+/* OWASP: code, name and count on one line, the bar under them. */
+.pim-dash-owasp {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pim-dash-owasp__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pim-dash-owasp__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   font-size: var(--text-sm);
+  min-width: 0;
+}
+
+.pim-dash-owasp__code {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.pim-dash-owasp__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--color-text-secondary);
+}
+
+.pim-dash-owasp__value {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-soft);
+}
+
+.pim-dash-owasp__track {
+  display: block;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--color-border);
+}
+
+.pim-dash-owasp__bar {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+/* Local databases: name and age on one line each, split by thin rules. */
+.pim-dash-mirrors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.pim-dash-mirror {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-row-divider);
+  font-size: var(--text-sm);
+}
+
+.pim-dash-mirror__name {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+  min-width: 0;
+}
+
+.pim-dash-mirror__age {
+  color: var(--color-text-soft);
+  text-align: right;
+}
+
+.pim-dash-mirror__age--stale {
+  color: var(--status-candidate-text);
 }
 
 .pim-dash-list {
@@ -301,8 +485,7 @@
   font-weight: var(--weight-semibold);
 }
 
-.pim-dash-agent__summary,
-.pim-dash-mirror__desc {
+.pim-dash-agent__summary {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   overflow: hidden;
@@ -314,61 +497,6 @@
   font-size: var(--text-sm);
   color: var(--color-text-soft);
   font-variant-numeric: tabular-nums;
-}
-
-.pim-dash-mirror {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--text-md);
-}
-
-.pim-dash-mirror__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.pim-dash-mirror__name {
-  font-weight: var(--weight-semibold);
-}
-
-.pim-dash-mirror__age {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-sm);
-  color: var(--color-text-soft);
-  white-space: nowrap;
-}
-
-.pim-dash-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.pim-dash-dot--fresh {
-  background: var(--color-ok);
-}
-
-.pim-dash-dot--stale {
-  background: var(--sev-medium);
-}
-
-.pim-dash-dot--bundled {
-  background: var(--sev-unknown);
-}
-
-.pim-dash-footnote {
-  margin: 0;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-row-divider);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.45;
 }
 
 .pim-dash-distribution {
@@ -409,8 +537,8 @@
 }
 
 @media (max-width: 640px) {
-  .pim-dash-row > .pim-card,
-  .pim-dash-kpis > * {
-    flex-basis: 100%;
+  .pim-dash-grid--2,
+  .pim-dash-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

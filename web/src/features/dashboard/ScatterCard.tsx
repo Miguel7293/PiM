@@ -47,7 +47,7 @@ export function ScatterCard({ points }: { points: RiskPoint[] }) {
   );
 
   return (
-    <ChartCard title={title} table={table}>
+    <ChartCard title={title} className="pim-dash-scatter" extra={<span className="pim-dash-axes">{t('dashboard.scatter.axes')}</span>} table={table}>
       <ScatterChart
         label={t('dashboard.scatter.aria')}
         xTitle={t('dashboard.scatter.x')}

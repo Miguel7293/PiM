@@ -20,6 +20,7 @@ export function Topbar() {
         {projects.length > 0 ? (
           <Select
             label={t('topbar.project')}
+            hideLabel
             value={selected}
             onChange={select}
             options={projects.map((p) => ({ value: p.id, label: p.ecosystem ? `${p.name} · ${p.ecosystem}` : p.name }))}
@@ -59,7 +60,6 @@ export function Topbar() {
         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
       </button>
       <Link to="/scans/new" className={buttonClass('primary')}>
-        <Icon name="plus" size={15} />
         {t('topbar.newScan')}
       </Link>
     </header>

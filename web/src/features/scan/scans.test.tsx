@@ -276,7 +276,7 @@ describe('scan flow', () => {
     }
 
     fireEvent.click(button('Ver en el dashboard'));
-    expect(heading()).toBe('Dashboard');
+    expect(heading()).toBe('Dashboard de evaluación');
     for (const r of api.requests) expect(r.headers.get('Authorization')).toBe(`Bearer ${TEST_TOKEN}`);
   });
 
