@@ -86,6 +86,10 @@ CREATE TABLE scans (
 );
 CREATE INDEX scans_created ON scans(created_at);
 CREATE INDEX scans_project ON scans(project_id,created_at);
+`, `
+-- Packagist and crates.io names are case-insensitive; see canonicalPackageName.
+-- affected_package_lookup(ecosystem,package) keeps the lookup indexed.
+UPDATE affected_packages SET package=lower(package) WHERE ecosystem IN ('Packagist','crates.io') AND package<>lower(package);
 `}
 
 func (s *SQLiteStore) migrate() error {

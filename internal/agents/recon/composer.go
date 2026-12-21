@@ -31,7 +31,8 @@ type composerLockPackage struct {
 
 // scanComposer reads composer.json for the component name and the sibling
 // composer.lock for exact versions. Without a lockfile the declared
-// constraints are kept as versions, which osint reports as gaps.
+// constraints are kept as versions, which osint reports as gaps. Package
+// names are lower-cased, as Composer compares them case-insensitively.
 func scanComposer(_ context.Context, root *os.Root, data []byte) (project, error) {
 	var m composerManifest
 	if err := json.Unmarshal(data, &m); err != nil {
@@ -59,22 +60,18 @@ func scanComposer(_ context.Context, root *os.Root, data []byte) (project, error
 	if p.deps, err = parseComposerLock(lock); err != nil {
 		return p, fmt.Errorf("lockfile %q: %w", lockPath, err)
 	}
+	direct := make(map[string]bool, len(m.Require)+len(m.RequireDev))
+	for _, reqs := range []map[string]string{m.Require, m.RequireDev} {
+		for name := range reqs {
+			direct[strings.ToLower(strings.TrimSpace(name))] = true
+		}
+	}
 	for i := range p.deps {
-		name := strings.ToLower(p.deps[i].name)
-		if !hasKeyFold(m.Require, name) && !hasKeyFold(m.RequireDev, name) {
+		if !direct[p.deps[i].name] {
 			p.deps[i].attrs["indirect"] = "true"
 		}
 	}
 	return p, nil
-}
-
-func hasKeyFold(m map[string]string, lower string) bool {
-	for k := range m {
-		if strings.ToLower(k) == lower {
-			return true
-		}
-	}
-	return false
 }
 
 // composerPlatformPackage reports requirements on PHP itself, extensions and
@@ -89,6 +86,7 @@ func composerPlatformPackage(name string) bool {
 }
 
 func composerConstraints(m composerManifest) ([]dependency, error) {
+	prod := map[string]string{}
 	var deps []dependency
 	for _, group := range []struct {
 		reqs  map[string]string
@@ -99,15 +97,18 @@ func composerConstraints(m composerManifest) ([]dependency, error) {
 			names = append(names, name)
 		}
 		sort.Strings(names)
-		for _, name := range names {
-			constraint := strings.TrimSpace(group.reqs[name])
-			if strings.TrimSpace(name) == "" || constraint == "" {
-				return nil, fmt.Errorf("composer.json: invalid requirement %q", name)
+		for _, raw := range names {
+			constraint := strings.TrimSpace(group.reqs[raw])
+			name := strings.ToLower(strings.TrimSpace(raw))
+			if name == "" || constraint == "" {
+				return nil, fmt.Errorf("composer.json: invalid requirement %q", raw)
 			}
 			if composerPlatformPackage(name) {
 				continue
 			}
-			if group.scope == "dev" && strings.TrimSpace(m.Require[name]) == constraint {
+			if group.scope == "prod" {
+				prod[name] = constraint
+			} else if prod[name] == constraint {
 				continue // already listed for production with the same constraint
 			}
 			deps = append(deps, dependency{name: name, version: constraint, attrs: map[string]string{
@@ -136,7 +137,9 @@ func parseComposerLock(data []byte) ([]dependency, error) {
 		scope string
 	}{{*lock.Packages, "prod"}, {lock.PackagesDev, "dev"}} {
 		for i, pkg := range group.pkgs {
-			name, version := strings.TrimSpace(pkg.Name), strings.TrimSpace(pkg.Version)
+			// Composer package names are case-insensitive; lower case is
+			// what Packagist serves and what the mirror stores.
+			name, version := strings.ToLower(strings.TrimSpace(pkg.Name)), strings.TrimSpace(pkg.Version)
 			if name == "" || version == "" {
 				return nil, fmt.Errorf("composer.lock: %s package %d has no name or version", group.scope, i+1)
 			}

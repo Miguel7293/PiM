@@ -115,7 +115,7 @@ func (s *SQLiteStore) Lookup(pkg Package, version string) ([]Vuln, error) {
 	} else if err != nil {
 		return nil, fmt.Errorf("read mirror metadata: %w", err)
 	}
-	rows, err := tx.Query(`SELECT v.payload,a.ranges,a.versions FROM affected_packages a JOIN vulns v ON v.source=a.source AND v.id=a.vuln_id WHERE a.source='OSV' AND a.ecosystem=? AND a.package=? ORDER BY v.id`, pkg.Ecosystem, pkg.Name)
+	rows, err := tx.Query(`SELECT v.payload,a.ranges,a.versions FROM affected_packages a JOIN vulns v ON v.source=a.source AND v.id=a.vuln_id WHERE a.source='OSV' AND a.ecosystem=? AND a.package=? ORDER BY v.id`, pkg.Ecosystem, canonicalPackageName(pkg.Ecosystem, pkg.Name))
 	if err != nil {
 		return nil, fmt.Errorf("query affected packages: %w", err)
 	}
@@ -146,6 +146,40 @@ func (s *SQLiteStore) Lookup(pkg Package, version string) ([]Vuln, error) {
 		return nil, fmt.Errorf("read mirror: %w", err)
 	}
 	return result, nil
+}
+
+// canonicalPackageName is the form affected_packages stores and Lookup
+// queries, so the lookup stays an exact match on affected_package_lookup.
+// Composer and crates.io package names are case-insensitive, yet OSV keeps
+// some advisories under mixed case ("WWBN/AVideo", "SurrealDB") while
+// composer.lock and Cargo.lock write them in lower case. Other ecosystems are
+// stored as OSV writes them: PyPI names already arrive in PEP 503 form, and
+// Go, npm and Maven names are case-sensitive.
+func canonicalPackageName(ecosystem, name string) string {
+	switch ecosystem {
+	case "Packagist", "crates.io":
+		return asciiLower(name)
+	}
+	return name
+}
+
+// SamePackage reports whether a and b name the same package under their
+// ecosystem's case rules. Advisory payloads keep the spelling OSV uses, so
+// compare them with this rather than with ==.
+func SamePackage(a, b Package) bool {
+	return a.Ecosystem == b.Ecosystem &&
+		canonicalPackageName(a.Ecosystem, a.Name) == canonicalPackageName(b.Ecosystem, b.Name)
+}
+
+// asciiLower matches SQLite's lower(), which migration 6 uses on stored rows;
+// Composer and crates.io names are ASCII, so nothing else needs folding.
+func asciiLower(s string) string {
+	return strings.Map(func(r rune) rune {
+		if 'A' <= r && r <= 'Z' {
+			return r + 'a' - 'A'
+		}
+		return r
+	}, s)
 }
 
 // ReplaceOSV consumes one record at a time in a single ecosystem transaction.
@@ -187,7 +221,7 @@ func (s *SQLiteStore) ReplaceOSV(ctx context.Context, ecosystem string, produce 
 			}
 			ranges, _ := json.Marshal(a.Ranges)
 			versions, _ := json.Marshal(a.Versions)
-			if _, err = tx.ExecContext(ctx, `INSERT INTO affected_packages(source,vuln_id,ecosystem,package,ranges,versions) VALUES('OSV',?,?,?,?,?)`, v.ID, ecosystem, a.Package.Name, string(ranges), string(versions)); err != nil {
+			if _, err = tx.ExecContext(ctx, `INSERT INTO affected_packages(source,vuln_id,ecosystem,package,ranges,versions) VALUES('OSV',?,?,?,?,?)`, v.ID, ecosystem, canonicalPackageName(ecosystem, a.Package.Name), string(ranges), string(versions)); err != nil {
 				return fmt.Errorf("store affected package: %w", err)
 			}
 		}

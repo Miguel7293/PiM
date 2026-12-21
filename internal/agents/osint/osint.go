@@ -112,7 +112,7 @@ func (a *Agent) Run(ctx context.Context, scan *orchestrator.Scan) error {
 func affectedSummary(affected []store.Affected, pkg store.Package) string {
 	var parts []string
 	for _, a := range affected {
-		if a.Package != pkg {
+		if !store.SamePackage(a.Package, pkg) {
 			continue
 		}
 		for _, version := range a.Versions {

@@ -70,7 +70,7 @@ func TestScanComposerWithoutLock(t *testing.T) {
 		}
 	}
 	want := []string{
-		"dependency:composer:Acme/Lib@1.0.0 prod",
+		"dependency:composer:acme/lib@1.0.0 prod",
 		"dependency:composer:monolog/monolog@^2.0 prod",
 		"dependency:composer:phpunit/phpunit@^9.5 dev",
 	}

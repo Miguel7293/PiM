@@ -1,6 +1,8 @@
 package recon_test
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -21,5 +23,22 @@ func TestComposerFixtureFindsKnownAdvisories(t *testing.T) {
 	wantGaps := []findings.Gap{{ComponentID: "dependency:composer:acme/internal@dev-main", Agent: "osint", Reason: "version is a range, not an exact version"}}
 	if !reflect.DeepEqual(gaps, wantGaps) {
 		t.Fatalf("gaps = %+v", gaps)
+	}
+}
+
+func TestComposerMatchesMixedCaseAdvisory(t *testing.T) {
+	dir := t.TempDir()
+	for name, content := range map[string]string{
+		"osv.json":      `[{"id": "GHSA-test-mixd-case", "affected": [{"package": {"ecosystem": "Packagist", "name": "Vendor/Pkg"}, "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "2.0.0"}]}]}]}]`,
+		"composer.json": `{"name": "acme/app", "require": {"Vendor/Pkg": "^1.0"}}`,
+		"composer.lock": `{"packages": [{"name": "vendor/pkg", "version": "1.2.0"}]}`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ids, gaps := scanFixture(t, dir, "Packagist")
+	if want := []string{"vendor/pkg@1.2.0 GHSA-test-mixd-case"}; !reflect.DeepEqual(ids, want) {
+		t.Fatalf("findings = %v, want %v (gaps %+v)", ids, want, gaps)
 	}
 }
