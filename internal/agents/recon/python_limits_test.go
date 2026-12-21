@@ -29,15 +29,24 @@ func minDuration(f func()) time.Duration {
 
 // requireLinear checks that doubling n does not quadruple the time, as a
 // quadratic parser would, and, without the race detector, that run(n)
-// finishes within limit.
+// finishes within limit. A busy machine can slow one of the two measurements,
+// so the ratio must be wrong in every attempt to fail.
 func requireLinear(t *testing.T, n int, limit time.Duration, run func(n int)) {
 	t.Helper()
-	small := minDuration(func() { run(n) })
-	large := minDuration(func() { run(2 * n) })
-	if !raceEnabled && small > limit {
-		t.Fatalf("n=%d took %v, want < %v", n, small, limit)
-	}
-	if large > 3*small+50*time.Millisecond {
+	const attempts = 4
+	for attempt := 1; ; attempt++ {
+		small := minDuration(func() { run(n) })
+		large := minDuration(func() { run(2 * n) })
+		slow := !raceEnabled && small > limit
+		if !slow && large <= 3*small+50*time.Millisecond {
+			return
+		}
+		if attempt < attempts {
+			continue
+		}
+		if slow {
+			t.Fatalf("n=%d took %v, want < %v", n, small, limit)
+		}
 		t.Fatalf("n=%d took %v but n=%d took %v: not linear", n, small, 2*n, large)
 	}
 }
