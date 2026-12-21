@@ -129,7 +129,7 @@ func TestHTMLContent(t *testing.T) {
 		`<span class="tag kev">KEV: sí, explotada activamente</span>`,
 		`<tr class="model-row"><td><span class="tag model">⚠ opinión del modelo</span> model</td>`,
 		`<dd class="mono">CVE-2022-41723, GHSA-vvpx-j8f3-3w6h</dd>`,
-		`<td class="mono nowrap">GO-2023-1571</td><td class="mono nowrap">CVE-2022-41723</td>`,
+		`<td class="mono pkg">golang.org/<wbr>x/<wbr>net<wbr>@v0.6.0</td><td class="mono nowrap">GO-2023-1571</td><td class="mono cve"><span class="nowrap">CVE-2022-41723</span></td>`,
 		`<th scope="row"><span class="sev sev-high">Alta</span></th><td class="num">2</td><td class="num">1</td>`,
 		"PiM registró <strong>5</strong> hallazgos potenciales (activos: 4; descartados por el verificador: 1)",
 		"vulnerabilidades explotadas activamente: <strong>1</strong>.",
@@ -137,9 +137,9 @@ func TestHTMLContent(t *testing.T) {
 		`<a href="https://attack.mitre.org/techniques/T1190/"`,
 		`<a href="https://attack.mitre.org/tactics/TA0001/"`,
 		"state:none → state:foothold → state:data",
-		"golang.org/x/net@v0.6.0 — GO-2023-1571",
+		"golang.org/<wbr>x/<wbr>net<wbr>@v0.6.0 — GO-2023-1571",
 		`<td class="mono">—</td><td class="mono">unknown-finding</td>`,
-		`<td class="mono">pkg:npm/express</td><td>osv</td><td>unresolvable version range ^4</td>`,
+		`<td class="mono">pkg:<wbr>npm/<wbr>express</td><td>osv</td><td>unresolvable version range ^4</td>`,
 	} {
 		indexOrFail(t, out, want)
 	}
@@ -199,6 +199,31 @@ func TestHTMLHeadingsInOrder(t *testing.T) {
 	}
 	if len(levels) == 0 || levels[0][1][0] != '1' || bytes.Count(out, []byte("<h1")) != 1 {
 		t.Error("report must start with a single h1")
+	}
+}
+
+func TestBreakable(t *testing.T) {
+	cases := map[string]string{
+		"jsonwebtoken@0.4.0":                         "jsonwebtoken<wbr>@0.4.0",
+		"@fastify/busboy@2.1.1":                      "@fastify/<wbr>busboy<wbr>@2.1.1",
+		"org.apache.logging.log4j:log4j-core@2.14.1": "org.apache.logging.log4j:<wbr>log4j-core<wbr>@2.14.1",
+		"<b>&x": "&lt;b&gt;&amp;x",
+		"":      "",
+	}
+	for in, want := range cases {
+		if got := string(breakable(in)); got != want {
+			t.Errorf("breakable(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestIDList(t *testing.T) {
+	got := idList("CVE-2021-44228, CVE-2021-45046")
+	if len(got) != 2 || got[0] != "CVE-2021-44228" || got[1] != "CVE-2021-45046" {
+		t.Fatalf("idList = %q", got)
+	}
+	if got := idList("—"); len(got) != 1 || got[0] != "—" {
+		t.Fatalf("idList(dash) = %q", got)
 	}
 }
 

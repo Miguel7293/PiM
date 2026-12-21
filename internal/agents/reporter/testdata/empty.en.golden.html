@@ -62,8 +62,8 @@ thead th { background: var(--sunken); color: var(--text-secondary); font-weight:
 tbody th { font-weight: 400; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 thead th, td.num, .nowrap { white-space: nowrap; }
-.overview td { overflow-wrap: normal; }
-.overview td.pkg { overflow-wrap: anywhere; }
+td.mono, td .mono { overflow-wrap: normal; word-break: normal; }
+.overview td.cve { width: 1%; }
 tfoot th, tfoot td { font-weight: 600; border-top: 1px solid var(--border-strong); border-bottom: none; }
 .sev { white-space: nowrap; }
 .sev::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; vertical-align: 1px; border-radius: 1px; }
@@ -116,6 +116,9 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   nav { display: none; }
   .box { overflow: visible; }
+  table { font-size: 8.5pt; }
+  thead th { font-size: 8pt; }
+  th, td { padding: 4px 6px; }
   h2, h3, h4, caption { break-after: avoid; page-break-after: avoid; }
   .finding header, .path .chain, tr { break-inside: avoid; page-break-inside: avoid; }
   a { text-decoration: none; }

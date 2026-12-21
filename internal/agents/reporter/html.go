@@ -26,8 +26,32 @@ type htmlCard struct {
 }
 
 var htmlTemplate = template.Must(template.New("report").Funcs(template.FuncMap{
-	"pair": func(v htmlView, f htmlFinding) htmlCard { return htmlCard{View: v, Finding: f} },
+	"pair":      func(v htmlView, f htmlFinding) htmlCard { return htmlCard{View: v, Finding: f} },
+	"breakable": breakable,
+	"idList":    idList,
 }).Parse(htmlSource))
+
+// breakable escapes a package reference and lets the browser wrap it only at
+// its separators: after ':' and '/' and before the '@' of the version. Without
+// these hints a long Maven coordinate either overflows the table or, with
+// overflow-wrap, is cut in the middle of a name.
+func breakable(s string) template.HTML {
+	var b strings.Builder
+	for i, r := range s {
+		if r == '@' && i > 0 {
+			b.WriteString("<wbr>")
+		}
+		b.WriteString(template.HTMLEscapeString(string(r)))
+		if r == ':' || r == '/' {
+			b.WriteString("<wbr>")
+		}
+	}
+	return template.HTML(b.String())
+}
+
+// idList splits a ", "-joined list of identifiers so each one can be kept on a
+// single line while the list still wraps between them.
+func idList(s string) []string { return strings.Split(s, ", ") }
 
 // Only well-formed ATT&CK identifiers become links, so third-party text can
 // never choose where a link points.

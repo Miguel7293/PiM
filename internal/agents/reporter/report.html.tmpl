@@ -62,8 +62,13 @@ thead th { background: var(--sunken); color: var(--text-secondary); font-weight:
 tbody th { font-weight: 400; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 thead th, td.num, .nowrap { white-space: nowrap; }
-.overview td { overflow-wrap: normal; }
-.overview td.pkg { overflow-wrap: anywhere; }
+{{/* Package refs, advisory IDs and techniques never break inside a name: they
+   wrap only at hyphens, spaces and the <wbr> hints breakable puts after ':'
+   and '/' and before '@'; prose cells take up the remaining width. */ -}}
+td.mono, td .mono { overflow-wrap: normal; word-break: normal; }
+{{/* A row with several CVEs would otherwise widen the column for every row and
+   squeeze the package names; it shrinks to one ID and the list wraps. */ -}}
+.overview td.cve { width: 1%; }
 tfoot th, tfoot td { font-weight: 600; border-top: 1px solid var(--border-strong); border-bottom: none; }
 .sev { white-space: nowrap; }
 .sev::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; vertical-align: 1px; border-radius: 1px; }
@@ -116,6 +121,9 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   nav { display: none; }
   .box { overflow: visible; }
+  table { font-size: 8.5pt; }
+  thead th { font-size: 8pt; }
+  th, td { padding: 4px 6px; }
   h2, h3, h4, caption { break-after: avoid; page-break-after: avoid; }
   .finding header, .path .chain, tr { break-inside: avoid; page-break-inside: avoid; }
   a { text-decoration: none; }
@@ -197,7 +205,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <thead><tr><th scope="col" class="num">#</th><th scope="col">{{.T.severity_col}}</th><th scope="col">{{.T.package_col}}</th><th scope="col">{{.T.id_col}}</th><th scope="col">{{.T.cve_col}}</th><th scope="col" class="num">{{.T.cvss}}</th><th scope="col" class="num">{{.T.epss}}</th><th scope="col">{{.T.kev}}</th><th scope="col">{{.T.status}}</th></tr></thead>
 <tbody>
 {{- range .Active}}
-<tr><td class="num"><a href="#{{.Anchor}}">{{.N}}</a></td><td><span class="sev {{.Severity.Class}}">{{.Severity.Label}}</span></td><td class="mono pkg">{{.Ref}}</td><td class="mono nowrap">{{.VulnID}}</td><td class="mono nowrap">{{.CVEs}}</td><td class="num">{{.Score}}</td><td class="num">{{.EPSS}}</td><td>{{if .KEV}}<span class="tag kev">{{$.T.yes}}</span>{{else}}{{$.T.no}}{{end}}</td><td class="nowrap">{{.Status}}</td></tr>
+<tr><td class="num"><a href="#{{.Anchor}}">{{.N}}</a></td><td><span class="sev {{.Severity.Class}}">{{.Severity.Label}}</span></td><td class="mono pkg">{{breakable .Ref}}</td><td class="mono nowrap">{{.VulnID}}</td><td class="mono cve">{{range $i, $id := idList .CVEs}}{{if $i}}, {{end}}<span class="nowrap">{{$id}}</span>{{end}}</td><td class="num">{{.Score}}</td><td class="num">{{.EPSS}}</td><td>{{if .KEV}}<span class="tag kev">{{$.T.yes}}</span>{{else}}{{$.T.no}}{{end}}</td><td class="nowrap">{{.Status}}</td></tr>
 {{- end}}
 </tbody>
 </table>
@@ -223,7 +231,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <thead><tr><th scope="col" class="num">{{$.T.step_col}}</th><th scope="col">{{$.T.states_col}}</th><th scope="col">{{$.T.technique}}</th><th scope="col">{{$.T.finding}}</th></tr></thead>
 <tbody>
 {{- range .Steps}}
-<tr><td class="num">{{.N}}</td><td class="mono">{{.From}} → {{.To}}</td><td class="mono">{{if .TechURL}}<a href="{{.TechURL}}" title="{{$.T.attack_link_for}} {{.Technique}}">{{.Technique}}</a>{{else}}{{.Technique}}{{end}}</td><td class="mono">{{.Finding}}</td></tr>
+<tr><td class="num">{{.N}}</td><td class="mono">{{.From}} → {{.To}}</td><td class="mono">{{if .TechURL}}<a href="{{.TechURL}}" title="{{$.T.attack_link_for}} {{.Technique}}">{{.Technique}}</a>{{else}}{{.Technique}}{{end}}</td><td class="mono">{{breakable .Finding}}</td></tr>
 {{- end}}
 </tbody>
 </table>
@@ -260,7 +268,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <thead><tr><th scope="col">{{.T.component_col}}</th><th scope="col">{{.T.agent_col}}</th><th scope="col">{{.T.reason_col}}</th></tr></thead>
 <tbody>
 {{- range .Gaps}}
-<tr><td class="mono">{{.ComponentID}}</td><td>{{.Agent}}</td><td>{{.Reason}}</td></tr>
+<tr><td class="mono">{{breakable .ComponentID}}</td><td>{{.Agent}}</td><td>{{.Reason}}</td></tr>
 {{- end}}
 </tbody>
 </table>
@@ -287,7 +295,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 </html>
 {{define "finding"}}{{$t := .View.T}}{{with .Finding}}<article class="finding" id="{{.Anchor}}" aria-labelledby="{{.Anchor}}-h">
 <header>
-<h3 id="{{.Anchor}}-h">{{.N}}. <span class="mono">{{.Ref}}</span> — <span class="mono">{{.VulnID}}</span></h3>
+<h3 id="{{.Anchor}}-h">{{.N}}. <span class="mono">{{breakable .Ref}}</span> — <span class="mono">{{.VulnID}}</span></h3>
 <div class="badges">
 <span class="sev {{.Severity.Class}}">{{.Severity.Label}}</span>
 {{- if .KEV}}
