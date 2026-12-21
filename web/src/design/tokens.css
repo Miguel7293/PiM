@@ -76,10 +76,10 @@
   --color-count-text: #f4b5da;
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
 
-  --sev-critical: #d24aa0;
-  --sev-high: #e0601a;
-  --sev-medium: #dfae1c;
-  --sev-low: #338ced;
+  --sev-critical: #e0464b;
+  --sev-high: #ee8a3c;
+  --sev-medium: #f7dc6f;
+  --sev-low: #6aa1f2;
   --sev-unknown: #64748b;
 
   --status-candidate-bg: #2a2310;
@@ -126,11 +126,12 @@
   --color-count-text: #8a1f62;
   --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.16);
 
-  /* Darkened steps of the dark palette: same hue order, >= 3:1 on white. */
-  --sev-critical: #b02d83;
-  --sev-high: #c2410c;
-  --sev-medium: #a87b06;
-  --sev-low: #1f6fd1;
+  /* Same hue order as dark. Medium is under 3:1 on white, which is why every
+     severity mark is always shown next to its text label. */
+  --sev-critical: #9b1c1c;
+  --sev-high: #e0640f;
+  --sev-medium: #dcae16;
+  --sev-low: #2f6bd0;
   --sev-unknown: #64748b;
 
   --status-candidate-bg: #fdf3d3;

@@ -11,8 +11,9 @@
   --text: #e6edf7; --text-strong: #f1f5f9; --text-secondary: #9aa8bf; --muted: #7c8ba5;
   --accent: #3b82f6; --link: #93c5fd;
   --kev-bg: #3b1a22; --kev-text: #ffc2c2; --model-bg: #2b2410; --model-text: #f5d77a;
-  --sev-critical: #d24aa0; --sev-high: #e0601a; --sev-medium: #dfae1c; --sev-low: #338ced;
+  --sev-critical: #e0464b; --sev-high: #ee8a3c; --sev-medium: #f7dc6f; --sev-low: #6aa1f2;
   --sev-none: #64748b; --sev-unknown: #94a3b8; --sev-on: #0b1120;
+  --sev-critical-on: #0b1120; --sev-low-on: #0b1120;
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -20,6 +21,8 @@
     --text: #0f172a; --text-strong: #0b1120; --text-secondary: #475569; --muted: #556378;
     --accent: #2563eb; --link: #1d4ed8;
     --kev-bg: #fde2e2; --kev-text: #8f1d1d; --model-bg: #fdf3d0; --model-text: #6b4d00;
+    --sev-critical: #9b1c1c; --sev-high: #e0640f; --sev-medium: #dcae16; --sev-low: #2f6bd0;
+    --sev-critical-on: #ffffff; --sev-low-on: #ffffff;
   }
 }
 * { box-sizing: border-box; }
@@ -58,12 +61,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tfoot th, tfoot td { font-weight: 700; border-bottom: none; }
 .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; border: 1px solid var(--border-strong); }
 .sev { color: var(--sev-on); border-color: transparent; }
-.sev-critical { background: var(--sev-critical); }
-.sev-high { background: var(--sev-high); }
-.sev-medium { background: var(--sev-medium); }
-.sev-low { background: var(--sev-low); }
-.sev-none { background: var(--sev-none); color: #ffffff; }
-.sev-unknown { background: var(--sev-unknown); }
+.sev.sev-critical { background: var(--sev-critical); color: var(--sev-critical-on); }
+.sev.sev-high { background: var(--sev-high); }
+.sev.sev-medium { background: var(--sev-medium); }
+.sev.sev-low { background: var(--sev-low); color: var(--sev-low-on); }
+.sev.sev-none { background: var(--sev-none); color: #ffffff; }
+.sev.sev-unknown { background: var(--sev-unknown); }
 .risk .badge { font-size: 1.1rem; padding: 4px 16px; align-self: flex-start; }
 .kev { background: var(--kev-bg); color: var(--kev-text); border-color: transparent; }
 .model { background: var(--model-bg); color: var(--model-text); border-color: transparent; }
@@ -103,6 +106,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
     --text: #000000; --text-strong: #000000; --text-secondary: #333333; --muted: #444444;
     --accent: #1d4ed8; --link: #1d4ed8;
     --kev-bg: #ffffff; --kev-text: #8f1d1d; --model-bg: #ffffff; --model-text: #6b4d00;
+    --sev-critical: #9b1c1c; --sev-high: #e0640f; --sev-medium: #dcae16; --sev-low: #2f6bd0;
+    --sev-critical-on: #ffffff; --sev-low-on: #ffffff;
   }
   html, body { background: #ffffff; color: #000000; }
   body { max-width: none; padding: 0; font-size: 11pt; }
