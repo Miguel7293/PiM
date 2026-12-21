@@ -25,6 +25,24 @@ export function isManifestName(name: string): boolean {
 export const ECOSYSTEMS = ['go', 'npm', 'python', 'java', 'rust', 'php'] as const;
 export type Ecosystem = (typeof ECOSYSTEMS)[number];
 
+export interface EcosystemFiles {
+  /** Files recon registers as manifests (a subset of MANIFEST_NAMES). */
+  manifests: readonly string[];
+  /** Lockfiles recon reads next to a manifest for exact versions. */
+  lockfiles: readonly string[];
+}
+
+// Python and Gradle lockfiles are manifests of their own; npm, Cargo and
+// Composer lockfiles are only read beside their manifest.
+export const ECOSYSTEM_FILES: Record<Ecosystem, EcosystemFiles> = {
+  go: { manifests: ['go.mod'], lockfiles: [] },
+  npm: { manifests: ['package.json'], lockfiles: ['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml'] },
+  python: { manifests: ['poetry.lock', 'uv.lock', 'Pipfile.lock', 'requirements.txt'], lockfiles: [] },
+  java: { manifests: ['gradle.lockfile', 'pom.xml'], lockfiles: [] },
+  rust: { manifests: ['Cargo.toml'], lockfiles: ['Cargo.lock'] },
+  php: { manifests: ['composer.json'], lockfiles: ['composer.lock'] },
+};
+
 type EcosystemNames = { label: string; registry?: string };
 
 const names: Record<Ecosystem, EcosystemNames> = {

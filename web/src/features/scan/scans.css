@@ -1,17 +1,149 @@
 /* New scan form and live progress. Values come only from tokens.css. */
 
-.pim-wizard {
+.pim-newscan {
   width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* One column; the reference panel moves beside the form from 1200 px. */
+.pim-newscan__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .pim-newscan__grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-8);
+  }
+}
+
+.pim-scan-form {
+  gap: var(--space-5);
+}
+
+.pim-newscan .pim-input {
+  min-height: var(--control-height);
+  font-size: var(--text-md);
+}
+
+.pim-newscan .pim-input--area {
+  min-height: 64px;
+  padding: 6px var(--space-3);
+}
+
+.pim-newscan__label {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.pim-newscan__recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.pim-newscan__recent ul {
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-row-divider);
+}
+
+.pim-newscan__recent li {
+  border-bottom: 1px solid var(--color-row-divider);
+}
+
+/* A row-wide button: it fills the field, it does not navigate. */
+.pim-newscan__recent-item {
+  display: block;
+  width: 100%;
+  padding: 6px var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font-size: var(--text-md);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.pim-newscan__recent-item:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-link-hover);
+}
+
+.pim-newscan__ref {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
 
-.pim-scan-form {
-  padding: var(--space-6);
-  gap: var(--space-5);
+/* Doubled class: outranks .pim-table, whatever order the sheets load in. */
+.pim-newscan__files.pim-newscan__files {
+  font-size: var(--text-md);
+}
+
+.pim-newscan__files.pim-newscan__files td,
+.pim-newscan__files.pim-newscan__files th[scope='row'] {
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.pim-newscan__files th[scope='row'] {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.pim-newscan__files td.pim-mono {
+  font-size: var(--text-sm);
+}
+
+.pim-newscan__filelist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+.pim-newscan__file {
+  white-space: nowrap;
+}
+
+.pim-newscan__phases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: phase;
+}
+
+.pim-newscan__phases li {
+  counter-increment: phase;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: var(--space-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-row-divider);
+}
+
+.pim-newscan__phases li::before {
+  content: counter(phase);
+  grid-row: span 2;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.pim-newscan__phase-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .pim-wizard__text {
@@ -20,19 +152,6 @@
   line-height: 1.6;
 }
 
-.pim-scan-form__ecosystems summary {
-  width: fit-content;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.pim-scan-form__ecosystems ul {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-5);
-  display: grid;
-  gap: var(--space-1);
-}
 
 .pim-scan-form__auth {
   margin: 0;

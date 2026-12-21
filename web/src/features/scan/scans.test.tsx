@@ -9,6 +9,7 @@ import { agentProgress, progressRatio } from './agents';
 import { apiErrorMessage, isNoManifest, isTargetError } from './apiErrors';
 import { ApiError } from '../../api/client';
 import { targetName } from './ActivityPage';
+import { recentTargets } from './NewScanPage';
 
 const scanId = '0123456789abcdef0123456789abcdef';
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
@@ -175,13 +176,39 @@ describe('new scan form', () => {
     expect(api.requests.find((r) => r.method === 'POST')!.body).toMatchObject({ ai: 'config' });
   });
 
-  it('lists the supported ecosystems in the target help', () => {
+  it('shows the recognized files and the five phases beside the form', () => {
     renderApp('/scans/new');
-    const help = screen.getByRole('list', { name: 'Archivos que reconoce PiM en cada ecosistema', hidden: true });
-    const items = within(help).getAllByRole('listitem', { hidden: true }).map((li) => li.textContent ?? '');
-    expect(items.map((text) => text.split(':')[0])).toEqual(['Go', 'npm', 'Python', 'Java', 'Rust', 'PHP']);
-    expect(items[4]).toContain('Cargo.lock');
-    expect(items[5]).toMatch(/composer\.lock.*"no evaluadas"/);
+    const table = screen.getByRole('table', { name: 'Archivos que reconoce PiM' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows.map((row) => within(row).getByRole('rowheader').textContent)).toEqual(['Go', 'npm', 'Python', 'Java', 'Rust', 'PHP']);
+    expect(rows[1]!.textContent).toContain('pnpm-lock.yaml');
+    expect(rows[4]!.textContent).toContain('Cargo.lock; sin él no se evalúa');
+    expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Ecosistema', 'Archivos', 'Precisión']);
+
+    const phases = within(screen.getByRole('region', { name: 'Qué hace PiM' })).getAllByRole('listitem');
+    expect(phases.map((li) => li.firstChild?.textContent)).toEqual(['Reconocimiento', 'OSINT / CVE', 'Priorización', 'Grafo de ataque', 'Verificador']);
+    expect(document.body.textContent).toContain('Los hallazgos son potenciales');
+  });
+
+  it('fills the folder from a recent scan without posting and focuses the field', async () => {
+    getFakeApi().on('GET', /^\/api\/scans$/, () =>
+      json({ scans: [scanView('completed', { target: '/src/shop' }), scanView('failed', { target: '/src/shop' }), scanView('completed', { target: 'C:\\lab\\api' })] }),
+    );
+    renderApp('/scans/new');
+    const recent = await screen.findByRole('list', { name: 'Evaluaciones recientes' });
+    const items = within(recent).getAllByRole('button');
+    expect(items.map((b) => b.textContent)).toEqual(['/src/shop', 'C:\\lab\\api']);
+    fireEvent.click(items[1]!);
+    await waitFor(() => expect(document.activeElement).toBe(targetInput()));
+    expect(targetInput().value).toBe('C:\\lab\\api');
+    expect(getFakeApi().requests.some((r) => r.method === 'POST')).toBe(false);
+    expect(getFakeApi().requests.some((r) => r.path === '/api/scans?limit=50' && r.method === 'GET')).toBe(true);
+  });
+
+  it('hides the recent scans when there are none', async () => {
+    renderApp('/scans/new');
+    await waitFor(() => expect(getFakeApi().requests.some((r) => r.path === '/api/scans?limit=50')).toBe(true));
+    expect(screen.queryByRole('list', { name: 'Evaluaciones recientes' })).toBeNull();
   });
 
   it('shows a missing manifest under the target, links to the help and focuses the field', async () => {
@@ -201,11 +228,8 @@ describe('new scan form', () => {
     expect(target.closest('.pim-field')!.contains(error)).toBe(true);
     expect(screen.queryByRole('alert')).toBeNull();
 
-    const details = target.closest('.pim-field')!.querySelector('details')!;
-    expect(details.open).toBe(false);
     fireEvent.click(within(error).getByRole('button', { name: 'Ver qué archivos reconoce PiM' }));
-    expect(details.open).toBe(true);
-    expect(document.activeElement).toBe(details.querySelector('summary'));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Archivos que reconoce PiM' }));
     expect(targetInput().value).toBe('/tmp');
 
     fireEvent.change(targetInput(), { target: { value: '/src/app' } });
@@ -317,6 +341,11 @@ describe('scan helpers', () => {
     expect(agents[1]!.message).toBe('consultando');
     expect(progressRatio(agents)).toBeCloseTo(2 / 6);
     expect(agentProgress([event('osint', 'started')], 'failed')[1]!.state).toBe('failed');
+  });
+
+  it('keeps each recent folder once, newest first', () => {
+    expect(recentTargets(['/a', ' /b ', '/a', '', '/c', '/d', '/e', '/f'])).toEqual(['/a', '/b', '/c', '/d', '/e']);
+    expect(recentTargets(['/a', '/b', '/c'], 2)).toEqual(['/a', '/b']);
   });
 
   it('names targets by their folder', () => {

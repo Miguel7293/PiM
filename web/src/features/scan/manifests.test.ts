@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalogs } from '../../i18n/catalogs';
-import { ECOSYSTEMS, ecosystemLabel, isManifestName, MANIFEST_NAMES, osvEcosystemLabel } from './manifests';
+import { ECOSYSTEM_FILES, ECOSYSTEMS, ecosystemLabel, isManifestName, MANIFEST_NAMES, osvEcosystemLabel } from './manifests';
 
 describe('manifests', () => {
   it('recognizes the manifests recon registers, not their lockfiles', () => {
@@ -41,11 +41,19 @@ describe('manifests', () => {
     expect(osvEcosystemLabel('Hex')).toBe('Hex');
   });
 
-  it('has a help line for every ecosystem in both languages', () => {
+  it('has a precision line for every ecosystem in both languages', () => {
     for (const eco of ECOSYSTEMS) {
-      expect(catalogs.es[`newScan.eco.${eco}`], eco).toBeTruthy();
-      expect(catalogs.en[`newScan.eco.${eco}`], eco).toBeTruthy();
+      expect(catalogs.es[`newScan.precision.${eco}`], eco).toBeTruthy();
+      expect(catalogs.en[`newScan.precision.${eco}`], eco).toBeTruthy();
     }
+  });
+
+  it('lists every registered manifest once in the files table, and lockfiles apart', () => {
+    const manifests = ECOSYSTEMS.flatMap((eco) => ECOSYSTEM_FILES[eco].manifests);
+    expect([...manifests].sort()).toEqual([...MANIFEST_NAMES].sort());
+    const lockfiles = ECOSYSTEMS.flatMap((eco) => ECOSYSTEM_FILES[eco].lockfiles);
+    expect(lockfiles).toEqual(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'Cargo.lock', 'composer.lock']);
+    for (const name of lockfiles) expect(isManifestName(name), name).toBe(false);
   });
 
   it('names only real manifests in the missing-manifest message', () => {
