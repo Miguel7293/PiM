@@ -110,6 +110,7 @@ type Finding struct {
 	Evidence    []Evidence  `json:"evidence"`
 	Status      Status      `json:"status"`
 	Agent       string      `json:"agent"`
+	Usage       *Usage      `json:"usage,omitempty"`
 }
 
 // NewID hashes an unambiguous pair into a stable 128-bit hexadecimal identifier.
@@ -149,6 +150,11 @@ func (f Finding) Validate() error {
 		case CWE, CAPEC, ATTACK, OWASP:
 		default:
 			return fmt.Errorf("finding: invalid framework %q", t.Framework)
+		}
+	}
+	if f.Usage != nil {
+		if err := f.Usage.Validate(); err != nil {
+			return fmt.Errorf("finding: %w", err)
 		}
 	}
 	return nil

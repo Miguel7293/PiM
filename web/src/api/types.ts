@@ -35,6 +35,27 @@ export interface Score {
   priority?: number;
 }
 
+/** findings.UsageState. 'not_found' does not mean "not vulnerable". */
+export type UsageState = 'function_used' | 'package_used' | 'via_dependency' | 'not_found' | 'unknown';
+
+/** findings.UsageLocation: file is relative to the target, separated by "/". */
+export interface UsageLocation {
+  file: string;
+  line: number;
+}
+
+/** findings.Usage: whether the project uses the vulnerable package or function. */
+export interface Usage {
+  state: UsageState;
+  function?: string;
+  via?: string;
+  locations?: UsageLocation[];
+  /** Locations found, present only when `locations` was cut. */
+  locations_total?: number;
+  /** Short stable code to translate, not a sentence. */
+  reason?: string;
+}
+
 export interface Finding {
   id: string;
   component_id: string;
@@ -50,6 +71,7 @@ export interface Finding {
   evidence: Evidence[];
   status: FindingStatus;
   agent: string;
+  usage?: Usage;
 }
 
 /** findings.Gap: a component an agent could not assess. */

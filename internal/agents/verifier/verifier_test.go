@@ -393,6 +393,48 @@ func TestPromptHasNoPathsOrFileContent(t *testing.T) {
 	}
 }
 
+func TestUsageStaysOutOfPromptAndStatus(t *testing.T) {
+	verify := func(u *findings.Usage) (string, findings.Finding) {
+		t.Helper()
+		f := finding(deep, findings.High)
+		f.Usage = u
+		m := &recorder{responses: []string{`{"verdict":"likely","reason":"x"}`}}
+		s := newScan(t, f)
+		if err := New(m).Run(context.Background(), s); err != nil {
+			t.Fatal(err)
+		}
+		if m.calls() != 1 {
+			t.Fatalf("calls = %d", m.calls())
+		}
+		return m.prompts[0], only(t, s)
+	}
+	basePrompt, base := verify(nil)
+	locations := []findings.UsageLocation{{File: "src/secretfile.js", Line: 48213}}
+	for _, u := range []findings.Usage{
+		{State: findings.FunctionUsed, Function: "secretFunction", Locations: locations},
+		{State: findings.PackageUsed, Locations: locations},
+		{State: findings.ViaDependency, Via: "secretvia", Locations: locations},
+		{State: findings.NotFound, Function: "secretFunction"},
+		{State: findings.UsageUnknown, Reason: "secret_reason"},
+	} {
+		prompt, got := verify(&u)
+		for _, bad := range []string{"secret", "48213"} {
+			if strings.Contains(prompt, bad) {
+				t.Errorf("%s: prompt contains %q:\n%s", u.State, bad, prompt)
+			}
+		}
+		if prompt != basePrompt {
+			t.Errorf("%s: usage changed the prompt:\n%s", u.State, prompt)
+		}
+		if got.Status != base.Status {
+			t.Errorf("%s: status = %s, want %s", u.State, got.Status, base.Status)
+		}
+		if got.Usage == nil || got.Usage.State != u.State {
+			t.Errorf("%s: verifier lost usage: %+v", u.State, got.Usage)
+		}
+	}
+}
+
 func TestUnknownIDs(t *testing.T) {
 	known := knownIDs("GHSA-aaaa-bbbb-cccc, cve-2024-1234, GO-2024-0001")
 	got := unknownIDs("CVE-2024-1234 ghsa-aaaa-bbbb-cccc go-2024-0001 CWE-79 RUSTSEC-2020-0001 PYSEC-2021-12", known)
