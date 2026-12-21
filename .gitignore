@@ -73,3 +73,7 @@ Thumbs.db
 
 # Build artifacts
 /dist/
+
+# ----- Código cuyo nombre coincide con reglas de arriba --------------
+!internal/api/scans/
+!internal/secrets/
