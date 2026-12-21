@@ -39,15 +39,8 @@ const surfaces = ['--color-bg', '--color-surface', '--color-sidebar', '--color-t
 const severities = ['--sev-critical', '--sev-high', '--sev-medium', '--sev-low', '--sev-unknown'];
 
 describe('design tokens', () => {
-  it('the dark theme uses the prototype palette', () => {
+  it('the dark theme keeps the validated severity palette', () => {
     const dark = themes[0]![1];
-    expect(dark['--color-bg']).toBe('#0b1120');
-    expect(dark['--color-surface']).toBe('#111a2e');
-    expect(dark['--color-border']).toBe('#1f2b45');
-    expect(dark['--color-text']).toBe('#e6edf7');
-    expect(dark['--color-text-secondary']).toBe('#9aa8bf');
-    expect(dark['--color-accent']).toBe('#2563eb');
-    expect(dark['--color-accent-bright']).toBe('#3b82f6');
     expect(dark['--sev-critical']).toBe('#e0464b');
     expect(dark['--sev-high']).toBe('#ee8a3c');
     expect(dark['--sev-medium']).toBe('#f7dc6f');

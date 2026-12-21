@@ -19,7 +19,7 @@
 .pim-settings__columns {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-5);
+  gap: var(--space-5) var(--space-8);
   align-items: flex-start;
 }
 
@@ -33,17 +33,14 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
 
 .pim-settings__item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-border);
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-row-divider);
 }
 
 .pim-settings__row {
@@ -73,7 +70,7 @@
 .pim-settings__hint {
   font-size: var(--text-md);
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 p.pim-settings__hint,
@@ -83,7 +80,7 @@ p.pim-settings__hint,
 
 .pim-settings__text {
   color: var(--color-text-soft);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .pim-settings__fields {
@@ -95,12 +92,12 @@ p.pim-settings__hint,
 .pim-settings__field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: var(--text-md);
 }
 
 .pim-settings__field > label {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
 }
 
 .pim-settings__field--narrow {
@@ -109,11 +106,11 @@ p.pim-settings__hint,
 
 .pim-settings__control {
   width: 100%;
-  min-height: 44px;
-  padding: 0 var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-base);
   box-sizing: border-box;
@@ -144,10 +141,11 @@ p.pim-settings__hint,
 
 .pim-settings__pill {
   display: inline-block;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
+  line-height: 18px;
   white-space: nowrap;
 }
 
@@ -173,8 +171,8 @@ p.pim-settings__hint,
 .pim-settings__issues,
 .pim-settings__confirm {
   margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-md);
   font-size: var(--text-md);
   line-height: 1.5;
 }
@@ -191,9 +189,11 @@ p.pim-settings__hint,
 }
 
 .pim-settings__info {
+  padding: 2px 0 2px var(--space-3);
+  border-radius: 0;
+  border-left: 2px solid var(--color-notice-border);
   background: var(--color-notice-bg);
-  border: 1px solid var(--color-notice-border);
-  color: var(--color-text);
+  color: var(--color-text-soft);
 }
 
 .pim-settings__warn,
@@ -228,24 +228,23 @@ p.pim-settings__hint,
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-row-divider);
 }
 
+/* Agent columns split by fine vertical rules instead of boxes. */
 .pim-settings__agents {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4) 0;
 }
 
 .pim-settings__agent {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+  border-left: 1px solid var(--color-row-divider);
 }
 
 .pim-settings__chain {
@@ -291,8 +290,8 @@ p.pim-settings__hint,
 }
 
 .pim-settings__bar {
-  height: 10px;
-  border-radius: var(--radius-pill);
+  height: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-row-divider);
   overflow: hidden;
 }
@@ -306,5 +305,5 @@ p.pim-settings__hint,
   margin: 0;
   padding-left: var(--space-5);
   font-size: var(--text-md);
-  line-height: 1.6;
+  line-height: 1.5;
 }

@@ -53,6 +53,7 @@ export function KpiRow({ data }: { data: DashboardData }) {
         <RingGauge
           value={kpis.risk.value}
           color={severityColor[level]}
+          size={64}
           label={t('dashboard.risk.aria', { score: kpis.risk.value })}
         />
         <div className="pim-dash-risk__text">
