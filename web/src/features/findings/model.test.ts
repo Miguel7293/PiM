@@ -8,7 +8,10 @@ import {
   filtersFromParams,
   findingsInPaths,
   fixedIn,
+  formatScore,
+  groupEvidence,
   groupTechniques,
+  packageVersion,
   relationOf,
   sortFindings,
   writeFilters,
@@ -160,5 +163,30 @@ describe('filters in the URL', () => {
   it('round-trips', () => {
     const filters = with_({ severity: 'high', kev: 'kev', framework: 'ATTACK', query: 'a b&c', showDismissed: true });
     expect(read(writeFilters(new URLSearchParams(), filters).toString())).toEqual(filters);
+  });
+});
+
+describe('display helpers', () => {
+  it('joins package and version', () => {
+    expect(packageVersion(jwt)).toBe('jsonwebtoken@0.4.0');
+    expect(packageVersion({ ...jwt, package: undefined, version: undefined })).toBe(jwt.component_id);
+  });
+
+  it('formats scores with fixed decimals and leaves absent ones out', () => {
+    expect(formatScore(0.7, 2)).toBe('0.70');
+    expect(formatScore(9.75, 1)).toBe('9.8');
+    expect(formatScore(undefined, 1)).toBeUndefined();
+  });
+
+  it('groups evidence by kind in a fixed order', () => {
+    const groups = groupEvidence(jwt.evidence);
+    expect(groups.map(([kind, list]) => [kind, list.length])).toEqual([
+      ['manifest', 1],
+      ['advisory', 1],
+      ['version_range', 2],
+      ['reachability', 1],
+      ['model', 1],
+    ]);
+    expect(groupEvidence([])).toEqual([]);
   });
 });

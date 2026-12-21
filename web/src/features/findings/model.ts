@@ -2,7 +2,17 @@
 // what the detail derives from a scan result. Kept free of React so the
 // rules can be tested on their own.
 import type { CountedSeverity } from '../../api/dashboard';
-import type { AttackPath, Finding, FindingStatus, Framework, Graph, Severity, Technique } from '../../api/types';
+import type {
+  AttackPath,
+  Evidence,
+  EvidenceKind,
+  Finding,
+  FindingStatus,
+  Framework,
+  Graph,
+  Severity,
+  Technique,
+} from '../../api/types';
 
 export const FILTER_SEVERITIES: readonly CountedSeverity[] = ['critical', 'high', 'medium', 'low', 'unknown'];
 export const FILTER_STATUSES: readonly FindingStatus[] = ['candidate', 'supported', 'unsupported'];
@@ -250,4 +260,23 @@ export function groupTechniques(techniques: Technique[] | undefined): [Framework
     });
     return [framework, list];
   }).filter(([, list]) => list.length > 0);
+}
+
+/** "package@version" as the list and the detail show it. */
+export function packageVersion(f: Finding): string {
+  return [f.package ?? f.component_id, f.version].filter(Boolean).join('@');
+}
+
+/** A score with fixed decimals, or undefined when the JSON leaves it out. */
+export function formatScore(value: number | undefined, digits: number): string | undefined {
+  return value === undefined ? undefined : value.toFixed(digits);
+}
+
+export const EVIDENCE_KINDS: readonly EvidenceKind[] = ['manifest', 'advisory', 'version_range', 'reachability', 'model'];
+
+/** Evidence grouped by kind, in EVIDENCE_KINDS order, leaving out empty kinds. */
+export function groupEvidence(evidence: Evidence[]): [EvidenceKind, Evidence[]][] {
+  return EVIDENCE_KINDS.map((kind): [EvidenceKind, Evidence[]] => [kind, evidence.filter((e) => e.kind === kind)]).filter(
+    ([, list]) => list.length > 0,
+  );
 }

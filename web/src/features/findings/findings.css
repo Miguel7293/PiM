@@ -1,61 +1,101 @@
-/* Findings list and detail. Values come only from tokens.css. */
+/* Findings: one filter bar over a compact list and a detail panel.
+   Values come only from tokens.css. */
 
 .pim-findings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  align-items: start;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.pim-findings__bar {
+  grid-column: 1 / -1;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .pim-findings__main {
-  flex: 1 1 420px;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  align-self: stretch;
+  border-right: 1px solid var(--color-border);
+}
+
+.pim-findings__main > .pim-empty {
+  padding: var(--space-4);
 }
 
 .pim-findings__detail {
-  flex: 1 1 420px;
   min-width: 0;
   position: sticky;
   top: var(--space-4);
-  padding: 0 0 0 var(--space-6);
-  border-left: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-5);
 }
 
 /* Filters */
 
-/* Every chip group flows on shared lines; search and sort sit on top. */
 .pim-finding-filters {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-5);
-}
-
-.pim-finding-filters__top {
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
 .pim-finding-filters__row {
-  display: contents;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.pim-finding-filters__row + .pim-finding-filters__row {
+  justify-content: flex-start;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pim-finding-filters__end {
+  margin-left: auto;
+  font-size: var(--text-sm);
+}
+
+.pim-finding-filters__end .pim-note {
+  margin: 0;
+}
+
+.pim-finding-filters__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The shared Select stacks its label; here it sits inline ("Estado [Todos]"). */
+.pim-finding-filters .pim-select {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.pim-finding-filters .pim-select__label {
+  font-size: var(--text-md);
+}
+
+.pim-finding-filters .pim-select__control {
+  min-height: 28px;
+  font-size: var(--text-md);
 }
 
 .pim-finding-search {
-  flex: 1 1 260px;
+  flex: 0 1 280px;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
+  gap: 6px;
+  min-height: 28px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
-  background: var(--color-surface);
+  background: var(--color-surface-sunken);
   color: var(--color-text-muted);
 }
 
@@ -70,21 +110,21 @@
   border: 0;
   background: transparent;
   color: var(--color-text);
-  font: var(--text-base) var(--font-sans);
+  font: var(--text-md) var(--font-sans);
   outline: none;
 }
 
 .pim-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .pim-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--control-height);
+  min-height: 28px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
@@ -99,7 +139,7 @@
 }
 
 .pim-chip[aria-pressed='true'] {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-accent-bright);
   background: var(--color-nav-active);
   color: var(--color-text-strong);
   font-weight: var(--weight-semibold);
@@ -114,29 +154,25 @@
 .pim-finding-toggle {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
+  gap: 6px;
+  min-height: 28px;
   font-size: var(--text-md);
   color: var(--color-text-soft);
   cursor: pointer;
 }
 
 .pim-finding-toggle input {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   accent-color: var(--color-accent);
 }
 
 /* List */
 
-/* A dense list of rows split by fine lines, like a table. */
 .pim-finding-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--color-border-strong);
 }
 
 .pim-finding-list > li {
@@ -146,9 +182,9 @@
 .pim-finding-row {
   width: 100%;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 6px var(--space-2);
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -167,51 +203,56 @@
   box-shadow: inset 2px 0 0 var(--color-accent-bright);
 }
 
-.pim-finding-row__sev {
-  flex: none;
-  width: 92px;
-  font-size: var(--text-md);
+.pim-finding-row__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.pim-finding-row__main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+.pim-finding-row__sev {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.pim-finding-row__scores {
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .pim-finding-row__pkg {
+  min-width: 0;
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
   overflow-wrap: anywhere;
 }
 
-.pim-finding-row__summary {
-  font-size: var(--text-md);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pim-finding-row__side {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
 .pim-finding-row__id {
+  flex: none;
   font-size: var(--text-sm);
-  color: var(--color-text-soft);
+  color: var(--color-link);
+}
+
+.pim-finding-row__fix {
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-finding-row__fix--none {
+  color: var(--color-text-muted);
 }
 
 .pim-finding-row__tags {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
+  font-size: var(--text-sm);
 }
 
 .pim-finding-row__tags .pim-kev {
@@ -226,21 +267,30 @@
   gap: var(--space-4);
 }
 
-.pim-finding-detail__bar {
+.pim-finding-detail__top {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.pim-finding-detail__head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.pim-finding-detail__badges {
+.pim-finding-detail__ids {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  font-size: var(--text-md);
+}
+
+.pim-finding-detail__aliases {
+  color: var(--color-link);
+  overflow-wrap: anywhere;
+}
+
+.pim-finding-detail__vuln {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .pim-finding-kev {
@@ -250,43 +300,63 @@
   line-height: 18px;
 }
 
+.pim-finding-detail__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.pim-finding-detail__close {
+  min-height: 28px;
+  padding: 0 6px;
+}
+
+.pim-finding-detail__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
 .pim-finding-detail__title {
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.pim-finding-detail__relation,
-.pim-finding-detail__ids {
+.pim-finding-detail__relation {
   margin: 0;
   font-size: var(--text-md);
   color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
 }
 
-.pim-finding-detail__summary {
+.pim-finding-detail__lead {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   color: var(--color-text-soft);
   line-height: 1.5;
 }
 
-/* Three figures side by side, split by fine rules instead of boxes. */
+/* Three figures side by side, split by a fine rule below. */
 .pim-finding-scores {
   list-style: none;
   margin: 0;
-  padding: var(--space-3) 0;
+  padding: 0 0 var(--space-4);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
 
 .pim-finding-score {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   min-width: 0;
 }
 
@@ -297,7 +367,7 @@
 }
 
 .pim-finding-score__value {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -332,7 +402,7 @@
 
 .pim-finding-fix__text {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   color: var(--color-text);
   line-height: 1.5;
 }
@@ -340,7 +410,9 @@
 .pim-finding-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .pim-finding-section__title {
@@ -349,119 +421,142 @@
   color: var(--color-text-strong);
 }
 
+/* Evidence: one cell per kind, in a boxed grid. */
 .pim-evidence {
-  list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--color-row-divider);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
 }
 
-.pim-evidence__item {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--color-row-divider);
-  font-size: var(--text-md);
-  line-height: 1.5;
-}
-
-/* A model's opinion is marked apart from the evidence PiM collected. */
-.pim-evidence__item--model {
-  padding-left: var(--space-2);
-  border-left: 2px dashed var(--color-count-text);
-}
-
-.pim-evidence__kind {
-  flex: none;
-  min-width: 96px;
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-secondary);
-}
-
-.pim-evidence__item--model .pim-evidence__kind,
-.pim-evidence__model {
-  color: var(--color-count-text);
-}
-
-.pim-evidence__model {
-  font-weight: var(--weight-semibold);
-}
-
-.pim-evidence__body {
+.pim-evidence__cell {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+/* A model's opinion is marked apart from the evidence PiM collected. */
+.pim-evidence__cell--model {
+  padding-left: var(--space-2);
+  border-left: 2px dashed var(--color-count-text);
+}
+
+.pim-evidence__kind {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-evidence__cell--model .pim-evidence__kind,
+.pim-evidence__model {
+  color: var(--color-count-text);
+}
+
+.pim-evidence__model {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.pim-evidence__model .pim-evidence__meta {
+  font-weight: var(--weight-regular);
+}
+
+.pim-evidence__item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
 .pim-evidence__detail {
-  color: var(--color-text-soft);
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-text-strong);
   overflow-wrap: anywhere;
 }
 
 .pim-evidence__meta {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
 }
 
-.pim-techniques {
+/* Mapping: one bordered column per framework. */
+.pim-mapping {
   margin: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-2);
 }
 
-.pim-techniques__group {
+.pim-mapping__column {
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
 }
 
-.pim-techniques__framework {
-  flex: 0 0 96px;
+.pim-mapping__framework {
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
   color: var(--color-text-secondary);
 }
 
-.pim-techniques__item {
+.pim-mapping__item,
+.pim-mapping__none {
   margin: 0;
-  display: inline-flex;
-  gap: 6px;
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+
+.pim-mapping__none {
+  color: var(--color-text-muted);
+}
+
+.pim-mapping__id {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.pim-mapping__name {
   color: var(--color-text-soft);
 }
 
-.pim-techniques__name {
-  color: var(--color-text-secondary);
+.pim-finding-detail__link {
+  font-size: var(--text-md);
 }
 
 /* Phone: the detail is its own screen instead of a side panel. */
 @media (max-width: 900px) {
+  .pim-findings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pim-findings--open .pim-findings__bar,
   .pim-findings--open .pim-findings__main,
   .pim-findings:not(.pim-findings--open) .pim-findings__detail {
     display: none;
   }
 
+  .pim-findings__main {
+    border-right: 0;
+  }
+
   .pim-findings__detail {
     position: static;
-    padding: 0;
-    border-left: 0;
-  }
-
-  .pim-finding-row {
-    flex-wrap: wrap;
-  }
-
-  .pim-finding-row__sev {
-    width: auto;
+    padding: var(--space-4);
   }
 }

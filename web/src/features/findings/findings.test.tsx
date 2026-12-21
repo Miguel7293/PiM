@@ -46,6 +46,12 @@ const rowPackages = () => rows().map((r) => r.querySelector('.pim-finding-row__p
 const group = (name: string) => screen.getByRole('group', { name });
 const chip = (groupName: string, label: RegExp) => within(group(groupName)).getByRole('button', { name: label });
 const detail = () => screen.getByRole('complementary', { name: 'Detalle del hallazgo' });
+const select = (label: string) => screen.getByLabelText(label) as HTMLSelectElement;
+const optionLabels = (label: string) => Array.from(select(label).options).map((o) => o.textContent);
+const selected = (label: string) => select(label).selectedOptions[0]?.textContent;
+const kevToggle = () => screen.getByRole('button', { name: /^Solo KEV/ });
+const pick = (label: string, value: string) => fireEvent.change(select(label), { target: { value } });
+const JWT_TITLE = 'Verification bypass with an altered token. en jsonwebtoken@0.4.0';
 
 function scanView(id: string, status: ScanView['status']): ScanView {
   return {
@@ -74,11 +80,26 @@ describe('findings list', () => {
       'minimist@1.2.0',
     ]);
     expect(screen.getByText('Mostrando 5 de 6')).toBeTruthy();
-    expect(within(group('Filtrar por estado')).queryByRole('button', { name: /^Descartado/ })).toBeNull();
+    expect(optionLabels('Estado')).not.toContain('Descartado (1)');
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mostrar descartados (1)' }));
     expect(rowPackages()).toContain('marked@0.3.5');
-    expect(chip('Filtrar por estado', /^Descartado/).textContent).toBe('Descartado1');
+    expect(optionLabels('Estado')).toContain('Descartado (1)');
+  });
+
+  it('each row shows scores, ID, fix and the real status', () => {
+    renderView();
+    const jwtRow = rows().find((r) => r.dataset.finding === jwt.id)!;
+    expect(jwtRow.textContent).toContain('CVSS 9.8 · EPSS 0.71');
+    expect(jwtRow.textContent).toContain('GHSA-c7hr-j4mj-j2w6');
+    expect(jwtRow.textContent).toContain('Corrección: >= 4.2.2');
+    expect(within(jwtRow).getByText('Con evidencia')).toBeTruthy();
+    expect(within(jwtRow).getByText('KEV')).toBeTruthy();
+
+    const minimistRow = rows().find((r) => r.dataset.finding === 'f-minimist')!;
+    expect(minimistRow.textContent).toContain('CVSS Sin dato · EPSS 0.90');
+    expect(minimistRow.textContent).toContain('Sin corrección disponible');
+    expect(within(minimistRow).getByText('Potencial')).toBeTruthy();
   });
 
   it('filters show counters and aria-pressed, combined with the search', () => {
@@ -93,24 +114,22 @@ describe('findings list', () => {
     fireEvent.click(critical);
     expect(critical.getAttribute('aria-pressed')).toBe('true');
     expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'express-jwt@0.1.3']);
-    expect(chip('Filtrar por explotación activa', /^Explotadas/).textContent).toBe('Explotadas (KEV)1');
+    expect(kevToggle().textContent).toBe('Solo KEV(1)');
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar hallazgos' }), { target: { value: 'CVE-2015' } });
     expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0']);
     expect(chip('Filtrar por severidad', /^Todas/).textContent).toBe('Todas1');
-    expect(chip('Filtrar por estado', /^Con evidencia/).textContent).toBe('Con evidencia1');
-    expect(chip('Filtrar por estado', /^Potencial/).textContent).toBe('Potencial0');
+    expect(optionLabels('Estado')).toEqual(['Todos (1)', 'Potencial (0)', 'Con evidencia (1)']);
 
-    fireEvent.click(chip('Filtrar por estado', /^Potencial/));
+    pick('Estado', 'candidate');
     expect(screen.queryByRole('list', { name: 'Lista de hallazgos' })).toBeNull();
     expect(screen.getByText('No hay hallazgos con este filtro.')).toBeTruthy();
   });
 
   it('filters by methodology framework', () => {
     renderView();
-    const attack = chip('Filtrar por marco de metodología', /^MITRE ATT&CK/);
-    expect(attack.textContent).toBe('MITRE ATT&CK2');
-    fireEvent.click(attack);
+    expect(optionLabels('Marco')).toContain('MITRE ATT&CK (2)');
+    pick('Marco', 'ATTACK');
     expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'lodash@4.17.20']);
   });
 
@@ -151,13 +170,13 @@ describe('filters in the URL', () => {
   it('?status=unsupported shows the dismissed findings and selects that filter', () => {
     renderView('/findings?status=unsupported');
     expect((screen.getByRole('checkbox', { name: /^Mostrar descartados/ }) as HTMLInputElement).checked).toBe(true);
-    expect(pressed('Filtrar por estado')).toEqual(['Descartado1']);
+    expect(selected('Estado')).toBe('Descartado (1)');
     expect(rowPackages()).toEqual(['marked@0.3.5']);
   });
 
   it('?status= picks any status', () => {
     renderView('/findings?status=supported');
-    expect(pressed('Filtrar por estado')).toEqual(['Con evidencia1']);
+    expect(selected('Estado')).toBe('Con evidencia (1)');
     expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0']);
   });
 
@@ -169,13 +188,13 @@ describe('filters in the URL', () => {
 
   it('?kev= keeps only exploited findings', () => {
     renderView('/findings?kev=1');
-    expect(pressed('Filtrar por explotación activa')).toEqual(['Explotadas (KEV)1']);
+    expect(kevToggle().getAttribute('aria-pressed')).toBe('true');
     expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0']);
   });
 
   it('?framework= filters by methodology framework', () => {
     renderView('/findings?framework=OWASP');
-    expect(pressed('Filtrar por marco de metodología')[0]).toMatch(/^OWASP/);
+    expect(selected('Marco')).toMatch(/^OWASP Top 10 \(/);
     expect(rowPackages()).toEqual(['jsonwebtoken@0.4.0', 'express-jwt@0.1.3']);
   });
 
@@ -189,7 +208,7 @@ describe('filters in the URL', () => {
     renderView(`/findings?severity=bogus&kev=no&f=${jwt.id}`);
     expect(pressed('Filtrar por severidad')).toEqual(['Todas5']);
     expect(rows()).toHaveLength(5);
-    expect(within(detail()).getByRole('heading', { level: 2 }).textContent).toBe('jsonwebtoken@0.4.0');
+    expect(within(detail()).getByRole('heading', { level: 2 }).textContent).toBe(JWT_TITLE);
   });
 
   it('writes the filters the user changes into the URL without new history entries', () => {
@@ -198,12 +217,12 @@ describe('filters in the URL', () => {
     expect(location()).toBe(`/findings?f=${lodash.id}&severity=high`);
     expect(screen.getByTestId('location').dataset.navigation).toBe('REPLACE');
 
-    fireEvent.click(chip('Filtrar por marco de metodología', /^MITRE ATT&CK/));
+    pick('Marco', 'ATTACK');
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar hallazgos' }), { target: { value: 'lo' } });
     expect(location()).toBe(`/findings?f=${lodash.id}&severity=high&framework=ATTACK&q=lo`);
 
     fireEvent.click(chip('Filtrar por severidad', /^Todas/));
-    fireEvent.click(chip('Filtrar por explotación activa', /^Explotadas/));
+    fireEvent.click(kevToggle());
     expect(location()).toBe(`/findings?f=${lodash.id}&framework=ATTACK&q=lo&kev=1`);
   });
 
@@ -212,7 +231,7 @@ describe('filters in the URL', () => {
     const toggle = screen.getByRole('checkbox', { name: /^Mostrar descartados/ });
     fireEvent.click(toggle);
     expect(location()).toBe('/findings?dismissed=1');
-    fireEvent.click(chip('Filtrar por estado', /^Descartado/));
+    pick('Estado', 'unsupported');
     expect(location()).toBe('/findings?status=unsupported');
     fireEvent.click(toggle);
     expect(location()).toBe('/findings');
@@ -232,7 +251,7 @@ describe('finding detail', () => {
     fireEvent.click(row);
     expect(location()).toBe(`/findings?f=${lodash.id}`);
     const heading = within(detail()).getByRole('heading', { level: 2 });
-    expect(heading.textContent).toBe('lodash@4.17.20');
+    expect(heading.textContent).toBe('Command injection through template. en lodash@4.17.20');
     expect(document.activeElement).toBe(heading);
     expect(row.getAttribute('aria-current')).toBe('true');
 
@@ -250,7 +269,7 @@ describe('finding detail', () => {
   it('a link with ?f= opens that finding with every section', () => {
     renderView(`/findings?f=${jwt.id}`);
     const d = detail();
-    expect(within(d).getByRole('heading', { level: 2 }).textContent).toBe('jsonwebtoken@0.4.0');
+    expect(within(d).getByRole('heading', { level: 2 }).textContent).toBe(JWT_TITLE);
     // Severity, status and KEV, always with text.
     expect(within(d).getByText('Crítica')).toBeTruthy();
     expect(within(d).getByText('Con evidencia')).toBeTruthy();
@@ -258,7 +277,6 @@ describe('finding detail', () => {
     expect(within(d).getByText('Dependencia directa')).toBeTruthy();
     expect(d.textContent).toContain('GHSA-c7hr-j4mj-j2w6');
     expect(d.textContent).toContain('CVE-2015-9235');
-    expect(within(d).getByText('Verification bypass with an altered token.')).toBeTruthy();
     expect(d.textContent).toContain('no un ataque confirmado');
 
     const scores = within(d).getByRole('list', { name: 'Puntuaciones' });
@@ -270,25 +288,30 @@ describe('finding detail', () => {
     const fix = within(d).getByRole('region', { name: 'Qué hacer' });
     expect(fix.textContent).toContain('Actualiza jsonwebtoken a la versión 4.2.2 o superior');
 
-    const evidence = within(d).getByRole('region', { name: 'Evidencia' });
-    const items = within(evidence).getAllByRole('listitem');
-    expect(items.map((li) => li.querySelector('.pim-evidence__kind')?.textContent)).toEqual([
+    const evidence = within(d).getByRole('region', { name: 'Evidencia en el proyecto' });
+    const cells = Array.from(evidence.querySelectorAll('.pim-evidence__cell'));
+    const cell = (kind: string) => cells.find((c) => c.querySelector('dt')?.textContent === kind)!;
+    expect(cells.map((c) => c.querySelector('dt')?.textContent)).toEqual([
       'Manifiesto',
       'Aviso',
       'Rango afectado',
-      'Rango afectado',
       'Alcanzable',
       'Modelo',
+      'Versión con corrección',
     ]);
-    expect(items[0]!.textContent).toContain('Fuente: package-lock.json');
-    expect(within(items[5]!).getByText('Opinión del modelo')).toBeTruthy();
-    expect(within(items[0]!).queryByText('Opinión del modelo')).toBeNull();
+    expect(cell('Manifiesto').textContent).toContain('Fuente: package-lock.json');
+    expect(cell('Rango afectado').querySelectorAll('dd')).toHaveLength(2);
+    expect(cell('Versión con corrección').textContent).toBe('Versión con corrección>= 4.2.2');
+    // The model's opinion is labelled as such and only in its own cell.
+    expect(within(cell('Modelo') as HTMLElement).getByText('Opinión del modelo')).toBeTruthy();
+    expect(within(evidence).getAllByText('Opinión del modelo')).toHaveLength(1);
 
-    const methodology = within(d).getByRole('region', { name: 'Metodología' });
-    const frameworks = Array.from(methodology.querySelectorAll('dt')).map((dt) => dt.textContent);
-    expect(frameworks).toEqual(['CWE', 'CAPEC', 'MITRE ATT&CK', 'OWASP Top 10']);
-    expect(methodology.textContent).toContain('Use Alternate Authentication Material');
-    expect(methodology.querySelectorAll('dd')).toHaveLength(4);
+    const mapping = within(d).getByRole('region', { name: 'Mapeo ATT&CK y CWE' });
+    const frameworks = Array.from(mapping.querySelectorAll('dt')).map((dt) => dt.textContent);
+    expect(frameworks).toEqual(['MITRE ATT&CK', 'CWE', 'OWASP Top 10', 'CAPEC']);
+    expect(mapping.textContent).toContain('T1550');
+    expect(mapping.textContent).toContain('Use Alternate Authentication Material');
+    expect(mapping.querySelectorAll('dd')).toHaveLength(4);
 
     expect(within(d).getByRole('link', { name: 'Ver en rutas de ataque' }).getAttribute('href')).toBe(`/paths?f=${jwt.id}`);
     // Opening from a link does not steal focus.
@@ -302,6 +325,10 @@ describe('finding detail', () => {
       'No hay versión corregida',
     );
     expect(d.textContent).toContain('Dependencia directa · solo desarrollo');
+    // Without mapped techniques the three columns stay, each saying so.
+    const mapping = within(d).getByRole('region', { name: 'Mapeo ATT&CK y CWE' });
+    expect(Array.from(mapping.querySelectorAll('dd')).map((dd) => dd.textContent)).toEqual(['Sin dato', 'Sin dato', 'Sin dato']);
+    expect(d.textContent).toContain('Sin corrección disponible');
     expect(within(d).queryByRole('link', { name: 'Ver en rutas de ataque' })).toBeNull();
   });
 

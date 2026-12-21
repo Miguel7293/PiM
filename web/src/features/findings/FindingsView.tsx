@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom';
 import type { Finding, Scan } from '../../api/types';
 import { EmptyState } from '../../design/components/EmptyState';
-import { SeverityBadge } from '../../design/components/SeverityBadge';
-import { StatusBadge } from '../../design/components/StatusBadge';
 import { useI18n } from '../../i18n/useI18n';
 import { FindingDetail } from './FindingDetail';
 import { FindingFilters } from './FindingFilters';
+import { FindingRow } from './FindingRow';
 import './findings.css';
 import {
   facetCounts,
@@ -108,11 +107,14 @@ export function FindingsView({ scan }: { scan: Scan }) {
   const detailOpen = selected !== undefined;
   return (
     <div className={`pim-findings${detailOpen ? ' pim-findings--open' : ''}`}>
+      <div className="pim-findings__bar">
+        <FindingFilters filters={filters} counts={counts} sort={sort} onFilters={setFilters} onSort={setSort}>
+          <span className="pim-note" role="status">
+            {t('findings.shown', { shown: visible.length, total: all.length })}
+          </span>
+        </FindingFilters>
+      </div>
       <div className="pim-findings__main">
-        <FindingFilters filters={filters} counts={counts} sort={sort} onFilters={setFilters} onSort={setSort} />
-        <p className="pim-note" role="status">
-          {t('findings.shown', { shown: visible.length, total: all.length })}
-        </p>
         {visible.length === 0 ? (
           <EmptyState title={t('findings.empty')} description={t('findings.emptyFilters')} />
         ) : (
@@ -125,30 +127,7 @@ export function FindingsView({ scan }: { scan: Scan }) {
           >
             {visible.map((f) => (
               <li key={f.id}>
-                <button
-                  type="button"
-                  data-finding={f.id}
-                  className="pim-finding-row"
-                  aria-current={f.id === selectedId ? 'true' : undefined}
-                  onClick={() => open(f)}
-                >
-                  <span className="pim-finding-row__sev">
-                    <SeverityBadge severity={f.severity} />
-                  </span>
-                  <span className="pim-finding-row__main">
-                    <span className="pim-finding-row__pkg pim-mono">
-                      {[f.package ?? f.component_id, f.version].filter(Boolean).join('@')}
-                    </span>
-                    <span className="pim-finding-row__summary">{f.summary}</span>
-                  </span>
-                  <span className="pim-finding-row__side">
-                    <span className="pim-mono pim-finding-row__id">{f.vuln_id}</span>
-                    <span className="pim-finding-row__tags">
-                      {f.score.kev && <span className="pim-kev">{t('table.kev')}</span>}
-                      <StatusBadge status={f.status} />
-                    </span>
-                  </span>
-                </button>
+                <FindingRow finding={f} current={f.id === selectedId} onOpen={open} />
               </li>
             ))}
           </ul>
