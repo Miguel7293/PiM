@@ -15,7 +15,7 @@ Maps the attack surface, cross-references it with known vulnerabilities and deli
 
 <br/>
 
-![Version](https://img.shields.io/badge/version-v1.1.0-2563EB?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.1.1-2563EB?style=flat-square)
 ![Type](https://img.shields.io/badge/type-vulnerability%20assessment-2563EB?style=flat-square)
 ![Deployment](https://img.shields.io/badge/deployment-self--hosted-0F172A?style=flat-square)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-2563EB?style=flat-square)](LICENSE)
@@ -85,7 +85,7 @@ gh attestation verify pim-linux-amd64 --owner Miguel7293
 
 ```sh
 docker run -d --name pim -p 127.0.0.1:8787:8787 -v pim-data:/data \
-  -v "$PWD/my-app:/src/my-app:ro" ghcr.io/miguel7293/pim:1.1.0
+  -v "$PWD/my-app:/src/my-app:ro" ghcr.io/miguel7293/pim:1.1.1
 docker exec pim /pim mirror update
 docker logs pim
 ```
@@ -174,7 +174,8 @@ Details in [docs/how-it-works.md](docs/how-it-works.md).
 | [docs/ai-models.md](docs/ai-models.md) | `models.json`, providers, model per agent, failover, key rules, hardware for local models |
 | [docs/security.md](docs/security.md) | Threat model, session token, what data leaves and when, key backup, reporting vulnerabilities |
 | [docs/how-it-works.md](docs/how-it-works.md) | Agent pipeline, graphs, verifier, prioritization formula, coverage, Juice Shop reference result |
-| [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | What is new in v1.1, behavior changes and how to upgrade from v1.0 |
+| [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md) | What is new in v1.1.1: web interface and HTML report |
+| [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | What is new in v1.1.0, behavior changes and how to upgrade from v1.0 |
 
 ---
 
@@ -434,7 +435,7 @@ Threat model, what data leaves and when, and how to report a vulnerability:
 
 ## Roadmap
 
-PiM works end to end in **v1.1.0**: white-box analysis of Go, npm, PyPI,
+PiM works end to end in **v1.1.1**: white-box analysis of Go, npm, PyPI,
 Maven, crates.io and Packagist dependencies, from manifests to a SOC-style
 report and a web interface.
 
@@ -563,7 +564,7 @@ gh attestation verify pim-linux-amd64 --owner Miguel7293
 
 ```sh
 docker run -d --name pim -p 127.0.0.1:8787:8787 -v pim-data:/data \
-  -v "$PWD/mi-app:/src/mi-app:ro" ghcr.io/miguel7293/pim:1.1.0
+  -v "$PWD/mi-app:/src/mi-app:ro" ghcr.io/miguel7293/pim:1.1.1
 docker exec pim /pim mirror update
 docker logs pim
 ```
@@ -655,7 +656,8 @@ explotación. Detalles en [docs/how-it-works.md](docs/how-it-works.md).
 | [docs/ai-models.md](docs/ai-models.md) | `models.json`, proveedores, modelo por agente, failover, reglas de claves, hardware para modelos locales |
 | [docs/security.md](docs/security.md) | Modelo de amenazas, token de sesión, qué datos salen y cuándo, respaldo de la llave, reporte de vulnerabilidades |
 | [docs/how-it-works.md](docs/how-it-works.md) | Pipeline de agentes, grafos, verificador, fórmula de priorización, cobertura, resultado de referencia con Juice Shop |
-| [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | Novedades de la v1.1, cambios de comportamiento y cómo actualizar desde la v1.0 |
+| [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md) | Novedades de la v1.1.1: interfaz web e informe HTML |
+| [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | Novedades de la v1.1.0, cambios de comportamiento y cómo actualizar desde la v1.0 |
 
 ### Principios
 
@@ -897,7 +899,7 @@ vulnerabilidad: [docs/security.md](docs/security.md).
 
 ### Hoja de ruta
 
-PiM funciona de extremo a extremo en la **v1.1.0**: análisis de caja blanca
+PiM funciona de extremo a extremo en la **v1.1.1**: análisis de caja blanca
 de las dependencias de Go, npm, PyPI, Maven, crates.io y Packagist, desde los
 manifiestos hasta un informe estilo SOC y una interfaz web.
 

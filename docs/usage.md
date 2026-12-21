@@ -191,10 +191,12 @@ After `pim serve`, open the printed URL. The interface offers:
 
 - **Dashboard** of the selected project.
 - **New scan** (`/scans/new`): starts a scan of a local path on the machine
-  that runs `pim serve`.
+  that runs `pim serve`, from a single form. The "Use configured model"
+  checkbox is unchecked by default.
 - **Activity**: live progress of each agent and the list of past scans.
 - **Findings**: filterable list with evidence, scores and techniques.
-- **Attack paths** (`/paths`): the ranked paths over the attack graph.
+- **Attack paths** (`/paths`): the ranked paths as chains of steps; the attack
+  graph and a table are alternative views.
 - **Settings**: models and failover, API keys (write-only), mirror status and
   update.
 
@@ -395,11 +397,13 @@ Las variables que solo usa la batería de tests (`PIM_E2E_DB`,
 Tras `pim serve`, abre la URL impresa. La interfaz ofrece:
 
 - **Panel** del proyecto seleccionado.
-- **Nuevo escaneo** (`/scans/new`): lanza el escaneo de una ruta local de la
-  máquina donde corre `pim serve`.
+- **Nueva evaluación** (`/scans/new`): lanza el escaneo de una ruta local de la
+  máquina donde corre `pim serve`, desde un solo formulario. La casilla "Usar
+  modelo configurado" está desmarcada por defecto.
 - **Actividad**: progreso en vivo de cada agente y lista de escaneos previos.
 - **Hallazgos**: lista filtrable con evidencia, puntuaciones y técnicas.
-- **Rutas de ataque** (`/paths`): las rutas ordenadas sobre el grafo de ataque.
+- **Rutas de ataque** (`/paths`): las rutas ordenadas, como cadenas de pasos; el
+  grafo de ataque y una tabla son vistas alternativas.
 - **Ajustes**: modelos y failover, claves de API (solo escritura), estado y
   actualización de los espejos.
 
