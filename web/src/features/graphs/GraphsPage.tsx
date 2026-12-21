@@ -48,7 +48,7 @@ function ProjectGraphs({ projectId, projectName }: { projectId: string; projectN
 
   const subtitle =
     state.status === 'ready'
-      ? t('graphs.summary', {
+      ? t((state.scan.paths?.length ?? 0) === 1 ? 'paths.summaryOne' : 'paths.summary', {
           count: state.scan.paths?.length ?? 0,
           project: projectName,
           date: fmt.dateTime(state.view.started_at ?? state.view.created_at),
@@ -56,7 +56,7 @@ function ProjectGraphs({ projectId, projectName }: { projectId: string; projectN
       : undefined;
 
   return (
-    <Frame subtitle={subtitle}>
+    <Frame title={state.status === 'ready' ? t('paths.heading') : undefined} subtitle={subtitle}>
       {state.status === 'loading' && <Loading />}
       {state.status === 'empty' && <NoScans title={t('graphs.noScans')} />}
       {state.status === 'error' && <EmptyState title={t('graphs.loadError')} description={t('graphs.loadErrorHint')} />}
@@ -78,11 +78,11 @@ function ProjectGraphs({ projectId, projectName }: { projectId: string; projectN
   );
 }
 
-function Frame({ subtitle, children }: { subtitle?: string; children: ReactNode }) {
+function Frame({ title, subtitle, children }: { title?: string; subtitle?: string; children: ReactNode }) {
   const { t } = useI18n();
   return (
     <>
-      <PageHeader title={t('paths.title')} subtitle={subtitle ?? t('paths.subtitle')} />
+      <PageHeader title={title ?? t('paths.title')} subtitle={subtitle ?? t('paths.subtitle')} />
       <Notice />
       {children}
     </>

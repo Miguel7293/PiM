@@ -1,8 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { Finding, Scan } from '../../api/types';
-import { ViewToggle } from '../../design/charts/ViewToggle';
-import { Button } from '../../design/components/Button';
+import { Button, buttonClass } from '../../design/components/Button';
 import { Card } from '../../design/components/Card';
 import { EmptyState } from '../../design/components/EmptyState';
 import { SeverityBadge } from '../../design/components/SeverityBadge';
@@ -26,9 +25,14 @@ import {
 /** Steps listed in the detail panel before "show all". */
 const PANEL_STEPS = 8;
 
+/** Chains listed before "show more", so 20+ paths stay readable. */
+export const CHAIN_PAGE = 10;
+
+type Mode = 'chains' | 'graph' | 'table';
+
 interface Selection {
   moveId: string;
-  /** The step picked in the table, listed first. */
+  /** The step picked in the chains or the table, listed first. */
   stepId?: string;
 }
 
@@ -41,81 +45,255 @@ export function AttackView({ scan }: { scan: Scan }) {
   const layout = useMemo(() => attackLayout(model), [model]);
   const [pathId, setPathId] = useState(() => initialPath(model.paths, params.get(SELECTED_PARAM))?.id ?? null);
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [showTable, setShowTable] = useState(false);
+  const [mode, setMode] = useState<Mode>('chains');
   const regionId = useId();
 
   const path = model.paths.find((p) => p.id === pathId);
   const highlight = useMemo(() => (path ? [...path.states, ...path.moveIds] : null), [path]);
   const move = model.moves.find((m) => m.id === selection?.moveId);
+  const pickStep = (step: AttackStep) => setSelection({ moveId: step.moveId, stepId: step.id });
+
+  const views: { id: Mode; label: string }[] = [
+    { id: 'chains', label: t('paths.view.chains') },
+    { id: 'graph', label: t('paths.view.graph') },
+    { id: 'table', label: t('chart.viewTable') },
+  ];
 
   return (
-    <div className="pim-graphs">
-      <Card
-        title={t('paths.graphTitle')}
-        className="pim-graphs__main"
-        action={<ViewToggle showTable={showTable} onToggle={() => setShowTable((v) => !v)} controls={regionId} />}
-      >
-        <div id={regionId}>
-          {model.steps.length === 0 ? (
-            <p className="pim-note">{t('paths.noSteps')}</p>
-          ) : showTable ? (
-            <StepTable steps={model.steps} findings={findings} onShow={(s) => setSelection({ moveId: s.moveId, stepId: s.id })} />
-          ) : (
-            <GraphCanvas
-              label={t('paths.graphLabel', { states: model.states.length, steps: model.steps.length })}
-              elements={elements}
-              stylesheet={attackStyle}
-              layout={layout}
-              highlight={highlight}
-              selected={selection?.moveId ?? null}
-              onTapEdge={(id) => setSelection(id ? { moveId: id } : null)}
+    <div className="pim-paths">
+      <div className="pim-paths__bar" role="group" aria-label={t('paths.view.label')}>
+        {views.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={buttonClass('ghost', 'pim-paths__view')}
+            aria-pressed={mode === v.id}
+            aria-controls={regionId}
+            onClick={() => setMode(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      <div className="pim-graphs">
+        <div id={regionId} className="pim-graphs__main">
+          {mode === 'chains' ? (
+            <ChainList
+              paths={model.paths}
+              steps={model.steps}
+              findings={findings}
+              pathId={pathId}
+              stepId={selection?.stepId}
+              onPick={(p, step) => {
+                setPathId(p.id);
+                pickStep(step);
+              }}
             />
+          ) : (
+            <Card title={mode === 'graph' ? t('paths.graphTitle') : t('paths.table.caption')}>
+              {model.steps.length === 0 ? (
+                <p className="pim-note">{t('paths.noSteps')}</p>
+              ) : mode === 'table' ? (
+                <StepTable steps={model.steps} findings={findings} onShow={pickStep} />
+              ) : (
+                <>
+                  <GraphCanvas
+                    label={t('paths.graphLabel', { states: model.states.length, steps: model.steps.length })}
+                    elements={elements}
+                    stylesheet={attackStyle}
+                    layout={layout}
+                    highlight={highlight}
+                    selected={selection?.moveId ?? null}
+                    onTapEdge={(id) => setSelection(id ? { moveId: id } : null)}
+                  />
+                  <GraphLegend
+                    items={[
+                      { mark: 'start', label: t('paths.legend.start') },
+                      { mark: 'state', label: t('paths.legend.state') },
+                      { mark: 'goal', label: t('paths.legend.goal') },
+                      { mark: 'selected', label: t('paths.legend.selected') },
+                      { mark: 'dashed', label: t('paths.legend.exposed') },
+                    ]}
+                    note={t('paths.legend.labels')}
+                  />
+                  <p className="pim-note">{t('paths.tapHint')}</p>
+                </>
+              )}
+            </Card>
           )}
         </div>
-        <GraphLegend
-          items={[
-            { mark: 'start', label: t('paths.legend.start') },
-            { mark: 'state', label: t('paths.legend.state') },
-            { mark: 'goal', label: t('paths.legend.goal') },
-            { mark: 'selected', label: t('paths.legend.selected') },
-            { mark: 'dashed', label: t('paths.legend.exposed') },
-          ]}
-          note={t('paths.legend.labels')}
-        />
-        <p className="pim-note">{t('paths.tapHint')}</p>
-      </Card>
 
-      <div className="pim-graphs__side">
-        {move && (
-          <MovePanel
-            key={`${move.id}:${selection?.stepId ?? ''}`}
-            move={move}
-            steps={moveSteps(model, move.id, findings, path)}
-            first={selection?.stepId}
-            path={path}
-            findings={findings}
-            onClose={() => setSelection(null)}
-          />
+        {(move || mode === 'graph') && (
+          <div className="pim-graphs__side">
+            {move && (
+              <MovePanel
+                key={`${move.id}:${selection?.stepId ?? ''}`}
+                move={move}
+                steps={moveSteps(model, move.id, findings, path)}
+                first={selection?.stepId}
+                path={path}
+                findings={findings}
+                onClose={() => setSelection(null)}
+              />
+            )}
+            {mode === 'graph' && (
+              <section className="pim-graphs__paths" aria-labelledby={`${regionId}-paths`}>
+                <h2 id={`${regionId}-paths`} className="pim-card__title">
+                  {t('paths.list')}
+                </h2>
+                {model.paths.length === 0 ? (
+                  <NoPaths />
+                ) : (
+                  <ol className="pim-path-list" aria-label={t('paths.list')}>
+                    {model.paths.map((p) => (
+                      <li key={p.id}>
+                        <PathButton path={p} selected={p.id === pathId} onSelect={() => setPathId(p.id)} />
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <p className="pim-note">{t('paths.hypothesis')}</p>
+              </section>
+            )}
+          </div>
         )}
-        <section className="pim-graphs__paths" aria-labelledby={`${regionId}-paths`}>
-          <h2 id={`${regionId}-paths`} className="pim-card__title">
-            {t('paths.list')}
-          </h2>
-          {model.paths.length === 0 ? (
-            <NoPaths />
-          ) : (
-            <ol className="pim-path-list" aria-label={t('paths.list')}>
-              {model.paths.map((p) => (
-                <li key={p.id}>
-                  <PathButton path={p} selected={p.id === pathId} onSelect={() => setPathId(p.id)} />
-                </li>
-              ))}
-            </ol>
-          )}
-          <p className="pim-note">{t('paths.hypothesis')}</p>
-        </section>
       </div>
     </div>
+  );
+}
+
+function ChainList({
+  paths,
+  steps,
+  findings,
+  pathId,
+  stepId,
+  onPick,
+}: {
+  paths: RankedPath[];
+  steps: AttackStep[];
+  findings: Map<string, Finding>;
+  pathId: string | null;
+  stepId?: string;
+  onPick: (path: RankedPath, step: AttackStep) => void;
+}) {
+  const { t } = useI18n();
+  // A path opened from a finding (?f=) must be on the first page.
+  const [limit, setLimit] = useState(() => {
+    const rank = paths.find((p) => p.id === pathId)?.rank ?? 0;
+    return Math.max(CHAIN_PAGE, rank);
+  });
+  const byId = useMemo(() => new Map(steps.map((s) => [s.id, s])), [steps]);
+  if (paths.length === 0) {
+    return (
+      <div className="pim-chains">
+        <NoPaths />
+      </div>
+    );
+  }
+  const shown = paths.slice(0, limit);
+  const rest = paths.length - shown.length;
+  return (
+    <div className="pim-chains">
+      <ol className="pim-chains__list" aria-label={t('paths.list')}>
+        {shown.map((p) => (
+          <li key={p.id}>
+            <Chain
+              path={p}
+              steps={p.stepIds.map((id) => byId.get(id)).filter((s): s is AttackStep => s !== undefined)}
+              findings={findings}
+              current={p.id === pathId}
+              stepId={p.id === pathId ? stepId : undefined}
+              onPick={(step) => onPick(p, step)}
+            />
+          </li>
+        ))}
+      </ol>
+      {rest > 0 && (
+        <Button variant="ghost" className="pim-chains__more" onClick={() => setLimit((n) => n + CHAIN_PAGE)}>
+          {t('paths.chain.more', { count: Math.min(rest, CHAIN_PAGE), total: paths.length })}
+        </Button>
+      )}
+      <p className="pim-note">{t('paths.chain.hint')}</p>
+      <p className="pim-note">{t('paths.hypothesis')}</p>
+    </div>
+  );
+}
+
+function Chain({
+  path,
+  steps,
+  findings,
+  current,
+  stepId,
+  onPick,
+}: {
+  path: RankedPath;
+  steps: AttackStep[];
+  findings: Map<string, Finding>;
+  current: boolean;
+  stepId?: string;
+  onPick: (step: AttackStep) => void;
+}) {
+  const { t } = useI18n();
+  const headingId = useId();
+  const origin = path.states[0];
+  return (
+    <section className={current ? 'pim-chain pim-chain--current' : 'pim-chain'} aria-labelledby={headingId}>
+      <div className="pim-chain__head">
+        <h3 id={headingId} className="pim-chain__title">
+          {t('paths.chain.title', { n: path.rank })}
+          <span className="pim-chain__priority"> · {t('paths.priority', { value: path.priority.toFixed(1) })}</span>
+        </h3>
+        <span className="pim-chain__hops pim-mono">
+          {t(steps.length === 1 ? 'paths.chain.hop' : 'paths.chain.hops', { count: steps.length })}
+        </span>
+      </div>
+      <ol className="pim-chain__steps" aria-label={t('paths.chain.steps', { n: path.rank })}>
+        {origin && (
+          <li className="pim-chain__item">
+            <div className="pim-chain__box pim-chain__box--origin">
+              <span className="pim-chain__label">{t('paths.chain.origin')}</span>
+              <span className="pim-chain__name">{stateName(t, origin)}</span>
+            </div>
+          </li>
+        )}
+        {steps.map((step, i) => (
+          <li key={`${step.id}-${i}`} className="pim-chain__item">
+            <span className="pim-chain__arrow" aria-hidden="true">
+              →
+            </span>
+            <ChainStep step={step} finding={findings.get(step.findingId)} selected={step.id === stepId} onPick={() => onPick(step)} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function ChainStep({
+  step,
+  finding,
+  selected,
+  onPick,
+}: {
+  step: AttackStep;
+  finding: Finding | undefined;
+  selected: boolean;
+  onPick: () => void;
+}) {
+  const { t } = useI18n();
+  const name = step.tactic ? tacticName(t, step.tactic, step.tactic) : stateName(t, step.to);
+  const target = finding ? (finding.package ? `${finding.package}@${finding.version ?? ''}` : finding.vuln_id) : step.findingId || '—';
+  return (
+    <button type="button" className="pim-chain__box pim-chain__step" aria-pressed={selected} onClick={onPick}>
+      <span className="pim-chain__top">
+        <SeverityBadge severity={finding?.severity ?? 'unknown'} />
+        <span className="pim-chain__technique pim-mono">{step.technique || '—'}</span>
+      </span>
+      <span className="pim-chain__name">{name}</span>
+      <span className="pim-chain__target pim-mono">{target}</span>
+    </button>
   );
 }
 

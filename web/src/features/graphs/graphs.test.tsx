@@ -49,6 +49,17 @@ async function graph() {
   return liveGraph();
 }
 
+/** Switches the attack view from the chains to the graph. */
+function showGraph() {
+  fireEvent.click(screen.getByRole('button', { name: 'Ver grafo' }));
+}
+
+/** The chains of the default view, as sections in priority order. */
+const chains = () =>
+  within(screen.getByRole('list', { name: 'Rutas por prioridad' }))
+    .getAllByRole('region')
+    .filter((r) => /^Ruta #/.test(r.getAttribute('aria-label') ?? r.textContent ?? ''));
+
 const pathButtons = () => within(screen.getByRole('list', { name: 'Rutas por prioridad' })).getAllByRole('button');
 
 beforeEach(() => {
@@ -60,6 +71,7 @@ afterEach(cleanup);
 describe('attack paths', () => {
   it('lists paths by priority with readable states and the technique chain', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     const [first, second] = pathButtons();
     expect(first!.textContent).toContain('Ruta 1');
     expect(first!.textContent).toContain('Crítica');
@@ -75,6 +87,7 @@ describe('attack paths', () => {
 
   it('highlights the selected path and dims the rest', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     const cy = await graph();
     expect(cy.withClass('on').sort()).toEqual(
       ['state:none', 'state:foothold', 'state:code-exec', 'state:data', 'move-0', 'move-1', 'move-2'].sort(),
@@ -90,6 +103,7 @@ describe('attack paths', () => {
 
   it('draws states with distinct shapes and one labelled edge per transition', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     const cy = await graph();
     expect(cy.element('state:none')!.hasClass('start')).toBe(true);
     expect(cy.element('state:data')!.hasClass('goal')).toBe(true);
@@ -104,12 +118,14 @@ describe('attack paths', () => {
 
   it('opens the path that uses the finding in ?f=', async () => {
     renderView(<AttackView scan={graphsScan} />, `/paths?f=${marked.id}`);
+    showGraph();
     expect(pathButtons()[1]!.getAttribute('aria-pressed')).toBe('true');
     await graph();
   });
 
   it('shows the finding behind a tapped edge, with a link to it', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     const cy = await graph();
     act(() => cy.tap('move-1'));
     const panel = screen.getByRole('complementary', { name: 'Detalle del paso' });
@@ -127,6 +143,7 @@ describe('attack paths', () => {
 
   it('lists every finding of a transition and explains exposed dependencies', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     const cy = await graph();
     act(() => cy.tap('move-0'));
     const panel = screen.getByRole('complementary', { name: 'Detalle del paso' });
@@ -162,6 +179,7 @@ describe('attack paths', () => {
       attrs: { technique: `T${1000 + i}`, tactic: 'TA0001', finding: jwt.id },
     }));
     renderView(<AttackView scan={{ ...graphsScan, attack: { nodes: graphsScan.attack!.nodes, edges: many }, paths: [] }} />);
+    showGraph();
     const cy = await graph();
     act(() => cy.tap('move-0'));
     const panel = screen.getByRole('complementary', { name: 'Detalle del paso' });
@@ -173,6 +191,9 @@ describe('attack paths', () => {
   it('explains why there may be no paths', () => {
     renderView(<AttackView scan={noPathsScan} />);
     expect(screen.getByText('No se encontraron rutas de ataque')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Rutas por prioridad' })).toBeNull();
+    showGraph();
+    expect(screen.getByText('No se encontraron rutas de ataque')).toBeTruthy();
     expect(screen.getByText(/ningún hallazgo tiene evidencia suficiente/)).toBeTruthy();
     expect(screen.getByText(/no se detectaron puntos de entrada/)).toBeTruthy();
     expect(screen.getByText(/solo se usan en desarrollo/)).toBeTruthy();
@@ -182,6 +203,7 @@ describe('attack paths', () => {
 
   it('offers every step as a table, with the same detail panel', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     await graph();
     fireEvent.click(screen.getByRole('button', { name: 'Ver como tabla' }));
     expect(screen.queryByTestId('graph-canvas')).toBeNull();
@@ -200,18 +222,91 @@ describe('attack paths', () => {
     // The step picked in the table comes first.
     expect(items[0]!.textContent).toContain('marked@0.3.5');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver como gráfico' }));
+    showGraph();
     await graph();
   });
 
   it('has keyboard-reachable zoom and fit controls', async () => {
     renderView(<AttackView scan={graphsScan} />);
+    showGraph();
     const cy = await graph();
     const tools = screen.getByRole('toolbar', { name: 'Controles del grafo' });
     fireEvent.click(within(tools).getByRole('button', { name: 'Acercar' }));
     expect(cy.zoomLevel).toBeCloseTo(1.25);
     fireEvent.click(within(tools).getByRole('button', { name: 'Ajustar a la pantalla' }));
     expect(cy.fits).toBe(1);
+  });
+});
+
+describe('attack path chains', () => {
+  it('shows each path as a chain of steps from the real origin, by priority', () => {
+    renderView(<AttackView scan={graphsScan} />);
+    expect(screen.queryByTestId('graph-canvas')).toBeNull();
+    const [first, second] = chains();
+    expect(within(first!).getByRole('heading', { level: 3 }).textContent).toBe('Ruta #1 · Prioridad 9.0');
+    expect(first!.textContent).toContain('3 saltos');
+    const steps = within(within(first!).getByRole('list', { name: 'Pasos de la ruta #1' })).getAllByRole('listitem');
+    expect(steps).toHaveLength(4);
+    expect(steps[0]!.textContent).toBe('OrigenInternet, sin acceso');
+    expect(steps[1]!.textContent).toContain('Crítica');
+    expect(steps[1]!.textContent).toContain('T1190');
+    expect(steps[1]!.textContent).toContain('Acceso inicial');
+    expect(steps[1]!.textContent).toContain('jsonwebtoken@0.4.0');
+    expect(steps[2]!.textContent).toContain('Ejecución');
+    expect(steps[2]!.textContent).toContain('lodash@4.17.20');
+    expect(steps[3]!.textContent).toContain('Recolección');
+    expect(steps[3]!.textContent).toContain('T1005');
+    expect(within(second!).getByRole('heading', { level: 3 }).textContent).toBe('Ruta #2 · Prioridad 6.0');
+    expect(second!.textContent).toContain('4 saltos');
+    expect(second!.textContent).toContain('Escalada de privilegios');
+    expect(second!.textContent).toContain('marked@0.3.5');
+  });
+
+  it('shows the finding behind a picked step', () => {
+    renderView(<AttackView scan={graphsScan} />);
+    const step = within(chains()[1]!).getByRole('button', { name: /T1078/ });
+    expect(step.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(step);
+    expect(step.getAttribute('aria-pressed')).toBe('true');
+    const panel = screen.getByRole('complementary', { name: 'Detalle del paso' });
+    expect(panel.textContent).toContain('Acceso inicial a la aplicación → Credenciales o privilegios elevados');
+    const items = within(panel).getAllByRole('listitem');
+    expect(items[0]!.textContent).toContain('En la ruta seleccionada');
+    expect(items[0]!.textContent).toContain('marked@0.3.5');
+    fireEvent.click(within(panel).getByRole('link', { name: 'Ver hallazgo' }));
+    expect(screen.getByTestId('location').textContent).toBe(`/findings?f=${marked.id}`);
+  });
+
+  it('pages many paths, keeping the one from ?f= visible', () => {
+    const base = graphsScan.paths![1]!;
+    const many = Array.from({ length: 23 }, (_, i) => ({ ...base, priority: 30 - i }));
+    many[21] = { ...graphsScan.paths![0]!, priority: 1 };
+    const scan = { ...graphsScan, paths: many };
+    renderView(<AttackView scan={scan} />);
+    expect(chains()).toHaveLength(10);
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar 10 rutas más (de 23)' }));
+    expect(chains()).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar 3 rutas más (de 23)' }));
+    expect(chains()).toHaveLength(23);
+    expect(screen.queryByRole('button', { name: /rutas más/ })).toBeNull();
+    cleanup();
+
+    renderView(<AttackView scan={scan} />, `/paths?f=${marked.id}`);
+    expect(chains()).toHaveLength(23);
+  });
+
+  it('switches between chains, graph and table', async () => {
+    renderView(<AttackView scan={graphsScan} />);
+    const views = screen.getByRole('group', { name: 'Vista de las rutas' });
+    const button = (name: string) => within(views).getByRole('button', { name });
+    expect(button('Ver rutas').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('Ver como tabla'));
+    expect(screen.getByRole('table', { name: 'Pasos del grafo de ataque' })).toBeTruthy();
+    expect(button('Ver como tabla').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('Ver grafo'));
+    await graph();
+    fireEvent.click(button('Ver rutas'));
+    expect(chains()).toHaveLength(2);
   });
 });
 
@@ -282,11 +377,13 @@ describe('paths page', () => {
   it('loads the latest scan and switches between attack and structure', async () => {
     const api = serve(graphsScan);
     renderApp('/paths');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Rutas de ataque' })).toBeTruthy();
-    await screen.findByText(/2 rutas potenciales en juice-shop/);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Rutas de ataque MITRE ATT&CK' })).toBeTruthy();
+    await screen.findByText(/2 cadenas potenciales derivadas de dependencias vulnerables en juice-shop/);
     expect(api.requests.some((r) => r.path === '/api/scans/scan-g/result')).toBe(true);
     const tabs = screen.getByRole('tablist', { name: 'Tipo de grafo' });
     expect(within(tabs).getByRole('tab', { name: 'Ataque' }).getAttribute('aria-selected')).toBe('true');
+    expect(chains()).toHaveLength(2);
+    showGraph();
     expect(pathButtons()).toHaveLength(2);
     await graph();
 
@@ -304,8 +401,11 @@ describe('paths page', () => {
     window.localStorage.setItem('pim.lang', 'en');
     serve(graphsScan);
     renderApp('/paths');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Attack paths' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'MITRE ATT&CK attack paths' })).toBeTruthy();
     await screen.findByRole('list', { name: 'Paths by priority' });
+    expect(screen.getByText('Path #1')).toBeTruthy();
+    expect(screen.getByText('3 hops')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'View graph' }));
     expect(screen.getByText('Internet, no access → Initial access to the application → Code execution on the server → Access to data')).toBeTruthy();
     await graph();
   });
