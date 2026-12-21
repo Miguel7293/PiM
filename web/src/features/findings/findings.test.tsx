@@ -226,7 +226,7 @@ describe('finding detail', () => {
 
   it('opens from the list, puts the ID in the URL and manages focus', () => {
     renderView();
-    expect(within(detail()).getByText('Selecciona un hallazgo para ver su evidencia y qué hacer.')).toBeTruthy();
+    expect(within(detail()).getByText('Selecciona un hallazgo para ver su detalle.')).toBeTruthy();
 
     const row = rows().find((r) => r.dataset.finding === lodash.id)!;
     fireEvent.click(row);
@@ -299,7 +299,7 @@ describe('finding detail', () => {
     renderView(`/findings?f=${debug.id}`);
     const d = detail();
     expect(within(d).getByRole('region', { name: 'Qué hacer' }).textContent).toContain(
-      'Todavía no hay una versión que lo corrija',
+      'No hay versión corregida',
     );
     expect(d.textContent).toContain('Dependencia directa · solo desarrollo');
     expect(within(d).queryByRole('link', { name: 'Ver en rutas de ataque' })).toBeNull();

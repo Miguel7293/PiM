@@ -229,7 +229,7 @@ describe('settings: local databases', () => {
     expect(screen.getByText('Sin datos')).toBeTruthy();
     expect(screen.getByText('MITRE ATT&CK')).toBeTruthy();
     expect(screen.getByText(/versión 17\.1/)).toBeTruthy();
-    expect(screen.getByText(/Solo se descargan bases públicas/)).toBeTruthy();
+    expect(screen.getByText(/Se descargan bases públicas completas/)).toBeTruthy();
     // One update button per source, not per OSV ecosystem.
     expect(screen.getAllByRole('button', { name: 'Actualizar OSV' })).toHaveLength(1);
   });
@@ -310,7 +310,7 @@ describe('settings: interface', () => {
   it('moves between tabs with the keyboard', async () => {
     serveSettings(getFakeApi());
     renderApp('/settings');
-    const first = screen.getByRole('tab', { name: 'Modelos de IA' });
+    const first = screen.getByRole('tab', { name: 'Modelos' });
     fireEvent.keyDown(first, { key: 'End' });
     expect(screen.getByRole('tab', { name: 'Interfaz' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel', { name: 'Interfaz' })).toBeTruthy();

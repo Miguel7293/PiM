@@ -129,7 +129,7 @@
 
 ## Discarded by the verifier
 
-The verifier found no support for these findings; they are listed for traceability and do not count as active risk.
+The verifier found no support for these findings; they do not count as active risk.
 
 ### 1. minimist@1.2.5 — GHSA-xvch-5gv4-984h
 

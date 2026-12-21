@@ -25,7 +25,7 @@
 
 ## Findings
 
-No known vulnerabilities were found **in what was assessed**. See the “Not assessed” section for components that could not be analyzed.
+No known vulnerabilities were found **in what was assessed**. See the "Not assessed" section for components that could not be analyzed.
 
 ## Attack paths
 
@@ -37,7 +37,7 @@ ATT&CK coverage was not computed for this scan.
 
 ## Not assessed
 
-All components were assessed; nothing was left unassessed.
+All components were assessed.
 
 ## Discarded by the verifier
 

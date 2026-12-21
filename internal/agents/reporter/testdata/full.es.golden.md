@@ -129,7 +129,7 @@
 
 ## Descartados por el verificador
 
-El verificador no encontró respaldo para estos hallazgos; se listan para trazabilidad y no cuentan como riesgo activo.
+El verificador no encontró respaldo para estos hallazgos; no cuentan como riesgo activo.
 
 ### 1. minimist@1.2.5 — GHSA-xvch-5gv4-984h
 

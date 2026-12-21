@@ -63,7 +63,7 @@ describe('reports page', () => {
     expect(summary.textContent).toContain('1 aparecen en el catálogo KEV');
     expect(summary.textContent).toContain('Se identificaron 1 rutas de ataque');
     expect(summary.textContent).toContain('Acción recomendada: actualiza jsonwebtoken a la versión 4.2.2 o superior');
-    expect(summary.textContent).toContain('hallazgos potenciales, no confirmados');
+    expect(summary.textContent).toContain('Hallazgos potenciales, no confirmados');
     expect(screen.getByRole('note', { name: 'Aviso' })).toBeTruthy();
   });
 
@@ -141,8 +141,8 @@ describe('reports page', () => {
     const rows = within(screen.getByRole('table', { name: 'No evaluado' })).getAllByRole('row').slice(1);
     expect(rows.map((r) => r.textContent)).toEqual([
       'file-type@^16La versión es un rango, no una versión exactaGenera el lockfile (npm install o go mod tidy) y vuelve a evaluar',
-      'requests@2.0.0No hay base local de vulnerabilidades para este ecosistemaDescarga la base local en Ajustes › Bases locales y vuelve a evaluar',
-      'log4j@2.14Ecosistema no compatible en esta versiónRevísalo manualmente; PiM analiza npm y Go',
+      'requests@2.0.0No hay base local de vulnerabilidades para este ecosistemaDescarga la base en Ajustes, pestaña Bases locales, y vuelve a evaluar',
+      'log4j@2.14Ecosistema no compatible en esta versiónRevísalo manualmente',
       'lodash@4.17.20El aviso no indica un CWE, así que no se ubica en ATT&CKInformativo: el hallazgo sigue en la lista; no requiere acción',
       'component:frontendsubproject skippedRevisa el registro de la evaluación en Actividad',
     ]);
@@ -153,7 +153,7 @@ describe('reports page', () => {
     renderApp('/reports');
     await screen.findByRole('heading', { name: 'Informe · /src/juice-shop' });
     const card = screen.getByRole('region', { name: 'Descartados por el verificador' });
-    expect(card.textContent).toContain('1 hallazgos se descartaron');
+    expect(card.textContent).toContain('1 hallazgos descartados por falta de evidencia');
     expect(within(card).getByRole('link', { name: 'Ver los 1 en Hallazgos' }).getAttribute('href')).toBe(
       '/findings?status=unsupported',
     );

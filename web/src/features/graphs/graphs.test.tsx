@@ -176,7 +176,7 @@ describe('attack paths', () => {
     expect(screen.getByText(/ningún hallazgo tiene evidencia suficiente/)).toBeTruthy();
     expect(screen.getByText(/no se detectaron puntos de entrada/)).toBeTruthy();
     expect(screen.getByText(/solo se usan en desarrollo/)).toBeTruthy();
-    expect(screen.getByText(/Ningún hallazgo se pudo convertir en un paso de ataque/)).toBeTruthy();
+    expect(screen.getByText(/Ningún hallazgo da lugar a un paso de ataque/)).toBeTruthy();
     expect(screen.queryByTestId('graph-canvas')).toBeNull();
   });
 

@@ -25,7 +25,7 @@
 
 ## Hallazgos
 
-No se encontraron vulnerabilidades conocidas **en lo evaluado**. Consulte la sección «No evaluado» para los componentes que no se pudieron analizar.
+No se encontraron vulnerabilidades conocidas **en lo evaluado**. Consulte la sección "No evaluado" para los componentes que no se pudieron analizar.
 
 ## Rutas de ataque
 
@@ -37,7 +37,7 @@ La cobertura ATT&CK no se calculó para este escaneo.
 
 ## No evaluado
 
-Todos los componentes fueron evaluados; no hay elementos sin evaluar.
+Todos los componentes fueron evaluados.
 
 ## Descartados por el verificador
 
