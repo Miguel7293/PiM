@@ -3,6 +3,7 @@ import { allFindings, debug, expressJwt, fixtureScan, jwt, lodash, marked, minim
 import {
   DEFAULT_FILTERS,
   compareVersions,
+  externalURL,
   facetCounts,
   filterFindings,
   filtersFromParams,
@@ -11,6 +12,7 @@ import {
   formatScore,
   groupEvidence,
   groupTechniques,
+  layoutEvidence,
   packageVersion,
   relationOf,
   sortFindings,
@@ -188,5 +190,51 @@ describe('display helpers', () => {
       ['model', 1],
     ]);
     expect(groupEvidence([])).toEqual([]);
+  });
+
+  it('externalURL accepts only absolute http(s) URLs', () => {
+    expect(externalURL('https://www.first.org/epss/')).toBe('https://www.first.org/epss/');
+    expect(externalURL('http://example.test/a')).toBe('http://example.test/a');
+    expect(externalURL('javascript:alert(1)')).toBeUndefined();
+    expect(externalURL('mirror')).toBeUndefined();
+    expect(externalURL('')).toBeUndefined();
+  });
+
+  it('layoutEvidence moves NVD and EPSS under their scores and drops known CWE notes', () => {
+    const f = {
+      ...jwt,
+      score: { cvss: 9.8, cvss_vector: 'CVSS:3.0/AV:N', epss: 0.08367 },
+      evidence: [
+        ...jwt.evidence,
+        { kind: 'advisory' as const, source: 'OSV', detail: 'CWE segun OSV: CWE-327', location: '' },
+        { kind: 'advisory' as const, source: 'NVD', detail: 'CVSS 9.8; vector CVSS:3.0/AV:N', location: 'https://nvd.test/x' },
+        { kind: 'advisory' as const, source: 'EPSS', detail: 'probability 0.08367; date 2026-12-01', location: 'https://epss.test/' },
+      ],
+    };
+    const layout = layoutEvidence(f);
+    expect(layout.cvssSource).toEqual({ source: 'NVD', url: 'https://nvd.test/x' });
+    expect(layout.epssSource).toEqual({ source: 'EPSS', url: 'https://epss.test/', date: '2026-12-01' });
+    expect(layout.other).toEqual([]);
+    expect(layout.groups.map(([kind, list]) => [kind, list.length])).toEqual([
+      ['manifest', 1],
+      ['advisory', 1],
+      ['version_range', 2],
+      ['reachability', 1],
+      ['model', 1],
+    ]);
+  });
+
+  it('layoutEvidence keeps as other evidence what the finding does not already show', () => {
+    const odd = [
+      { kind: 'advisory' as const, source: 'NVD', detail: 'CVSS 5.0; vector X', location: 'https://nvd.test/x' },
+      { kind: 'advisory' as const, source: 'EPSS', detail: 'probability 0.5; date 2026-12-01', location: '' },
+      { kind: 'advisory' as const, source: 'OSV', detail: 'CWE segun OSV: CWE-999', location: '' },
+      { kind: 'advisory' as const, source: 'CISA KEV', detail: 'date added 2022-01-10', location: '' },
+    ];
+    const layout = layoutEvidence({ ...lodash, score: { cvss: 7.2, epss: 0.18 }, evidence: [...lodash.evidence, ...odd] });
+    expect(layout.cvssSource).toBeUndefined();
+    expect(layout.epssSource).toBeUndefined();
+    expect(layout.other).toEqual(odd);
+    expect(layout.groups.map(([kind]) => kind)).toEqual(['manifest', 'version_range']);
   });
 });

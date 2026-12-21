@@ -378,6 +378,11 @@
   overflow-wrap: anywhere;
 }
 
+.pim-finding-score__source {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
 .pim-finding-fix {
   padding: 2px 0 2px var(--space-3);
   border-left: 2px solid var(--color-ok);
@@ -469,6 +474,7 @@
 }
 
 .pim-evidence__item {
+  min-width: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -487,6 +493,17 @@
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
+}
+
+.pim-evidence__link {
+  overflow-wrap: anywhere;
+}
+
+/* On paper a link is only its text: print the URL it points to. */
+@media print {
+  .pim-evidence__link::after {
+    content: " (" attr(href) ")";
+  }
 }
 
 /* Mapping: one bordered column per framework. */
@@ -515,6 +532,7 @@
 
 .pim-mapping__item,
 .pim-mapping__none {
+  min-width: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -533,6 +551,9 @@
 
 .pim-mapping__name {
   color: var(--color-text-soft);
+  /* Names such as "Accessing/Intercepting/Modifying" have no spaces to wrap at;
+     IDs keep the default, so short ones like T1190 never break. */
+  overflow-wrap: anywhere;
 }
 
 .pim-finding-detail__link {

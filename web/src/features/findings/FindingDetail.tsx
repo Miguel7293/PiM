@@ -1,4 +1,4 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Evidence, EvidenceKind, Finding, Framework, Technique } from '../../api/types';
 import { buttonClass } from '../../design/components/Button';
@@ -6,7 +6,16 @@ import { SeverityBadge } from '../../design/components/SeverityBadge';
 import { StatusBadge } from '../../design/components/StatusBadge';
 import { useI18n } from '../../i18n/useI18n';
 import { useFormat } from '../dashboard/format';
-import { fixedIn, formatScore, groupEvidence, groupTechniques, packageVersion, type Relation } from './model';
+import {
+  externalURL,
+  fixedIn,
+  formatScore,
+  groupTechniques,
+  layoutEvidence,
+  packageVersion,
+  type Relation,
+  type ScoreSource,
+} from './model';
 
 export interface FindingDetailProps {
   finding: Finding;
@@ -38,7 +47,7 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
   const techniques = groupTechniques(f.techniques);
   const byFramework = new Map(techniques);
   const columns = [...MAPPING_COLUMNS, ...(byFramework.has('CAPEC') ? (['CAPEC'] as const) : [])];
-  const evidence = groupEvidence(f.evidence);
+  const evidence = layoutEvidence(f);
   const summary = f.summary?.trim();
 
   return (
@@ -99,6 +108,7 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
           <span className="pim-finding-score__value">{formatScore(f.score.cvss, 1) ?? t('findings.noValue')}</span>
           {f.score.cvss_vector && <span className="pim-finding-score__vector pim-mono">{f.score.cvss_vector}</span>}
           <span className="pim-finding-score__help">{t('findings.cvssHelp')}</span>
+          {evidence.cvssSource && <ScoreSourceLine source={evidence.cvssSource} />}
         </li>
         <li className="pim-finding-score">
           <span className="pim-finding-score__label">{t('findings.epss')}</span>
@@ -106,6 +116,7 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
             {f.score.epss === undefined ? t('findings.noValue') : fmt.percent(f.score.epss)}
           </span>
           <span className="pim-finding-score__help">{t('findings.epssHelp')}</span>
+          {evidence.epssSource && <ScoreSourceLine source={evidence.epssSource} />}
         </li>
         <li className="pim-finding-score">
           <span className="pim-finding-score__label">{t('findings.priority')}</span>
@@ -127,9 +138,10 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
           <p className="pim-note">{t('findings.noEvidence')}</p>
         ) : (
           <dl className="pim-evidence">
-            {evidence.map(([kind, list]) => (
+            {evidence.groups.map(([kind, list]) => (
               <EvidenceCell key={kind} kind={kind} list={list} />
             ))}
+            {evidence.other.length > 0 && <OtherEvidenceCell list={evidence.other} />}
             <div className="pim-evidence__cell">
               <dt className="pim-evidence__kind">{t('evidence.fixed')}</dt>
               <dd className={`pim-evidence__detail${fix ? ' pim-mono' : ''}`}>
@@ -158,6 +170,74 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
   );
 });
 
+/** "Source: NVD" under a score, linked to the URL its evidence gave. */
+function ScoreSourceLine({ source }: { source: ScoreSource }) {
+  const { t } = useI18n();
+  const name = source.date ? `${source.source} (${source.date})` : source.source;
+  return (
+    <span className="pim-finding-score__source">
+      {t('findings.scoreSource')}{' '}
+      {source.url ? <ExternalLink href={source.url}>{name}</ExternalLink> : name}
+    </span>
+  );
+}
+
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a className="pim-evidence__link" href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
+/** Source and location of one piece of evidence; with linkLocation, a URL location is a link. */
+function EvidenceMeta({ e, linkLocation }: { e: Evidence; linkLocation: boolean }) {
+  const { t } = useI18n();
+  if (!e.source && !e.location) return null;
+  const url = linkLocation ? externalURL(e.location) : undefined;
+  return (
+    <span className="pim-evidence__meta">
+      {e.source && t('findings.evidenceSource', { source: e.source })}
+      {e.source && e.location && ' · '}
+      {url ? (
+        <>
+          {t('findings.evidenceLocationLabel')} <ExternalLink href={url}>{e.location}</ExternalLink>
+        </>
+      ) : (
+        e.location && t('findings.evidenceLocation', { location: e.location })
+      )}
+    </span>
+  );
+}
+
+/** The advisory: its ID, linked when the evidence carries the advisory's URL. */
+function AdvisoryItem({ e }: { e: Evidence }) {
+  const url = externalURL(e.location);
+  return (
+    <dd className="pim-evidence__item">
+      <span className="pim-evidence__detail pim-mono">
+        {url ? <ExternalLink href={url}>{e.detail}</ExternalLink> : e.detail}
+      </span>
+      <EvidenceMeta e={url ? { ...e, location: '' } : e} linkLocation={false} />
+    </dd>
+  );
+}
+
+function OtherEvidenceCell({ list }: { list: Evidence[] }) {
+  const { t } = useI18n();
+  return (
+    <div className="pim-evidence__cell">
+      <dt className="pim-evidence__kind">{t('evidence.other')}</dt>
+      {list.map((e, i) => (
+        <dd key={i} className="pim-evidence__item">
+          <span className="pim-evidence__detail">{e.detail}</span>
+          <EvidenceMeta e={e} linkLocation />
+        </dd>
+      ))}
+    </div>
+  );
+}
+
 function EvidenceCell({ kind, list }: { kind: EvidenceKind; list: Evidence[] }) {
   const { t } = useI18n();
   const model = kind === 'model';
@@ -170,18 +250,16 @@ function EvidenceCell({ kind, list }: { kind: EvidenceKind; list: Evidence[] }) 
           <span className="pim-evidence__meta">{t('findings.modelOpinionHelp')}</span>
         </dd>
       )}
-      {list.map((e, i) => (
-        <dd key={i} className="pim-evidence__item">
-          <span className={`pim-evidence__detail${MONO_KINDS.includes(kind) ? ' pim-mono' : ''}`}>{e.detail}</span>
-          {(e.source || e.location) && (
-            <span className="pim-evidence__meta">
-              {e.source && t('findings.evidenceSource', { source: e.source })}
-              {e.source && e.location && ' · '}
-              {e.location && t('findings.evidenceLocation', { location: e.location })}
-            </span>
-          )}
-        </dd>
-      ))}
+      {list.map((e, i) =>
+        kind === 'advisory' ? (
+          <AdvisoryItem key={i} e={e} />
+        ) : (
+          <dd key={i} className="pim-evidence__item">
+            <span className={`pim-evidence__detail${MONO_KINDS.includes(kind) ? ' pim-mono' : ''}`}>{e.detail}</span>
+            <EvidenceMeta e={e} linkLocation={false} />
+          </dd>
+        ),
+      )}
     </div>
   );
 }

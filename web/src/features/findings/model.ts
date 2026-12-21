@@ -280,3 +280,80 @@ export function groupEvidence(evidence: Evidence[]): [EvidenceKind, Evidence[]][
     ([, list]) => list.length > 0,
   );
 }
+
+/** Where a score in the scores block came from, as its evidence says. */
+export interface ScoreSource {
+  source: string;
+  /** http(s) URL from the evidence; links never point anywhere else. */
+  url?: string;
+  date?: string;
+}
+
+/** A finding's evidence, split into the blocks of the detail. */
+export interface EvidenceLayout {
+  /** Cells by kind in EVIDENCE_KINDS order; "advisory" holds only advisory IDs. */
+  groups: [EvidenceKind, Evidence[]][];
+  cvssSource?: ScoreSource;
+  epssSource?: ScoreSource;
+  /** Evidence no block knows how to show, kept as it came. */
+  other: Evidence[];
+}
+
+/** The URL if it is an absolute http(s) URL, otherwise undefined. */
+export function externalURL(value: string): string | undefined {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Detail formats written by the osint and prioritize agents.
+const NVD_DETAIL = /^CVSS (\d+(?:\.\d+)?); vector (.*)$/;
+const EPSS_DETAIL = /^probability (\S+); date (.*)$/;
+const CWE_DETAIL = /^CWE segun OSV: (CWE-\d+)$/;
+
+/**
+ * Splits the evidence so nothing is repeated: NVD and EPSS evidence becomes
+ * the source line of the score it produced, and OSV's CWE notes are dropped
+ * because the mapping already lists them. Anything that does not match
+ * what the finding already shows goes to `other`, so no data is lost.
+ */
+export function layoutEvidence(f: Finding): EvidenceLayout {
+  const cwes = new Set((f.techniques ?? []).filter((t) => t.framework === 'CWE').map((t) => t.id));
+  const layout: EvidenceLayout = { groups: [], other: [] };
+  const advisories: Evidence[] = [];
+  for (const e of f.evidence.filter((e) => e.kind === 'advisory')) {
+    const url = externalURL(e.location);
+    if (e.source === 'NVD' && !layout.cvssSource) {
+      const m = NVD_DETAIL.exec(e.detail);
+      const sameScore = f.score.cvss !== undefined && Number(m?.[1]) === Number(f.score.cvss.toFixed(1));
+      if (m && sameScore && m[2] === (f.score.cvss_vector ?? '') && (url || !e.location)) {
+        layout.cvssSource = { source: e.source, url };
+        continue;
+      }
+    }
+    if (e.source === 'EPSS' && !layout.epssSource) {
+      const m = EPSS_DETAIL.exec(e.detail);
+      if (m?.[2] !== undefined && f.score.epss !== undefined && Number(m[1]) === f.score.epss && (url || !e.location)) {
+        layout.epssSource = { source: e.source, url, date: m[2] };
+        continue;
+      }
+    }
+    if (e.source === 'OSV') {
+      const cwe = CWE_DETAIL.exec(e.detail);
+      if (cwe && cwes.has(cwe[1] ?? '') && !e.location) continue;
+      if (!cwe && e.detail.trim() !== '') {
+        advisories.push(e);
+        continue;
+      }
+    }
+    layout.other.push(e);
+  }
+  for (const [kind, list] of groupEvidence(f.evidence)) {
+    if (kind !== 'advisory') layout.groups.push([kind, list]);
+    else if (advisories.length > 0) layout.groups.push([kind, advisories]);
+  }
+  return layout;
+}
