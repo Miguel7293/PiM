@@ -58,45 +58,60 @@ func contrast(t *testing.T, a, b string) float64 {
 	return (hi + 0.05) / (lo + 0.05)
 }
 
-func TestSeverityBadgeTextContrast(t *testing.T) {
-	dark := cssVars(t, "<style>")
-	themes := map[string]map[string]string{"dark": dark}
-	for name, marker := range map[string]string{"light": "prefers-color-scheme: light", "print": "@media print"} {
+// themes returns the custom properties of each theme: light is the base
+// :root block, dark and print override it.
+func themes(t *testing.T) map[string]map[string]string {
+	t.Helper()
+	light := cssVars(t, "<style>")
+	out := map[string]map[string]string{"light": light}
+	for name, marker := range map[string]string{"dark": "prefers-color-scheme: dark", "print": "@media print"} {
 		vars := map[string]string{}
-		for k, v := range dark {
+		for k, v := range light {
 			vars[k] = v
 		}
 		for k, v := range cssVars(t, marker) {
 			vars[k] = v
 		}
-		themes[name] = vars
+		out[name] = vars
 	}
-	// The text colour each badge rule uses: its own --sev-*-on if it has one.
-	text := map[string]string{
-		"--sev-critical": "--sev-critical-on",
-		"--sev-high":     "--sev-on",
-		"--sev-medium":   "--sev-on",
-		"--sev-low":      "--sev-low-on",
-		"--sev-unknown":  "--sev-on",
-	}
-	for name, vars := range themes {
-		for bg, fg := range text {
-			if got := contrast(t, vars[fg], vars[bg]); got < 4.5 {
-				t.Errorf("%s: %s text on %s is %.2f:1, want >= 4.5:1", name, fg, bg, got)
+	return out
+}
+
+func TestTextContrast(t *testing.T) {
+	text := []string{"--text", "--text-strong", "--text-secondary", "--muted", "--link", "--kev-text", "--model-text"}
+	for name, vars := range themes(t) {
+		for _, bg := range []string{"--surface", "--sunken"} {
+			for _, fg := range text {
+				if got := contrast(t, vars[fg], vars[bg]); got < 4.5 {
+					t.Errorf("%s: %s on %s is %.2f:1, want >= 4.5:1", name, fg, bg, got)
+				}
 			}
-		}
-		if got := contrast(t, "#ffffff", vars["--sev-none"]); got < 4.5 {
-			t.Errorf("%s: white text on --sev-none is %.2f:1, want >= 4.5:1", name, got)
 		}
 	}
 }
 
-func TestSeverityColoursOnlyFillBadges(t *testing.T) {
-	// A finding card carries its severity class for the border; the fill
-	// must stay on the badge or the whole card turns the severity colour.
+func TestEverySeverityHasASquare(t *testing.T) {
+	for name, vars := range themes(t) {
+		for sev := range severityKeys {
+			if vars["--"+severityClass(sev)] == "" {
+				t.Errorf("%s: no colour for %s", name, sev)
+			}
+		}
+	}
+	for sev := range severityKeys {
+		rule := ".sev." + severityClass(sev) + "::before { background: var(--" + severityClass(sev) + "); }"
+		if !strings.Contains(htmlSource, rule) {
+			t.Errorf("missing square rule %q", rule)
+		}
+	}
+}
+
+func TestSeverityColoursOnlyFillSquares(t *testing.T) {
+	// Severity is a small square next to its label; a severity fill on any
+	// other selector would turn a whole row or card that colour.
 	for _, m := range regexp.MustCompile(`(?m)^([^{}\n]*)\{[^}]*background:\s*var\(--sev-`).FindAllStringSubmatch(htmlSource, -1) {
-		if sel := strings.TrimSpace(m[1]); !strings.HasPrefix(sel, ".sev.") {
-			t.Errorf("rule %q fills with a severity colour outside a badge", sel)
+		if sel := strings.TrimSpace(m[1]); !strings.HasPrefix(sel, ".sev.") || !strings.HasSuffix(sel, "::before") {
+			t.Errorf("rule %q fills with a severity colour outside a square", sel)
 		}
 	}
 }

@@ -100,7 +100,7 @@ func identity(s string) string { return s }
 
 type htmlSeverity struct {
 	Class, Label string
-	Count        int
+	Count, KEV   int
 }
 
 type htmlTechnique struct {
@@ -121,9 +121,10 @@ type htmlFinding struct {
 	N                    int
 	Anchor               string
 	Ref, VulnID, Summary string
-	Aliases              string
+	Aliases, CVEs        string
 	Severity             htmlSeverity
 	Priority, CVSS, EPSS string
+	Score                string
 	KEV                  bool
 	Status, StatusClass  string
 	Model                bool
@@ -166,6 +167,7 @@ type htmlView struct {
 	Candidates int
 	Unsupports int
 	Risk       htmlSeverity
+	Totals     template.HTML
 	Active     []htmlFinding
 	Discarded  []htmlFinding
 	Paths      []htmlPath
@@ -223,6 +225,8 @@ func newHTMLFinding(texts map[string]string, n int, f findings.Finding, discarde
 		Severity:    htmlSeverity{Class: severityClass(f.Severity), Label: plainSeverity(texts, f.Severity)},
 		Priority:    formatPriority(f.Score.Priority),
 		CVSS:        cvssText(f.Score, identity),
+		Score:       cvssText(findings.Score{CVSS: f.Score.CVSS}, identity),
+		CVEs:        textNone,
 		EPSS:        formatEPSS(f.Score.EPSS),
 		KEV:         f.Score.KEV,
 		Status:      plainStatus(texts, f.Status),
@@ -233,12 +237,28 @@ func newHTMLFinding(texts map[string]string, n int, f findings.Finding, discarde
 	if len(f.Aliases) > 0 {
 		h.Aliases = strings.Join(f.Aliases, ", ")
 	}
+	if cves := cveAliases(f.Aliases); len(cves) > 0 {
+		h.CVEs = strings.Join(cves, ", ")
+	}
 	for _, e := range f.Evidence {
 		ev := htmlEvidence{Kind: string(e.Kind), Source: orDash(e.Source), Detail: orDash(e.Detail), Model: e.Kind == findings.Model}
 		h.Model = h.Model || ev.Model
 		h.Evidence = append(h.Evidence, ev)
 	}
 	return h
+}
+
+var cveID = regexp.MustCompile(`^CVE-[0-9]{4}-[0-9]{4,}$`)
+
+// cveAliases keeps the aliases that are CVE identifiers, in their order.
+func cveAliases(aliases []string) []string {
+	var out []string
+	for _, a := range aliases {
+		if cveID.MatchString(a) {
+			out = append(out, a)
+		}
+	}
+	return out
 }
 
 func orDash(s string) string {
@@ -290,11 +310,20 @@ func buildHTMLView(scan *orchestrator.Scan, lang Lang) (htmlView, error) {
 	for k, s := range texts {
 		v.T[k] = catalogHTML(s)
 	}
+	kevBySeverity := map[findings.Severity]int{}
+	for _, f := range r.Findings {
+		if f.Score.KEV {
+			kevBySeverity[f.Severity]++
+		}
+	}
 	for _, sev := range severityOrder {
 		v.Severities = append(v.Severities, htmlSeverity{
-			Class: severityClass(sev), Label: plainSeverity(texts, sev), Count: r.Summary.BySeverity[sev],
+			Class: severityClass(sev), Label: plainSeverity(texts, sev),
+			Count: r.Summary.BySeverity[sev], KEV: kevBySeverity[sev],
 		})
 	}
+	v.Totals = catalogHTML(fmt.Sprintf(texts[kSummaryTotals],
+		r.Summary.Total, r.Summary.Total-v.Unsupports, v.Unsupports, r.Summary.KEV))
 
 	var active []findings.Finding
 	byID := make(map[string]findings.Finding, len(r.Findings))

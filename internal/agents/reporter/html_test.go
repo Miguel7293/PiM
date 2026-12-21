@@ -121,19 +121,24 @@ func TestHTMLContent(t *testing.T) {
 	out := string(render(t, htmlFn(ES), fullScan(t, fixtureFindings(), fixtureGaps())))
 	for _, want := range []string{
 		"<title>Informe de vulnerabilidades — github.com/example/app</title>",
-		"<dd>2026-11-30 14:15:00 UTC</dd>",
+		`<dd class="mono">2026-11-30 14:15:00 UTC</dd>`,
+		`<h1>Evaluación de dependencias: <span class="mono">github.com/example/app</span></h1>`,
 		"<strong>potenciales</strong>",
-		`<span class="badge sev sev-critical">Crítica</span>`,
-		`<th scope="row"><span class="badge sev sev-unknown">Desconocida</span></th><td class="num">1</td>`,
-		`<span class="badge kev">KEV: sí, explotada activamente</span>`,
-		`<tr class="model-row"><td><span class="badge model">⚠ opinión del modelo</span> model</td>`,
-		"<dd>CVE-2022-41723, GHSA-vvpx-j8f3-3w6h</dd>",
+		`<span class="sev sev-critical">Crítica</span>`,
+		`<th scope="row"><span class="sev sev-unknown">Desconocida</span></th><td class="num">1</td>`,
+		`<span class="tag kev">KEV: sí, explotada activamente</span>`,
+		`<tr class="model-row"><td><span class="tag model">⚠ opinión del modelo</span> model</td>`,
+		`<dd class="mono">CVE-2022-41723, GHSA-vvpx-j8f3-3w6h</dd>`,
+		`<td class="mono nowrap">GO-2023-1571</td><td class="mono nowrap">CVE-2022-41723</td>`,
+		`<th scope="row"><span class="sev sev-high">Alta</span></th><td class="num">2</td><td class="num">1</td>`,
+		"PiM registró <strong>5</strong> hallazgos potenciales (activos: 4; descartados por el verificador: 1)",
+		"vulnerabilidades explotadas activamente: <strong>1</strong>.",
 		"<dd>43.21 %</dd>",
 		`<a href="https://attack.mitre.org/techniques/T1190/"`,
 		`<a href="https://attack.mitre.org/tactics/TA0001/"`,
 		"state:none → state:foothold → state:data",
 		"golang.org/x/net@v0.6.0 — GO-2023-1571",
-		"<td>—</td><td>unknown-finding</td>",
+		`<td class="mono">—</td><td class="mono">unknown-finding</td>`,
 		`<td class="mono">pkg:npm/express</td><td>osv</td><td>unresolvable version range ^4</td>`,
 	} {
 		indexOrFail(t, out, want)
@@ -141,8 +146,9 @@ func TestHTMLContent(t *testing.T) {
 
 	// Active findings by priority, then the remaining sections in report order.
 	last := -1
-	for _, id := range []string{"— GO-2023-1571", "— GHSA-p6mc-m468-83gw", "— GHSA-hrpp-h998-j3pp", "— EXAMPLE-0001",
-		`id="paths"`, `id="coverage"`, `id="not-assessed"`, `id="discarded"`, "— GHSA-xvch-5gv4-984h"} {
+	h3 := func(id string) string { return `— <span class="mono">` + id + "</span></h3>" }
+	for _, id := range []string{h3("GO-2023-1571"), h3("GHSA-p6mc-m468-83gw"), h3("GHSA-hrpp-h998-j3pp"), h3("EXAMPLE-0001"),
+		`id="paths"`, `id="coverage"`, `id="not-assessed"`, `id="discarded"`, h3("GHSA-xvch-5gv4-984h")} {
 		i := indexOrFail(t, out, id)
 		if i <= last {
 			t.Fatalf("%q out of order", id)
@@ -150,10 +156,10 @@ func TestHTMLContent(t *testing.T) {
 		last = i
 	}
 
-	if got := strings.Count(out, `<li class="tactic`); got != 14 {
+	if got := strings.Count(out, `<tr class="tactic`); got != 14 {
 		t.Errorf("coverage grid has %d tactics, want 14", got)
 	}
-	if got := strings.Count(out, `<li class="tactic reviewed">`); got != 5 {
+	if got := strings.Count(out, `<tr class="tactic reviewed">`); got != 5 {
 		t.Errorf("coverage grid has %d reviewed tactics, want 5", got)
 	}
 
@@ -162,7 +168,7 @@ func TestHTMLContent(t *testing.T) {
 		for _, k := range []string{kNoFindings, kNoPaths, kNoCoverage, kNoGaps, kNoDiscarded} {
 			indexOrFail(t, empty, string(catalogHTML(catalogs[lang][k])))
 		}
-		indexOrFail(t, empty, `<span class="badge sev sev-none">`+catalogs[lang][kSevNone]+`</span>`)
+		indexOrFail(t, empty, `<strong class="sev sev-none">`+catalogs[lang][kSevNone]+`</strong>`)
 	}
 }
 
@@ -174,7 +180,7 @@ func TestHTMLCoverageFollowsScan(t *testing.T) {
 		{ID: "TA0099", Name: "Future Tactic"},
 	}}
 	out := string(render(t, htmlFn(EN), scan))
-	if got := strings.Count(out, `<li class="tactic`); got != 3 {
+	if got := strings.Count(out, `<tr class="tactic`); got != 3 {
 		t.Errorf("coverage grid has %d tactics, want 3", got)
 	}
 	indexOrFail(t, out, "Future Tactic")
@@ -218,6 +224,16 @@ func TestOverallRisk(t *testing.T) {
 		if got := overallRisk(texts, c.in).Class; got != c.want {
 			t.Errorf("overallRisk(%v) = %s, want %s", c.in, got, c.want)
 		}
+	}
+}
+
+func TestCVEAliases(t *testing.T) {
+	got := cveAliases([]string{"GHSA-vvpx-j8f3-3w6h", "CVE-2022-41723", "cve-2020-1", "CVE-2021-44228", "CVE-x"})
+	if strings.Join(got, ",") != "CVE-2022-41723,CVE-2021-44228" {
+		t.Errorf("cveAliases = %v", got)
+	}
+	if cveAliases(nil) != nil {
+		t.Error("cveAliases(nil) is not nil")
 	}
 }
 

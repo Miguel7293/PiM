@@ -3,127 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <title>{{.T.title}} — {{.Target}}</title>
 <style>
 :root {
-  --bg: #0b1120; --surface: #111a2e; --sunken: #0e1628; --border: #1f2b45; --border-strong: #2a3a5c;
-  --text: #e6edf7; --text-strong: #f1f5f9; --text-secondary: #9aa8bf; --muted: #7c8ba5;
-  --accent: #3b82f6; --link: #93c5fd;
-  --kev-bg: #3b1a22; --kev-text: #ffc2c2; --model-bg: #2b2410; --model-text: #f5d77a;
-  --sev-critical: #e0464b; --sev-high: #ee8a3c; --sev-medium: #f7dc6f; --sev-low: #6aa1f2;
-  --sev-none: #64748b; --sev-unknown: #94a3b8; --sev-on: #0b1120;
-  --sev-critical-on: #0b1120; --sev-low-on: #0b1120;
+  --bg: #eef0f3; --surface: #ffffff; --sunken: #f5f6f8; --border: #e2e5e9; --border-strong: #c7ccd3;
+  --text: #1f2329; --text-strong: #111418; --text-secondary: #4a525e; --muted: #59616d;
+  --link: #1d4ed8; --brand: #2563eb;
+  --kev-text: #8f1d1d; --model-text: #6b4d00;
+  --sev-critical: #9b1c1c; --sev-high: #e0640f; --sev-medium: #dcae16; --sev-low: #2f6bd0;
+  --sev-none: #94a3b8; --sev-unknown: #64748b;
 }
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f4f6fb; --surface: #ffffff; --sunken: #f4f6fb; --border: #d6deea; --border-strong: #b8c4d8;
-    --text: #0f172a; --text-strong: #0b1120; --text-secondary: #475569; --muted: #556378;
-    --accent: #2563eb; --link: #1d4ed8;
-    --kev-bg: #fde2e2; --kev-text: #8f1d1d; --model-bg: #fdf3d0; --model-text: #6b4d00;
-    --sev-critical: #9b1c1c; --sev-high: #e0640f; --sev-medium: #dcae16; --sev-low: #2f6bd0;
-    --sev-critical-on: #ffffff; --sev-low-on: #ffffff;
+    --bg: #0b0f14; --surface: #12171e; --sunken: #19202a; --border: #252f3c; --border-strong: #364354;
+    --text: #e3e8ee; --text-strong: #f5f7fa; --text-secondary: #aab4c1; --muted: #98a3b1;
+    --link: #93c5fd; --brand: #60a5fa;
+    --kev-text: #ffb4b4; --model-text: #f5d77a;
+    --sev-critical: #e0464b; --sev-high: #ee8a3c; --sev-medium: #f7dc6f; --sev-low: #6aa1f2;
+    --sev-none: #94a3b8; --sev-unknown: #64748b;
   }
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); color: var(--text); }
 body {
-  margin: 0 auto; max-width: 1080px; padding: 32px 24px 48px;
-  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: 0; padding: 32px 16px 48px;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-code, .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+.page { max-width: 940px; margin: 0 auto; padding: 28px 32px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 2px; }
+code, .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.9em; }
 a { color: var(--link); }
-h1, h2, h3 { color: var(--text-strong); line-height: 1.25; }
-h1 { font-size: 1.7rem; margin: 0; }
-h2 { font-size: 1.3rem; margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-h3 { font-size: 1.05rem; margin: 0; }
-.header { display: flex; gap: 20px; align-items: center; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-.header svg { flex: none; width: 60px; height: 70px; }
-.brand { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 2px; }
-.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0 0; }
-.meta dt { color: var(--text-secondary); }
+a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+h1, h2, h3, h4 { color: var(--text-strong); line-height: 1.3; }
+h1 { font-size: 1.45rem; margin: 6px 0 14px; font-weight: 600; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; font-weight: 600; }
+h3 { font-size: 0.95rem; margin: 0; font-weight: 600; }
+h4 { font-size: 0.82rem; margin: 12px 0 4px; font-weight: 600; color: var(--text-secondary); }
+p { margin: 0 0 10px; }
+.kicker { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--text-strong); }
+.kicker svg { width: 18px; height: 21px; flex: none; }
+.wordmark .i { color: var(--brand); }
+.meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 14px; }
+.meta dt { color: var(--text-secondary); font-size: 0.8rem; }
 .meta dd { margin: 0; overflow-wrap: anywhere; }
-.notice { margin: 20px 0 0; padding: 14px 18px; border-left: 4px solid var(--sev-medium); background: var(--surface); border-radius: 0 8px 8px 0; }
-nav ol { columns: 2; margin: 8px 0 0; padding-left: 20px; }
-.summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
-.risk { display: flex; flex-direction: column; gap: 10px; }
-.risk .label { color: var(--text-secondary); font-size: 0.9rem; }
-.risk .note { color: var(--muted); font-size: 0.85rem; margin: 0; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 0; }
-.stats div { background: var(--sunken); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
-.stats dt { color: var(--text-secondary); font-size: 0.82rem; }
-.stats dd { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--text-strong); }
-table { width: 100%; border-collapse: collapse; }
+.notice { margin: 0 0 16px; padding: 8px 12px; background: var(--sunken); border: 1px solid var(--border); border-radius: 2px; font-size: 0.88rem; }
+nav { margin: 0 0 4px; font-size: 0.85rem; }
+nav h2 { display: inline; font-size: 0.85rem; color: var(--text-secondary); margin: 0 8px 0 0; }
+nav ol { display: inline; margin: 0; padding: 0; list-style: none; }
+nav li { display: inline; }
+nav li + li::before { content: "·"; color: var(--muted); margin: 0 6px; }
+section { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+.box { border: 1px solid var(--border); border-radius: 2px; margin: 0 0 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+caption { text-align: left; padding: 7px 10px; font-weight: 600; color: var(--text-strong); border-bottom: 1px solid var(--border); }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
-thead th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; border-bottom: 1px solid var(--border-strong); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+thead th { background: var(--sunken); color: var(--text-secondary); font-weight: 500; font-size: 0.8rem; }
+tbody th { font-weight: 400; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-tfoot th, tfoot td { font-weight: 700; border-bottom: none; }
-.badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; border: 1px solid var(--border-strong); }
-.sev { color: var(--sev-on); border-color: transparent; }
-.sev.sev-critical { background: var(--sev-critical); color: var(--sev-critical-on); }
-.sev.sev-high { background: var(--sev-high); }
-.sev.sev-medium { background: var(--sev-medium); }
-.sev.sev-low { background: var(--sev-low); color: var(--sev-low-on); }
-.sev.sev-none { background: var(--sev-none); color: #ffffff; }
-.sev.sev-unknown { background: var(--sev-unknown); }
-.risk .badge { font-size: 1.1rem; padding: 4px 16px; align-self: flex-start; }
-.kev { background: var(--kev-bg); color: var(--kev-text); border-color: transparent; }
-.model { background: var(--model-bg); color: var(--model-text); border-color: transparent; }
-.finding { margin: 0 0 16px; border-left: 5px solid var(--sev-unknown); }
-.finding.sev-critical { border-left-color: var(--sev-critical); }
-.finding.sev-high { border-left-color: var(--sev-high); }
-.finding.sev-medium { border-left-color: var(--sev-medium); }
-.finding.sev-low { border-left-color: var(--sev-low); }
-.finding.sev-none { border-left-color: var(--sev-none); }
-.finding header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-.finding .badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.finding h4 { margin: 14px 0 6px; font-size: 0.9rem; color: var(--text-secondary); }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 12px 0 0; }
+thead th, td.num, .nowrap { white-space: nowrap; }
+.overview td { overflow-wrap: normal; }
+.overview td.pkg { overflow-wrap: anywhere; }
+tfoot th, tfoot td { font-weight: 600; border-top: 1px solid var(--border-strong); border-bottom: none; }
+.sev { white-space: nowrap; }
+.sev::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; vertical-align: 1px; border-radius: 1px; }
+.sev.sev-critical::before { background: var(--sev-critical); }
+.sev.sev-high::before { background: var(--sev-high); }
+.sev.sev-medium::before { background: var(--sev-medium); }
+.sev.sev-low::before { background: var(--sev-low); }
+.sev.sev-none::before { background: var(--sev-none); }
+.sev.sev-unknown::before { background: var(--sev-unknown); }
+.tag { display: inline-block; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: 2px; font-size: 0.78rem; white-space: nowrap; color: var(--text-secondary); }
+.kev { color: var(--kev-text); border-color: currentColor; font-weight: 600; }
+.model { color: var(--model-text); border-color: currentColor; }
+.finding { border-top: 1px solid var(--border); padding: 12px 0 4px; }
+.finding:first-of-type { border-top: none; padding-top: 0; }
+.finding header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; margin: 0 0 8px; }
+.finding .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 0.85rem; }
+.finding .box { margin-bottom: 8px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; font-size: 0.88rem; }
 .facts dt { color: var(--text-secondary); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
-.techs { list-style: none; margin: 0; padding: 0; }
-.techs li { margin: 2px 0; }
+.techs { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
+.techs li { margin: 1px 0; }
 .techs .fw { display: inline-block; min-width: 64px; color: var(--text-secondary); }
-tr.model-row td { background: var(--model-bg); }
+tr.model-row td { color: var(--model-text); }
 .path { margin: 0 0 14px; }
-.path .states { color: var(--text-secondary); margin: 6px 0 10px; }
-.tactics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
-.tactic { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-.tactic.reviewed { border-color: var(--accent); }
-.tactic .id { color: var(--muted); font-size: 0.8rem; }
-.tactic .name { display: block; font-weight: 600; color: var(--text-strong); margin: 2px 0 6px; }
-.tactic .state { font-size: 0.82rem; color: var(--text-secondary); }
+.path .chain { margin: 0; padding: 8px 12px; background: var(--sunken); border-bottom: 1px solid var(--border); }
+.path .chain h3 { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; margin: 0 0 2px; }
+.path .chain p { margin: 0; }
+.tactic.reviewed td:nth-child(3) { color: var(--text-strong); font-weight: 600; }
 .muted { color: var(--muted); }
-footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 12px; }
+footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 0.8rem; }
 @media (max-width: 720px) {
-  .summary { grid-template-columns: 1fr; }
-  nav ol { columns: 1; }
+  .page { padding: 20px 16px; }
+  .meta { grid-template-columns: 1fr; }
 }
 @media print {
   :root {
-    --bg: #ffffff; --surface: #ffffff; --sunken: #ffffff; --border: #c8d0dc; --border-strong: #8a97aa;
+    --bg: #ffffff; --surface: #ffffff; --sunken: #f3f4f6; --border: #d5d9df; --border-strong: #9aa3af;
     --text: #000000; --text-strong: #000000; --text-secondary: #333333; --muted: #444444;
-    --accent: #1d4ed8; --link: #1d4ed8;
-    --kev-bg: #ffffff; --kev-text: #8f1d1d; --model-bg: #ffffff; --model-text: #6b4d00;
+    --link: #000000; --brand: #1d4ed8;
+    --kev-text: #8f1d1d; --model-text: #6b4d00;
     --sev-critical: #9b1c1c; --sev-high: #e0640f; --sev-medium: #dcae16; --sev-low: #2f6bd0;
-    --sev-critical-on: #ffffff; --sev-low-on: #ffffff;
+    --sev-none: #94a3b8; --sev-unknown: #64748b;
   }
+  @page { size: A4; margin: 16mm 14mm; }
   html, body { background: #ffffff; color: #000000; }
-  body { max-width: none; padding: 0; font-size: 11pt; }
+  body { padding: 0; font-size: 9.5pt; }
+  .page { max-width: none; padding: 0; border: none; }
+  footer { max-width: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   nav { display: none; }
-  .kev, .model { border: 1px solid currentColor; }
-  h2, h3 { break-after: avoid; page-break-after: avoid; }
-  .finding, .path, .tactic, .card, tr { break-inside: avoid; page-break-inside: avoid; }
-  #findings, #discarded { break-before: page; page-break-before: always; }
-  a { color: #000000; text-decoration: none; }
+  .box { overflow: visible; }
+  h2, h3, h4, caption { break-after: avoid; page-break-after: avoid; }
+  .finding header, .path .chain, tr { break-inside: avoid; page-break-inside: avoid; }
+  a { text-decoration: none; }
 }
 </style>
 </head>
 <body>
-<header class="header">
-<svg viewBox="0 0 120 140" role="img" aria-label="PiM">
+<div class="page">
+<header>
+<p class="kicker"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false">
 <path d="M60 6 C31 6 9 28 9 56 C9 93 60 134 60 134 C60 134 111 93 111 56 C111 28 89 6 60 6 Z" fill="#0F172A" stroke="#2563EB" stroke-width="5" stroke-linejoin="round"/>
 <g stroke="#94A3B8" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round">
 <line x1="38" y1="38" x2="82" y2="36"/>
@@ -144,20 +146,15 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
 <circle cx="60" cy="58" r="6" fill="#60A5FA"/>
 <circle cx="84" cy="76" r="9" fill="#60A5FA"/>
 <circle cx="84" cy="76" r="3.5" fill="#0F172A"/>
-</svg>
-<div>
-<p class="brand">PiM</p>
-<h1>{{.T.title}}</h1>
+</svg><span><span class="wordmark">P<span class="i">i</span>M</span> · {{.T.report_kicker}}</span></p>
+<h1>{{.T.assessment_title}} <span class="mono">{{.Target}}</span></h1>
 <dl class="meta">
-<dt>{{.T.target}}</dt><dd class="mono">{{.Target}}</dd>
-<dt>{{.T.scope}}</dt><dd>{{.Scope}}</dd>
-<dt>{{.T.date}}</dt><dd>{{.Date}}</dd>
-<dt>{{.T.language}}</dt><dd>{{.T.language_name}}</dd>
+<div><dt>{{.T.target}}</dt><dd class="mono">{{.Target}}</dd></div>
+<div><dt>{{.T.scope}}</dt><dd>{{.Scope}}</dd></div>
+<div><dt>{{.T.assessed_at}}</dt><dd class="mono">{{.Date}}</dd></div>
 </dl>
-</div>
-</header>
-
 <p class="notice" role="note">{{.T.disclaimer}}</p>
+</header>
 
 <nav aria-labelledby="toc">
 <h2 id="toc">{{.T.contents}}</h2>
@@ -173,57 +170,60 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
 
 <main>
 <section aria-labelledby="summary">
-<h2 id="summary">{{.T.summary}}</h2>
-<div class="summary">
-<div class="card risk">
-<span class="label">{{.T.risk}}</span>
-<span class="badge sev {{.Risk.Class}}">{{.Risk.Label}}</span>
-<p class="note">{{.T.risk_note}}</p>
-<dl class="stats">
-<div><dt>{{.T.kev_count}}</dt><dd>{{.KEV}}</dd></div>
-<div><dt>{{.T.status_supporteds}}</dt><dd>{{.Supported}}</dd></div>
-<div><dt>{{.T.status_candidates}}</dt><dd>{{.Candidates}}</dd></div>
-<div><dt>{{.T.status_unsupporteds}}</dt><dd>{{.Unsupports}}</dd></div>
-</dl>
-</div>
-<div class="card">
+<h2 id="summary">1. {{.T.summary}}</h2>
+<p>{{.Totals}}</p>
+<p>{{.T.risk}}: <strong class="sev {{.Risk.Class}}">{{.Risk.Label}}</strong>. <span class="muted">{{.T.risk_note}}</span></p>
+<div class="box">
 <table>
-<thead><tr><th scope="col">{{.T.severity_col}}</th><th scope="col" class="num">{{.T.count_col}}</th></tr></thead>
+<thead><tr><th scope="col">{{.T.severity_col}}</th><th scope="col" class="num">{{.T.count_col}}</th><th scope="col" class="num">{{.T.kev_col}}</th></tr></thead>
 <tbody>
 {{- range .Severities}}
-<tr><th scope="row"><span class="badge sev {{.Class}}">{{.Label}}</span></th><td class="num">{{.Count}}</td></tr>
+<tr><th scope="row"><span class="sev {{.Class}}">{{.Label}}</span></th><td class="num">{{.Count}}</td><td class="num">{{.KEV}}</td></tr>
 {{- end}}
 </tbody>
-<tfoot><tr><th scope="row">{{$.T.total}}</th><td class="num">{{.Total}}</td></tr></tfoot>
+<tfoot><tr><th scope="row">{{$.T.total}}</th><td class="num">{{.Total}}</td><td class="num">{{.KEV}}</td></tr></tfoot>
 </table>
-</div>
 </div>
 </section>
 
 <section aria-labelledby="findings">
-<h2 id="findings">{{.T.findings}}</h2>
+<h2 id="findings">2. {{.T.findings}}</h2>
 {{- if not .Active}}
 <p>{{.T.no_findings}}</p>
+{{- else}}
+<div class="box">
+<table class="overview">
+<caption>{{.T.overview}}</caption>
+<thead><tr><th scope="col" class="num">#</th><th scope="col">{{.T.severity_col}}</th><th scope="col">{{.T.package_col}}</th><th scope="col">{{.T.id_col}}</th><th scope="col">{{.T.cve_col}}</th><th scope="col" class="num">{{.T.cvss}}</th><th scope="col" class="num">{{.T.epss}}</th><th scope="col">{{.T.kev}}</th><th scope="col">{{.T.status}}</th></tr></thead>
+<tbody>
+{{- range .Active}}
+<tr><td class="num"><a href="#{{.Anchor}}">{{.N}}</a></td><td><span class="sev {{.Severity.Class}}">{{.Severity.Label}}</span></td><td class="mono pkg">{{.Ref}}</td><td class="mono nowrap">{{.VulnID}}</td><td class="mono nowrap">{{.CVEs}}</td><td class="num">{{.Score}}</td><td class="num">{{.EPSS}}</td><td>{{if .KEV}}<span class="tag kev">{{$.T.yes}}</span>{{else}}{{$.T.no}}{{end}}</td><td class="nowrap">{{.Status}}</td></tr>
 {{- end}}
+</tbody>
+</table>
+</div>
 {{- range .Active}}
 {{template "finding" (pair $ .)}}
+{{- end}}
 {{- end}}
 </section>
 
 <section aria-labelledby="paths">
-<h2 id="paths">{{.T.paths}}</h2>
+<h2 id="paths">3. {{.T.paths}}</h2>
 {{- if not .Paths}}
 <p>{{.T.no_paths}}</p>
 {{- end}}
 {{- range .Paths}}
-<article class="card path" aria-labelledby="path{{.N}}">
+<article class="box path" aria-labelledby="path{{.N}}">
+<div class="chain">
 <h3 id="path{{.N}}">{{$.T.path}} {{.N}} — {{$.T.priority}}: {{.Priority}}</h3>
-<p class="states"><strong>{{$.T.states}}:</strong> <span class="mono">{{.States}}</span></p>
+<p><span class="muted">{{$.T.states}}:</span> <span class="mono">{{.States}}</span></p>
+</div>
 <table>
 <thead><tr><th scope="col" class="num">{{$.T.step_col}}</th><th scope="col">{{$.T.states_col}}</th><th scope="col">{{$.T.technique}}</th><th scope="col">{{$.T.finding}}</th></tr></thead>
 <tbody>
 {{- range .Steps}}
-<tr><td class="num">{{.N}}</td><td class="mono">{{.From}} → {{.To}}</td><td>{{if .TechURL}}<a href="{{.TechURL}}" title="{{$.T.attack_link_for}} {{.Technique}}">{{.Technique}}</a>{{else}}{{.Technique}}{{end}}</td><td>{{.Finding}}</td></tr>
+<tr><td class="num">{{.N}}</td><td class="mono">{{.From}} → {{.To}}</td><td class="mono">{{if .TechURL}}<a href="{{.TechURL}}" title="{{$.T.attack_link_for}} {{.Technique}}">{{.Technique}}</a>{{else}}{{.Technique}}{{end}}</td><td class="mono">{{.Finding}}</td></tr>
 {{- end}}
 </tbody>
 </table>
@@ -232,28 +232,30 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
 </section>
 
 <section aria-labelledby="coverage">
-<h2 id="coverage">{{.T.coverage}}</h2>
+<h2 id="coverage">4. {{.T.coverage}}</h2>
 {{- if not .HasCover}}
 <p>{{.T.no_coverage}}</p>
 {{- else}}
 <p class="muted">{{.T.coverage_note}}</p>
-<ul class="tactics">
+<div class="box">
+<table>
+<thead><tr><th scope="col">{{.T.id_col}}</th><th scope="col">{{.T.tactic_col}}</th><th scope="col">{{.T.tactic_state}}</th><th scope="col" class="num">{{.T.count_col}}</th></tr></thead>
+<tbody>
 {{- range .Coverage}}
-<li class="tactic{{if .Reviewed}} reviewed{{end}}">
-<span class="id">{{if .URL}}<a href="{{.URL}}" title="{{$.T.attack_link_for}} {{.ID}}">{{.ID}}</a>{{else}}{{.ID}}{{end}}</span>
-<span class="name">{{.Name}}</span>
-<span class="state">{{if .Reviewed}}✓ {{$.T.reviewed}}{{else}}○ {{$.T.not_reviewed}}{{end}} · {{$.T.count_col}}: {{.Findings}}</span>
-</li>
+<tr class="tactic{{if .Reviewed}} reviewed{{end}}"><td class="mono">{{if .URL}}<a href="{{.URL}}" title="{{$.T.attack_link_for}} {{.ID}}">{{.ID}}</a>{{else}}{{.ID}}{{end}}</td><td>{{.Name}}</td><td>{{if .Reviewed}}{{$.T.reviewed}}{{else}}{{$.T.not_reviewed}}{{end}}</td><td class="num">{{.Findings}}</td></tr>
 {{- end}}
-</ul>
+</tbody>
+</table>
+</div>
 {{- end}}
 </section>
 
 <section aria-labelledby="not-assessed">
-<h2 id="not-assessed">{{.T.not_assessed}}</h2>
+<h2 id="not-assessed">5. {{.T.not_assessed}}</h2>
 {{- if not .Gaps}}
 <p>{{.T.no_gaps}}</p>
 {{- else}}
+<div class="box">
 <table>
 <thead><tr><th scope="col">{{.T.component_col}}</th><th scope="col">{{.T.agent_col}}</th><th scope="col">{{.T.reason_col}}</th></tr></thead>
 <tbody>
@@ -262,11 +264,12 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
 {{- end}}
 </tbody>
 </table>
+</div>
 {{- end}}
 </section>
 
 <section aria-labelledby="discarded">
-<h2 id="discarded">{{.T.discarded}}</h2>
+<h2 id="discarded">6. {{.T.discarded}}</h2>
 {{- if not .Discarded}}
 <p>{{.T.no_discarded}}</p>
 {{- else}}
@@ -277,26 +280,27 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
 {{- end}}
 </section>
 </main>
+</div>
 
 <footer>{{.T.generated_by}} <span class="mono">{{.ScanID}}</span> · {{.Date}}</footer>
 </body>
 </html>
-{{define "finding"}}{{$t := .View.T}}{{with .Finding}}<article class="card finding {{.Severity.Class}}" id="{{.Anchor}}" aria-labelledby="{{.Anchor}}-h">
+{{define "finding"}}{{$t := .View.T}}{{with .Finding}}<article class="finding" id="{{.Anchor}}" aria-labelledby="{{.Anchor}}-h">
 <header>
-<h3 id="{{.Anchor}}-h">{{.N}}. <span class="mono">{{.Ref}}</span> — {{.VulnID}}</h3>
+<h3 id="{{.Anchor}}-h">{{.N}}. <span class="mono">{{.Ref}}</span> — <span class="mono">{{.VulnID}}</span></h3>
 <div class="badges">
-<span class="badge sev {{.Severity.Class}}">{{$t.severity}}: {{.Severity.Label}}</span>
+<span class="sev {{.Severity.Class}}">{{.Severity.Label}}</span>
 {{- if .KEV}}
-<span class="badge kev">KEV: {{$t.kev_yes}}</span>
+<span class="tag kev">KEV: {{$t.kev_yes}}</span>
 {{- end}}
-<span class="badge">{{$t.status}}: {{.Status}}</span>
+<span class="tag">{{$t.status}}: {{.Status}}</span>
 {{- if .Model}}
-<span class="badge model">{{$t.model_opinion}}</span>
+<span class="tag model">{{$t.model_opinion}}</span>
 {{- end}}
 </div>
 </header>
 <dl class="facts">
-<dt>{{$t.aliases}}</dt><dd>{{.Aliases}}</dd>
+<dt>{{$t.aliases}}</dt><dd class="mono">{{.Aliases}}</dd>
 <dt>{{$t.finding_summary}}</dt><dd>{{.Summary}}</dd>
 <dt>{{$t.priority}}</dt><dd>{{.Priority}}</dd>
 <dt>{{$t.cvss}}</dt><dd class="mono">{{.CVSS}}</dd>
@@ -309,17 +313,19 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 
 {{- else}}
 <ul class="techs">
 {{- range .Techniques}}
-<li><span class="fw">{{.Name}}</span> {{range $i, $it := .Items}}{{if $i}}, {{end}}{{if $it.URL}}<a href="{{$it.URL}}" title="{{$t.attack_link_for}} {{$it.ID}}">{{$it.ID}}</a>{{else}}{{$it.ID}}{{end}}{{if $it.Name}} ({{$it.Name}}){{end}}{{end}}</li>
+<li><span class="fw">{{.Name}}</span> {{range $i, $it := .Items}}{{if $i}}, {{end}}<span class="mono">{{if $it.URL}}<a href="{{$it.URL}}" title="{{$t.attack_link_for}} {{$it.ID}}">{{$it.ID}}</a>{{else}}{{$it.ID}}{{end}}</span>{{if $it.Name}} ({{$it.Name}}){{end}}{{end}}</li>
 {{- end}}
 </ul>
 {{- end}}
 <h4>{{$t.evidence}}</h4>
+<div class="box">
 <table>
 <thead><tr><th scope="col">{{$t.kind_col}}</th><th scope="col">{{$t.source}}</th><th scope="col">{{$t.detail}}</th></tr></thead>
 <tbody>
 {{- range .Evidence}}
-<tr{{if .Model}} class="model-row"{{end}}><td>{{if .Model}}<span class="badge model">{{$t.model_opinion}}</span> {{end}}{{.Kind}}</td><td>{{.Source}}</td><td>{{.Detail}}</td></tr>
+<tr{{if .Model}} class="model-row"{{end}}><td>{{if .Model}}<span class="tag model">{{$t.model_opinion}}</span> {{end}}{{.Kind}}</td><td>{{.Source}}</td><td>{{.Detail}}</td></tr>
 {{- end}}
 </tbody>
 </table>
+</div>
 </article>{{end}}{{end}}
