@@ -13,28 +13,28 @@ import (
 // unpinnedVersion stands for a requirement whose version recon cannot know.
 const unpinnedVersion = "*"
 
-func scanPoetryLock(_ context.Context, root *os.Root, data []byte) (project, error) {
-	deps, err := parsePoetryLock(data)
+func scanPoetryLock(ctx context.Context, root *os.Root, data []byte) (project, error) {
+	deps, err := parsePoetryLock(ctx, data)
 	if err != nil {
 		return project{}, err
 	}
-	return scanPythonLock(root, "", deps)
+	return scanPythonLock(ctx, root, "", deps)
 }
 
-func scanUVLock(_ context.Context, root *os.Root, data []byte) (project, error) {
-	name, deps, err := parseUVLock(data)
+func scanUVLock(ctx context.Context, root *os.Root, data []byte) (project, error) {
+	name, deps, err := parseUVLock(ctx, data)
 	if err != nil {
 		return project{}, err
 	}
-	return scanPythonLock(root, name, deps)
+	return scanPythonLock(ctx, root, name, deps)
 }
 
-func scanPipfileLock(_ context.Context, root *os.Root, data []byte) (project, error) {
+func scanPipfileLock(ctx context.Context, root *os.Root, data []byte) (project, error) {
 	deps, err := parsePipfileLock(data)
 	if err != nil {
 		return project{}, err
 	}
-	return scanPythonLock(root, "", deps)
+	return scanPythonLock(ctx, root, "", deps)
 }
 
 // lockPackages returns the [[package]] tables of a TOML lockfile.
@@ -67,8 +67,8 @@ func lockName(t tomlTable, file string, i int) (string, error) {
 	return normalizePyPIName(name), nil
 }
 
-func parsePoetryLock(data []byte) ([]pythonDep, error) {
-	doc, err := parseTOML(data)
+func parsePoetryLock(ctx context.Context, data []byte) ([]pythonDep, error) {
+	doc, err := parseTOMLContext(ctx, data)
 	if err != nil {
 		return nil, fmt.Errorf("parse poetry.lock: %w", err)
 	}
@@ -107,8 +107,8 @@ func parsePoetryLock(data []byte) ([]pythonDep, error) {
 
 // parseUVLock also returns the name of the project the lockfile belongs to:
 // the package uv records with an editable or virtual source of ".".
-func parseUVLock(data []byte) (string, []pythonDep, error) {
-	doc, err := parseTOML(data)
+func parseUVLock(ctx context.Context, data []byte) (string, []pythonDep, error) {
+	doc, err := parseTOMLContext(ctx, data)
 	if err != nil {
 		return "", nil, fmt.Errorf("parse uv.lock: %w", err)
 	}

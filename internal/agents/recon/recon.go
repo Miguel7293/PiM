@@ -76,6 +76,14 @@ func Scan(ctx context.Context, target string) (*graph.StructureGraph, error) {
 // sources included, goes through root, so replacing the folder after it was
 // opened does not change what is read.
 func ScanRoot(ctx context.Context, root *os.Root, manifest string) (*graph.StructureGraph, error) {
+	g, err := scanRoot(ctx, root, manifest)
+	if err != nil {
+		return nil, redactError(err)
+	}
+	return g, nil
+}
+
+func scanRoot(ctx context.Context, root *os.Root, manifest string) (*graph.StructureGraph, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -170,6 +178,7 @@ func readRootFile(root *os.Root, name string, limit int64, rejectOversize bool) 
 // IDs are component:<ecosystem>:<name>, dependency:<ecosystem>:<name>@<version>,
 // and entrypoint:<ecosystem>:<relative path with forward slashes>.
 func addProject(g *graph.StructureGraph, p project) error {
+	redactProject(&p)
 	id := "component:" + p.ecosystem + ":" + p.name
 	if p.attrs == nil {
 		p.attrs = map[string]string{}

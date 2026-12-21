@@ -1,6 +1,7 @@
 package recon
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 	"strings"
@@ -18,15 +19,24 @@ type tomlScalar string
 // maxTOMLDepth bounds nesting of arrays and inline tables in untrusted input.
 const maxTOMLDepth = 32
 
+// cancelCheckLines is how many lines the manifest readers consume between
+// checks for a cancelled scan.
+const cancelCheckLines = 4096
+
 // parseTOML is a minimal TOML reader for poetry.lock, uv.lock and
 // pyproject.toml. It supports tables, arrays of tables, dotted and quoted
 // keys, all four string forms, arrays and inline tables; anything else
 // (such as a local date-time written with a space) is an error naming the line.
 func parseTOML(data []byte) (tomlTable, error) {
+	return parseTOMLContext(context.Background(), data)
+}
+
+// parseTOMLContext is parseTOML that stops early when ctx is cancelled.
+func parseTOMLContext(ctx context.Context, data []byte) (tomlTable, error) {
 	if !utf8.Valid(data) {
 		return nil, fmt.Errorf("toml: invalid UTF-8")
 	}
-	p := &tomlParser{s: strings.TrimPrefix(string(data), "\ufeff"), line: 1}
+	p := &tomlParser{ctx: ctx, s: strings.TrimPrefix(string(data), "\ufeff"), line: 1}
 	root := tomlTable{}
 	if err := p.document(root); err != nil {
 		return nil, fmt.Errorf("toml line %d: %w", p.line, err)
@@ -35,10 +45,12 @@ func parseTOML(data []byte) (tomlTable, error) {
 }
 
 type tomlParser struct {
-	s     string
-	i     int
-	line  int
-	depth int
+	ctx       context.Context
+	s         string
+	i         int
+	line      int
+	depth     int
+	checkedAt int // line of the last cancellation check
 }
 
 func (p *tomlParser) eof() bool { return p.i >= len(p.s) }
@@ -102,6 +114,12 @@ func (p *tomlParser) document(root tomlTable) error {
 	current := root
 	defined := map[string]bool{}
 	for {
+		if p.line-p.checkedAt >= cancelCheckLines {
+			p.checkedAt = p.line
+			if err := p.ctx.Err(); err != nil {
+				return err
+			}
+		}
 		p.skipSpace()
 		if p.eof() {
 			return nil
@@ -149,38 +167,49 @@ func (p *tomlParser) document(root tomlTable) error {
 }
 
 // openTable returns the table a [header] or [[header]] selects, creating it.
+// defined records the [header] tables already opened, keyed by tablePath:
+// each element of an array of tables gets its own path, so subtables such as
+// [package.dependencies] restart for every [[package]] without a cleanup pass.
 func openTable(root tomlTable, keys []string, array bool, defined map[string]bool) (tomlTable, error) {
 	t := root
+	var path strings.Builder
 	for _, k := range keys[:len(keys)-1] {
 		next, err := descend(t, k)
 		if err != nil {
 			return nil, err
 		}
+		writeTablePath(&path, t, k)
 		t = next
 	}
 	last := keys[len(keys)-1]
-	path := strings.Join(keys, "\x00")
 	if array {
 		existing, ok := t[last]
 		list, isList := existing.([]any)
 		if ok && !isList {
 			return nil, fmt.Errorf("%q is not an array of tables", strings.Join(keys, "."))
 		}
-		// Subtables such as [package.dependencies] restart for each element.
-		for name := range defined {
-			if strings.HasPrefix(name, path+"\x00") {
-				delete(defined, name)
-			}
-		}
 		table := tomlTable{}
 		t[last] = append(list, table)
 		return table, nil
 	}
-	if defined[path] {
+	path.WriteString(strconv.Quote(last))
+	if defined[path.String()] {
 		return nil, fmt.Errorf("table %q defined twice", strings.Join(keys, "."))
 	}
-	defined[path] = true
+	defined[path.String()] = true
 	return descend(t, last)
+}
+
+// writeTablePath appends key k of t to a table path, naming the current
+// element when t[k] is an array of tables.
+func writeTablePath(b *strings.Builder, t tomlTable, k string) {
+	b.WriteString(strconv.Quote(k))
+	if list, ok := t[k].([]any); ok {
+		b.WriteByte('[')
+		b.WriteString(strconv.Itoa(len(list) - 1))
+		b.WriteByte(']')
+	}
+	b.WriteByte('.')
 }
 
 // descend returns the subtable k of t, creating it; an array of tables

@@ -8,12 +8,12 @@ import (
 	"strings"
 )
 
-func scanRequirements(_ context.Context, root *os.Root, data []byte) (project, error) {
-	deps, err := parseRequirements(data)
+func scanRequirements(ctx context.Context, root *os.Root, data []byte) (project, error) {
+	deps, err := parseRequirements(ctx, data)
 	if err != nil {
 		return project{}, err
 	}
-	return scanPythonLock(root, "", deps)
+	return scanPythonLock(ctx, root, "", deps)
 }
 
 // requirementName matches a PEP 508 name at the start of a requirement.
@@ -26,22 +26,58 @@ var eggName = regexp.MustCompile(`#egg=([A-Za-z0-9][A-Za-z0-9._-]*)`)
 // URL fragments such as "#egg=" survive.
 var requirementComment = regexp.MustCompile(`(^|\s)#.*$`)
 
+// maxRequirementLine bounds a logical line, continuations included.
+const maxRequirementLine = 64 << 10
+
 // parseRequirements reads a pip requirements file. Only "name==version"
 // pins a version; any other requirement is kept with its specifier (or "*")
 // as the version so that osint reports it as unresolvable. Included files
 // (-r) and constraints (-c) are recorded but never opened.
-func parseRequirements(data []byte) ([]pythonDep, error) {
+func parseRequirements(ctx context.Context, data []byte) ([]pythonDep, error) {
 	text := strings.TrimPrefix(string(data), "\ufeff")
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	var deps []pythonDep
 	lines := strings.Split(text, "\n")
+	tooLong := func(number int) error {
+		return fmt.Errorf("requirements.txt line %d: logical line longer than %d bytes", number, maxRequirementLine)
+	}
+	var parts []string
 	for n := 0; n < len(lines); n++ {
+		if n%cancelCheckLines == 0 {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		number := n + 1
 		line := lines[n]
 		// A trailing backslash continues the requirement on the next line.
-		for strings.HasSuffix(line, `\`) && n+1 < len(lines) {
-			n++
-			line = strings.TrimSuffix(line, `\`) + " " + lines[n]
+		// Like pip, the pieces are joined without a separator, so a URL
+		// split across lines stays one token; they are joined once, so long
+		// chains stay linear.
+		if strings.HasSuffix(line, `\`) && n+1 < len(lines) {
+			parts = append(parts[:0], strings.TrimSuffix(line, `\`))
+			size := len(parts[0])
+			for strings.HasSuffix(line, `\`) && n+1 < len(lines) {
+				n++
+				if n%cancelCheckLines == 0 {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
+				line = lines[n]
+				part := line
+				if strings.HasSuffix(line, `\`) && n+1 < len(lines) {
+					part = strings.TrimSuffix(line, `\`)
+				}
+				parts = append(parts, part)
+				if size += len(part); size > maxRequirementLine {
+					return nil, tooLong(number)
+				}
+			}
+			line = strings.Join(parts, "")
+		}
+		if len(line) > maxRequirementLine {
+			return nil, tooLong(number)
 		}
 		line = strings.TrimSpace(requirementComment.ReplaceAllString(line, ""))
 		line = strings.TrimSpace(strings.TrimSuffix(line, `\`))
@@ -69,6 +105,7 @@ var requirementOptions = map[string]string{
 }
 
 func parseRequirementLine(line string) (pythonDep, bool, error) {
+	line = redactURLCredentials(line)
 	unresolved := func(name, reason string) pythonDep {
 		return pythonDep{name: name, version: unpinnedVersion, attrs: map[string]string{
 			"version_source": "manifest", "declared": line, "unresolved": reason}}

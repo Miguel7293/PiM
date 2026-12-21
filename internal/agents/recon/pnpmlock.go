@@ -37,7 +37,7 @@ func parsePNPMLock(p project, data []byte) (*nodeLock, error) {
 		key, value, ok := splitYAMLPair(trimmed)
 		if !ok {
 			if indent == 0 {
-				return nil, fmt.Errorf("pnpm-lock.yaml line %d: cannot parse %q", lineCount, trimmed)
+				return nil, fmt.Errorf("pnpm-lock.yaml line %d: cannot parse %q", lineCount, redactURLCredentials(trimmed))
 			}
 			continue // a wrapped scalar or flow value inside a field this reader ignores
 		}
@@ -144,7 +144,7 @@ func pnpmIdentity(key string, e *pnpmPackage) (lockPackage, error) {
 		return lockPackage{name: name, version: version, link: true}, nil
 	}
 	if strings.TrimSpace(name) == "" || strings.TrimSpace(version) == "" {
-		return lockPackage{}, fmt.Errorf("package %q has no name or version", key)
+		return lockPackage{}, fmt.Errorf("package %q has no name or version", redactURLCredentials(key))
 	}
 	return lockPackage{name: name, version: version}, nil
 }

@@ -10,19 +10,19 @@ import (
 )
 
 func TestParseCargoManifest(t *testing.T) {
-	m, err := parseCargoManifest([]byte("[package]\nname = \"demo\"\n[[bin]]\nname = \"cli\"\npath = \"tools/cli.rs\"\n"))
+	m, err := parseCargoManifest(context.Background(), []byte("[package]\nname = \"demo\"\n[[bin]]\nname = \"cli\"\npath = \"tools/cli.rs\"\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if m.name != "demo" || !reflect.DeepEqual(m.bins, []cargoBin{{"cli", "tools/cli.rs"}}) {
 		t.Fatalf("manifest = %+v", m)
 	}
-	if m, err = parseCargoManifest([]byte("[workspace]\nmembers = [\"a\"]\n")); err != nil || !m.workspace || m.name != "" {
+	if m, err = parseCargoManifest(context.Background(), []byte("[workspace]\nmembers = [\"a\"]\n")); err != nil || !m.workspace || m.name != "" {
 		t.Fatalf("workspace manifest = %+v, %v", m, err)
 	}
 	for _, doc := range []string{"[dependencies]\nserde = \"1\"\n", "[package]\nversion = \"1.0.0\"\n", "[package\n", "package = \"demo\"\n", "bin = \"x\"\n[package]\nname = \"demo\"\n"} {
-		if _, err := parseCargoManifest([]byte(doc)); err == nil {
-			t.Errorf("parseCargoManifest(%q) succeeded", doc)
+		if _, err := parseCargoManifest(context.Background(), []byte(doc)); err == nil {
+			t.Errorf("parseCargoManifest(context.Background(), %q) succeeded", doc)
 		}
 	}
 }
@@ -30,7 +30,7 @@ func TestParseCargoManifest(t *testing.T) {
 const cratesIO = "registry+https://github.com/rust-lang/crates.io-index"
 
 func TestCargoDependencies(t *testing.T) {
-	pkgs, err := parseCargoLock([]byte(`version = 3
+	pkgs, err := parseCargoLock(context.Background(), []byte(`version = 3
 [[package]]
 name = "app"
 version = "0.1.0"
@@ -46,7 +46,7 @@ source = "sparse+https://index.crates.io/"
 [[package]]
 name = "log"
 version = "0.4.20"
-source = "` + cratesIO + `"
+source = "`+cratesIO+`"
 [[package]]
 name = "mine"
 version = "1.0.0"
@@ -81,8 +81,8 @@ func TestParseCargoLockErrors(t *testing.T) {
 		"[[package]]\nname = \"a\"\nversion = \"1.0.0\"\ndependencies = [\" \"]\n",
 		"[[package]\n",
 	} {
-		if _, err := parseCargoLock([]byte(doc)); err == nil {
-			t.Errorf("parseCargoLock(%q) succeeded", doc)
+		if _, err := parseCargoLock(context.Background(), []byte(doc)); err == nil {
+			t.Errorf("parseCargoLock(context.Background(), %q) succeeded", doc)
 		}
 	}
 }
@@ -172,7 +172,7 @@ func FuzzParseCargoLock(f *testing.F) {
 	f.Add([]byte("version = 3\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"" + cratesIO + "\"\ndependencies = [\n \"b 1.0.0 (" + cratesIO + ")\",\n]\n"))
 	f.Add([]byte("a = { b = [1, {c = 'd'}] }\nm = '''x'''\n"))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		pkgs, err := parseCargoLock(data)
+		pkgs, err := parseCargoLock(context.Background(), data)
 		if err != nil {
 			return
 		}
@@ -188,7 +188,7 @@ func FuzzParseCargoManifest(f *testing.F) {
 	f.Add([]byte("[package]\nname = \"demo\"\ndescription = \"\"\"\n[x]\n\"\"\"\n[[bin]]\nname = \"cli\"\npath = \"src/cli.rs\"\n"))
 	f.Add([]byte("[workspace]\nmembers = [\"a\", \"b\"]\n"))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		m, err := parseCargoManifest(data)
+		m, err := parseCargoManifest(context.Background(), data)
 		if err == nil && m.name == "" && !m.workspace {
 			t.Fatal("manifest without name or workspace accepted")
 		}

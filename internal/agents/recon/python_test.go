@@ -173,7 +173,7 @@ func TestParseRequirementLine(t *testing.T) {
 
 func TestParseRequirementsContinuationAndComments(t *testing.T) {
 	data := "# header\r\nalpha==1.0 \\\r\n  --hash=sha256:00 \\\r\n  --hash=sha256:11\r\n\r\nbeta==2.0  # trailing comment\n"
-	deps, err := parseRequirements([]byte(data))
+	deps, err := parseRequirements(context.Background(), []byte(data))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +184,7 @@ func TestParseRequirementsContinuationAndComments(t *testing.T) {
 	if want := []string{"alpha@1.0#2", "beta@2.0#6"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("deps = %v, want %v", got, want)
 	}
-	if _, err := parseRequirements([]byte("ok==1\n???\n")); err == nil || !strings.Contains(err.Error(), "line 2") {
+	if _, err := parseRequirements(context.Background(), []byte("ok==1\n???\n")); err == nil || !strings.Contains(err.Error(), "line 2") {
 		t.Fatalf("err = %v, want line 2", err)
 	}
 }
@@ -275,11 +275,11 @@ func TestPythonLockErrors(t *testing.T) {
 		data  string
 		want  string
 	}{
-		{"poetry no version", func(b []byte) error { _, err := parsePoetryLock(b); return err }, "[[package]]\nname = \"x\"\n", "no version"},
-		{"poetry bad name", func(b []byte) error { _, err := parsePoetryLock(b); return err }, "[[package]]\nname = \"-x-\"\nversion = \"1\"\n", "invalid or missing name"},
-		{"poetry package not array", func(b []byte) error { _, err := parsePoetryLock(b); return err }, "[package]\nname = \"x\"\n", "array of tables"},
-		{"poetry bad toml", func(b []byte) error { _, err := parsePoetryLock(b); return err }, "[[package]\n", "parse poetry.lock"},
-		{"uv bad toml", func(b []byte) error { _, _, err := parseUVLock(b); return err }, "version = \n", "parse uv.lock"},
+		{"poetry no version", func(b []byte) error { _, err := parsePoetryLock(context.Background(), b); return err }, "[[package]]\nname = \"x\"\n", "no version"},
+		{"poetry bad name", func(b []byte) error { _, err := parsePoetryLock(context.Background(), b); return err }, "[[package]]\nname = \"-x-\"\nversion = \"1\"\n", "invalid or missing name"},
+		{"poetry package not array", func(b []byte) error { _, err := parsePoetryLock(context.Background(), b); return err }, "[package]\nname = \"x\"\n", "array of tables"},
+		{"poetry bad toml", func(b []byte) error { _, err := parsePoetryLock(context.Background(), b); return err }, "[[package]\n", "parse poetry.lock"},
+		{"uv bad toml", func(b []byte) error { _, _, err := parseUVLock(context.Background(), b); return err }, "version = \n", "parse uv.lock"},
 		{"pipfile not json", func(b []byte) error { _, err := parsePipfileLock(b); return err }, "{", "parse Pipfile.lock"},
 		{"pipfile no meta", func(b []byte) error { _, err := parsePipfileLock(b); return err }, `{"default": {}}`, "missing _meta"},
 		{"pipfile bad name", func(b []byte) error { _, err := parsePipfileLock(b); return err }, `{"_meta": {}, "default": {"a b": {"version": "==1"}}}`, "invalid package name"},
@@ -291,7 +291,7 @@ func TestPythonLockErrors(t *testing.T) {
 }
 
 func TestUVLockWithoutVersion(t *testing.T) {
-	root, deps, err := parseUVLock([]byte("[[package]]\nname = \"app\"\nsource = { virtual = \".\" }\n\n[[package]]\nname = \"lib\"\nsource = { directory = \"../lib\" }\n"))
+	root, deps, err := parseUVLock(context.Background(), []byte("[[package]]\nname = \"app\"\nsource = { virtual = \".\" }\n\n[[package]]\nname = \"lib\"\nsource = { directory = \"../lib\" }\n"))
 	if err != nil {
 		t.Fatal(err)
 	}

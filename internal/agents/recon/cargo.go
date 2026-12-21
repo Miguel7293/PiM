@@ -41,8 +41,8 @@ type cargoLockPackage struct {
 // scanCargo reads Cargo.toml for the component name and entrypoints, and the
 // sibling Cargo.lock for exact dependency versions. Cargo.toml requirements
 // are not read: without a lockfile the component has no dependencies.
-func scanCargo(_ context.Context, root *os.Root, data []byte) (project, error) {
-	m, err := parseCargoManifest(data)
+func scanCargo(ctx context.Context, root *os.Root, data []byte) (project, error) {
+	m, err := parseCargoManifest(ctx, data)
 	if err != nil {
 		return project{}, err
 	}
@@ -65,7 +65,7 @@ func scanCargo(_ context.Context, root *os.Root, data []byte) (project, error) {
 	if err != nil {
 		return p, fmt.Errorf("read lockfile %q: %w", lockPath, err)
 	}
-	pkgs, err := parseCargoLock(lock)
+	pkgs, err := parseCargoLock(ctx, lock)
 	if err != nil {
 		return p, fmt.Errorf("lockfile %q: %w", lockPath, err)
 	}
@@ -73,9 +73,9 @@ func scanCargo(_ context.Context, root *os.Root, data []byte) (project, error) {
 	return p, nil
 }
 
-func parseCargoManifest(data []byte) (cargoManifest, error) {
+func parseCargoManifest(ctx context.Context, data []byte) (cargoManifest, error) {
 	var m cargoManifest
-	doc, err := parseTOML(data)
+	doc, err := parseTOMLContext(ctx, data)
 	if err != nil {
 		return m, fmt.Errorf("parse Cargo.toml: %w", err)
 	}
@@ -156,8 +156,8 @@ func cargoRelativePath(s string) (string, error) {
 	return clean, nil
 }
 
-func parseCargoLock(data []byte) ([]cargoLockPackage, error) {
-	doc, err := parseTOML(data)
+func parseCargoLock(ctx context.Context, data []byte) ([]cargoLockPackage, error) {
+	doc, err := parseTOMLContext(ctx, data)
 	if err != nil {
 		return nil, fmt.Errorf("parse Cargo.lock: %w", err)
 	}
@@ -226,7 +226,7 @@ func cargoDependencies(rootName string, pkgs []cargoLockPackage) []dependency {
 			kind := "path"
 			if pkg.source != "" {
 				kind, _, _ = strings.Cut(pkg.source, "+")
-				attrs["source"] = pkg.source
+				attrs["source"] = redactURLCredentials(pkg.source)
 			}
 			attrs["locked_version"] = pkg.version
 			version = kind + ":" + pkg.version

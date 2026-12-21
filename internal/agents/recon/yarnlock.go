@@ -91,17 +91,17 @@ func parseYarnLock(p project, data []byte) (*nodeLock, error) {
 func (e *yarnEntry) identity() (name, version string, link bool, err error) {
 	descName, rng, ok := splitSpec(e.descriptors[0])
 	if !ok {
-		return "", "", false, fmt.Errorf("invalid descriptor %q", e.descriptors[0])
+		return "", "", false, fmt.Errorf("invalid descriptor %q", redactURLCredentials(e.descriptors[0]))
 	}
 	if e.version == "" {
-		return "", "", false, fmt.Errorf("entry %q has no version", e.descriptors[0])
+		return "", "", false, fmt.Errorf("entry %q has no version", redactURLCredentials(e.descriptors[0]))
 	}
 	name, version = descName, e.version
 	source := rng
 	if e.resolution != "" {
 		resName, resRest, ok := splitSpec(e.resolution)
 		if !ok {
-			return "", "", false, fmt.Errorf("invalid resolution %q", e.resolution)
+			return "", "", false, fmt.Errorf("invalid resolution %q", redactURLCredentials(e.resolution))
 		}
 		name, source = resName, resRest
 	} else if real, ok := strings.CutPrefix(rng, "npm:"); ok {
@@ -181,7 +181,7 @@ func parseYarnEntries(text string) ([]*yarnEntry, error) {
 		case indent == 2:
 			key, value, ok := splitYarnPair(trimmed, berry)
 			if !ok {
-				return nil, fmt.Errorf("yarn.lock line %d: cannot parse %q", n, trimmed)
+				return nil, fmt.Errorf("yarn.lock line %d: cannot parse %q", n, redactURLCredentials(trimmed))
 			}
 			section = ""
 			switch key {
@@ -199,7 +199,7 @@ func parseYarnEntries(text string) ([]*yarnEntry, error) {
 		case indent == 4 && section != "":
 			key, value, ok := splitYarnPair(trimmed, berry)
 			if !ok || key == "" || value == "" {
-				return nil, fmt.Errorf("yarn.lock line %d: cannot parse dependency %q", n, trimmed)
+				return nil, fmt.Errorf("yarn.lock line %d: cannot parse dependency %q", n, redactURLCredentials(trimmed))
 			}
 			cur.deps[key] = value
 		}

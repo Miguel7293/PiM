@@ -1,6 +1,7 @@
 package recon
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -22,8 +23,8 @@ func FuzzParseTOML(f *testing.F) {
 	f.Add([]byte("a = \"\"\"x\\\n  y\"\"\"\nb = [[1], {c = 'd'}]\n"))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		parseTOML(data)
-		parsePoetryLock(data)
-		parseUVLock(data)
+		parsePoetryLock(context.Background(), data)
+		parseUVLock(context.Background(), data)
 	})
 }
 
@@ -31,7 +32,7 @@ func FuzzParseRequirements(f *testing.F) {
 	addPythonSeeds(f, "requirements.txt")
 	f.Add([]byte("a==1 \\\n--hash=x\n-e .#egg=b\npkg[x] (>=1) ; os_name == 'nt'\n"))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		deps, err := parseRequirements(data)
+		deps, err := parseRequirements(context.Background(), data)
 		if err != nil {
 			return
 		}

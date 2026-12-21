@@ -1,6 +1,7 @@
 package recon
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -47,7 +48,7 @@ type pyproject struct {
 }
 
 // readPyproject reads pyproject.toml in root; ok is false when it is absent.
-func readPyproject(root *os.Root) (pyproject, bool, error) {
+func readPyproject(ctx context.Context, root *os.Root) (pyproject, bool, error) {
 	var pp pyproject
 	data, err := readRootFile(root, "pyproject.toml", defaultManifestLimit, true)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -56,7 +57,7 @@ func readPyproject(root *os.Root) (pyproject, bool, error) {
 	if err != nil {
 		return pp, false, fmt.Errorf("read pyproject.toml: %w", err)
 	}
-	doc, err := parseTOML(data)
+	doc, err := parseTOMLContext(ctx, data)
 	if err != nil {
 		return pp, false, fmt.Errorf("parse pyproject.toml: %w", err)
 	}
@@ -95,9 +96,9 @@ var pythonRootEntrypoints = []string{"manage.py", "wsgi.py", "asgi.py"}
 // pythonProject builds the component for a Python manifest in root: its name
 // comes from pyproject.toml (or fallback, or the folder name) and its
 // entrypoints from console scripts and well-known root files. Nothing runs.
-func pythonProject(root *os.Root, fallback string) (project, error) {
+func pythonProject(ctx context.Context, root *os.Root, fallback string) (project, error) {
 	p := project{attrs: map[string]string{}}
-	pp, ok, err := readPyproject(root)
+	pp, ok, err := readPyproject(ctx, root)
 	if err != nil {
 		return p, err
 	}
@@ -187,8 +188,8 @@ func addPythonDeps(p *project, deps []pythonDep) {
 }
 
 // scanPythonLock builds the project for a lockfile whose packages are deps.
-func scanPythonLock(root *os.Root, fallback string, deps []pythonDep) (project, error) {
-	p, err := pythonProject(root, fallback)
+func scanPythonLock(ctx context.Context, root *os.Root, fallback string, deps []pythonDep) (project, error) {
+	p, err := pythonProject(ctx, root, fallback)
 	if err != nil {
 		return p, err
 	}
