@@ -20,18 +20,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Miguel7293/PiM/internal/agents/attackgraph"
-	"github.com/Miguel7293/PiM/internal/agents/osint"
-	"github.com/Miguel7293/PiM/internal/agents/prioritize"
 	"github.com/Miguel7293/PiM/internal/agents/recon"
 	"github.com/Miguel7293/PiM/internal/agents/reporter"
-	"github.com/Miguel7293/PiM/internal/agents/verifier"
 	"github.com/Miguel7293/PiM/internal/api"
 	"github.com/Miguel7293/PiM/internal/api/scans"
 	"github.com/Miguel7293/PiM/internal/api/settings"
 	"github.com/Miguel7293/PiM/internal/datadir"
 	"github.com/Miguel7293/PiM/internal/findings"
-	"github.com/Miguel7293/PiM/internal/graph"
 	"github.com/Miguel7293/PiM/internal/models"
 	"github.com/Miguel7293/PiM/internal/orchestrator"
 	"github.com/Miguel7293/PiM/internal/scanrun"
@@ -59,7 +54,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  licenses\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  licenses\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en] [--no-source]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -211,6 +206,7 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	out := f.String("out", "", "archivo de salida")
 	modelFile := f.String("models", os.Getenv("PIM_MODELS"), "configuracion de modelos")
 	lang := f.String("lang", "es", "idioma del informe: es o en")
+	noSource := f.Bool("no-source", false, "no leer el codigo fuente del proyecto")
 	if err := f.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -265,14 +261,14 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		}
 		model = registry.For("verifier")
 	}
-	// These tactics are the transitions supported by the attackgraph agent.
-	reviewable := []string{"TA0001", "TA0006", "TA0004", "TA0005", "TA0112", "TA0002", "TA0009", "TA0010", "TA0040"}
-	pipeline := orchestrator.Pipeline{Collectors: []orchestrator.Agent{osint.New(s), prioritize.New(s)}, Analyzer: attackgraph.New(), Verifier: verifier.New(model), Paths: func(s *orchestrator.Scan) []graph.AttackPath {
-		return attackgraph.Paths(s, attackgraph.DefaultMaxPaths, attackgraph.DefaultMaxLen)
-	}, Reviewable: reviewable}
-	if err = pipeline.Run(ctx, result, eventSink{stderr}); err != nil {
+	var opts []scanrun.Option
+	if *noSource {
+		opts = append(opts, scanrun.WithoutSource())
+	}
+	if err = scanrun.Pipeline(s, model, opts...).Run(ctx, result, eventSink{stderr}); err != nil {
 		return err
 	}
+	usageSummary(stderr, result.Findings.All())
 	path := *db
 	if path == "" {
 		dir, err := datadir.Resolve()
@@ -338,6 +334,30 @@ func scan(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return encoder.Encode(fields)
 	}
 	return reporter.WriteMarkdownLang(stdout, result, reporter.Lang(*lang))
+}
+
+// usageSummary counts the findings by how the code uses the package. It goes to
+// stderr because stdout may be the report.
+func usageSummary(w io.Writer, all []findings.Finding) {
+	count := map[findings.UsageState]int{}
+	total := 0
+	for _, f := range all {
+		if f.Usage != nil {
+			count[f.Usage.State]++
+			total++
+		}
+	}
+	if total == 0 {
+		return
+	}
+	fmt.Fprintf(w, "uso en el codigo (%d hallazgos npm):", total)
+	for i, state := range []findings.UsageState{findings.FunctionUsed, findings.PackageUsed, findings.ViaDependency, findings.NotFound, findings.UsageUnknown} {
+		if i > 0 {
+			fmt.Fprint(w, ",")
+		}
+		fmt.Fprintf(w, " %s %d", state, count[state])
+	}
+	fmt.Fprintln(w, "\nnot_found no significa \"seguro\": solo que no se vio ningun uso en el codigo")
 }
 func serve(ctx context.Context, stdout io.Writer) error {
 	dir, err := datadir.Resolve()

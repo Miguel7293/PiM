@@ -20,6 +20,8 @@ type outcome struct {
 	gaps     []lineGap
 	analyzed bool
 	skipped  bool
+	// mentions has how many times each searched name appears.
+	mentions map[string]int
 }
 
 type lineGap struct {
@@ -29,20 +31,50 @@ type lineGap struct {
 
 func failed(reason string) outcome { return outcome{gaps: []lineGap{{reason: reason}}} }
 
-func analyze(ctx context.Context, root *os.Root, f file, limits Limits) outcome {
+type analyzer struct {
+	root   *os.Root
+	limits Limits
+	// code has the paths of the source files that are read.
+	code map[string]bool
+	// names is nil if there is nothing to search for.
+	names *matcher
+}
+
+func (a *analyzer) analyze(ctx context.Context, f file) outcome {
 	if ctx.Err() != nil {
 		return failed(ScanTimeout)
 	}
-	fileCtx, cancel := context.WithTimeout(ctx, limits.FileTimeout)
+	fileCtx, cancel := context.WithTimeout(ctx, a.limits.FileTimeout)
 	defer cancel()
 
-	src, reason := read(root, f)
+	src, reason := read(a.root, f)
 	if reason != "" {
 		return failed(reason)
 	}
+	out := a.parse(ctx, fileCtx, f, src)
+	if f.name() == "package.json" {
+		// Its lists of dependencies name every package and load none.
+		var ok bool
+		if src, ok = withoutDependencies(src); !ok {
+			return failed(ParseFailed)
+		}
+	}
+	out.mentions = a.names.count(src)
+	return out
+}
+
+func (a *analyzer) parse(ctx, fileCtx context.Context, f file, src []byte) outcome {
 	switch f.kind {
 	case htmlFile:
+		if a.onlyLoadsCode(f, src) {
+			return outcome{skipped: true}
+		}
 		return findScript(src, HTMLScript)
+	case configFile:
+		if notASCIIBased(src) {
+			return failed(UnsupportedEncoding)
+		}
+		return outcome{}
 	case templateFile:
 		return findScript(src, UnsupportedFile)
 	}
@@ -103,10 +135,15 @@ func read(root *os.Root, f file) ([]byte, string) {
 	return src.Bytes(), ""
 }
 
+// notASCIIBased detects UTF-16 and UTF-32: their text in Latin letters always has
+// null bytes.
+func notASCIIBased(src []byte) bool {
+	return bytes.IndexByte(src, 0) >= 0 || bytes.HasPrefix(src, []byte("\xff\xfe")) || bytes.HasPrefix(src, []byte("\xfe\xff"))
+}
+
 // findScript fails with reason if a markup file has a <script>.
 func findScript(src []byte, reason string) outcome {
-	// UTF-16 and UTF-32 text in Latin letters always has null bytes.
-	if bytes.IndexByte(src, 0) >= 0 || bytes.HasPrefix(src, []byte("\xff\xfe")) || bytes.HasPrefix(src, []byte("\xfe\xff")) {
+	if notASCIIBased(src) {
 		return failed(UnsupportedEncoding)
 	}
 	if bytes.Contains(bytes.ToLower(src), []byte("<script")) {

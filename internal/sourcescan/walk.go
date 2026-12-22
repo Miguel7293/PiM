@@ -23,6 +23,12 @@ type file struct {
 	lang string
 }
 
+func (f file) name() string { return path.Base(f.File) }
+
+// maxConfigBytes bounds a configuration file. They are searched, not parsed, so
+// it can be above jsimports.MaxSize.
+const maxConfigBytes = 4 << 20
+
 // folder is a folder to list. Its Place has the package and the test flag that
 // its content inherits.
 type folder struct {
@@ -47,6 +53,13 @@ type walker struct {
 	gaps        []Gap
 	skippedDirs []string
 	totals      Totals
+	packageDirs []string
+
+	// searching is set to also read configuration files.
+	searching bool
+	// extensions has, without the dot, those of files that are not code, with
+	// the first file that is not a test.
+	extensions map[string]Place
 }
 
 func (w *walker) walk() {
@@ -111,6 +124,7 @@ func (w *walker) dir(d folder) {
 	hasManifest := slices.ContainsFunc(entries, func(e fs.DirEntry) bool { return e.Name() == "package.json" && !e.IsDir() })
 	if hasManifest {
 		d.PackageDir = d.File
+		w.packageDirs = append(w.packageDirs, d.File)
 	}
 	var subdirs []folder
 	for _, e := range entries {
@@ -186,11 +200,15 @@ func (w *walker) subdir(d folder, name string, inProjectDir bool) (folder, bool)
 func (w *walker) file(d folder, e fs.DirEntry) {
 	name := e.Name()
 	kind := kindOf(name)
+	if w.searching && (d.File == "." || d.File == d.PackageDir) && isConfigFile(name) {
+		kind = configFile
+	}
 	// Windows junctions are irregular files to Go.
 	if e.Type()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
 		w.link(d, name, kind)
 		return
 	}
+	w.extension(d, name, kind)
 	switch kind {
 	case otherFile:
 		return
@@ -241,8 +259,12 @@ func (w *walker) file(d folder, e fs.DirEntry) {
 	if kind == codeFile {
 		w.hasCode = true
 	}
+	maxBytes := w.limits.MaxFileBytes
+	if kind == configFile {
+		maxBytes = maxConfigBytes
+	}
 	switch {
-	case info.Size() > w.limits.MaxFileBytes:
+	case info.Size() > maxBytes:
 		w.fileGap(p, FileTooLarge)
 	case len(w.files) >= w.limits.MaxFiles:
 		w.stop(p, TooManyFiles)
@@ -253,6 +275,22 @@ func (w *walker) file(d folder, e fs.DirEntry) {
 		w.bytes += info.Size()
 		w.files = append(w.files, file{Place: p, kind: kind, info: info, lang: lang})
 	}
+}
+
+func (w *walker) extension(d folder, name string, kind fileKind) {
+	if !w.searching || d.Test || (kind != otherFile && kind != templateFile) || !reportable(d.File, name) {
+		return
+	}
+	ext := strings.TrimPrefix(path.Ext(name), ".")
+	if _, ok := w.extensions[ext]; ok || ext == "" {
+		return
+	}
+	if w.extensions == nil {
+		w.extensions = make(map[string]Place)
+	}
+	p := d.Place
+	p.File = path.Join(d.File, name)
+	w.extensions[ext] = p
 }
 
 // link records a link unless it certainly does not lead to code.

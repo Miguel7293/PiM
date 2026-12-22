@@ -9,6 +9,7 @@
 //   - The folders node_modules, .git and bower_components.
 //   - Commands in the "scripts" of a package.json. They can load packages, as in
 //     node -e "require('lodash')" or node -r some-package, and are not analysed.
+//     Search looks for names in them.
 //   - Files that nothing marks as code. A file without extension is analysed if
 //     its first line is a "#!" that runs node, tsx, ts-node, bun or deno; without
 //     that line, or with an unknown extension, it is ignored.
@@ -68,7 +69,8 @@ const (
 	// UnsupportedFile is a file with code in a format that is not analysed, or a
 	// "#!" line too long to tell what runs the file.
 	UnsupportedFile = "unsupported_file_type"
-	// HTMLScript is an HTML file with a <script>.
+	// HTMLScript is an HTML file with a <script>, unless all it does is to load a
+	// file that the scan reads.
 	HTMLScript = "html_script"
 	// UnsupportedEncoding is an HTML file or template that is not in an ASCII-based
 	// encoding, so that a <script> cannot be looked for.
@@ -177,6 +179,16 @@ type Totals struct {
 	WithGaps int
 }
 
+// Mention is a searched name that a file contains as text, wherever it is: a
+// string, a comment or the name of a variable. The text around it is not kept.
+type Mention struct {
+	Place
+	Name string
+	// Count is how many times the file has the name. It is zero if the name is
+	// the extension of the file, as template engines are loaded by extension.
+	Count int
+}
+
 // Result is what a project imports. It is the same for the same files and
 // limits, unless a time limit is reached.
 type Result struct {
@@ -189,24 +201,55 @@ type Result struct {
 	// outside them.
 	SkippedDirs []string
 	Totals      Totals
+	// ProductFiles is how many of the analysed files are not tests.
+	ProductFiles int
+	// PackageDirs are the folders with a package.json, sorted.
+	PackageDirs []string
+	// Mentions are sorted by file and name. Only Search fills them.
+	Mentions []Mention
 }
 
 // Scan analyses the sources under root. Reaching a limit is not an error: it
 // leaves a Gap. Scan fails only if ctx is done.
 func Scan(ctx context.Context, root *os.Root, limits Limits) (Result, error) {
+	return Search(ctx, root, limits, nil)
+}
+
+// Search is Scan and also looks for names, as text, in every source it reads and
+// in the configuration files next to each package.json and in the root; see
+// isConfigFile. A configuration file that cannot be read leaves a Gap.
+//
+// names is called once, when the folders with a package.json are known, and
+// returns what to look for. If it is nil, no configuration file is read.
+func Search(ctx context.Context, root *os.Root, limits Limits, names func(packageDirs []string) []string) (Result, error) {
 	limits = limits.withDefaults()
 	scanCtx, cancel := context.WithTimeout(ctx, limits.Timeout)
 	defer cancel()
 
-	w := &walker{ctx: scanCtx, root: root, limits: limits}
+	w := &walker{ctx: scanCtx, root: root, limits: limits, searching: names != nil}
 	w.walk()
+	slices.Sort(w.packageDirs)
 
-	outcomes := analyzeAll(scanCtx, root, w.files, limits)
+	a := &analyzer{root: root, limits: limits, code: make(map[string]bool)}
+	for _, f := range w.files {
+		if f.kind == codeFile {
+			a.code[f.File] = true
+		}
+	}
+	if names != nil {
+		a.names = newMatcher(names(slices.Clone(w.packageDirs)))
+	}
+	outcomes := a.all(scanCtx, w.files)
 	if err := ctx.Err(); err != nil {
 		return Result{}, fmt.Errorf("scan sources: %w", err)
 	}
 
-	res := Result{Gaps: w.gaps, SkippedDirs: w.skippedDirs, Totals: w.totals}
+	res := Result{Gaps: w.gaps, SkippedDirs: w.skippedDirs, Totals: w.totals, PackageDirs: w.packageDirs}
+	for ext, place := range w.extensions {
+		if a.names.has(ext) {
+			res.Mentions = append(res.Mentions, Mention{Place: place, Name: ext})
+		}
+	}
 	for i, out := range outcomes {
 		place := w.files[i].Place
 		for _, imp := range out.imports {
@@ -215,11 +258,17 @@ func Scan(ctx context.Context, root *os.Root, limits Limits) (Result, error) {
 		for _, g := range out.gaps {
 			res.Gaps = append(res.Gaps, Gap{place, g.line, g.reason})
 		}
+		for name, count := range out.mentions {
+			res.Mentions = append(res.Mentions, Mention{place, name, count})
+		}
 		if len(out.gaps) > 0 {
 			res.Totals.WithGaps++
 		}
 		if out.analyzed {
 			res.Totals.Analyzed++
+			if !place.Test {
+				res.ProductFiles++
+			}
 		}
 		if out.skipped {
 			res.Totals.Skipped++
@@ -231,11 +280,14 @@ func Scan(ctx context.Context, root *os.Root, limits Limits) (Result, error) {
 	})
 	res.Gaps = slices.Compact(res.Gaps)
 	slices.Sort(res.SkippedDirs)
+	slices.SortFunc(res.Mentions, func(a, b Mention) int {
+		return cmp.Or(strings.Compare(a.File, b.File), strings.Compare(a.Name, b.Name), a.Count-b.Count)
+	})
 	return res, nil
 }
 
-// analyzeAll returns one outcome per file, in the same order.
-func analyzeAll(ctx context.Context, root *os.Root, files []file, limits Limits) []outcome {
+// all returns one outcome per file, in the same order.
+func (a *analyzer) all(ctx context.Context, files []file) []outcome {
 	outcomes := make([]outcome, len(files))
 	var small, large []int
 	for i, f := range files {
@@ -255,13 +307,13 @@ func analyzeAll(ctx context.Context, root *os.Root, files []file, limits Limits)
 		for range min(workers, len(queue)) {
 			wg.Go(func() {
 				for i := range jobs {
-					outcomes[i] = analyze(ctx, root, files[i], limits)
+					outcomes[i] = a.analyze(ctx, files[i])
 				}
 			})
 		}
 	}
-	run(limits.Workers, small)
-	run(min(limits.Workers, largeWorkers), large)
+	run(a.limits.Workers, small)
+	run(min(a.limits.Workers, largeWorkers), large)
 	wg.Wait()
 	return outcomes
 }

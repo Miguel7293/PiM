@@ -24,6 +24,7 @@
     "github.com/google/uuid": "v1.6.0",
     "github.com/mattn/go-isatty": "v0.0.20",
     "github.com/ncruces/go-strftime": "v0.1.9",
+    "github.com/odvcencio/gotreesitter": "v0.59.0",
     "github.com/remyoudompheng/bigfft": "v0.0.0-20230129092748-24d4a6f8daec",
     "golang.org/x/sys": "v0.47.0",
     "modernc.org/libc": "v1.55.3",
@@ -52,5 +53,5 @@
     "CAPEC": "3.9",
     "CWE": "5.0"
   },
-  "notices_sha256": "bb6be8f411b772efef4ec0644df321ce6cbf09c246df8db398772a0f137c9908"
+  "notices_sha256": "ac7d1b37c8506558c387cc41980d60b41a66cbe931b0e2bd651ad44a2769a82a"
 }

@@ -321,11 +321,11 @@ func TestTimeouts(t *testing.T) {
 	w = &walker{ctx: context.Background(), root: root, limits: limits}
 	w.walk()
 	// Files already listed when the time ends are named.
-	requireEqual(t, "after the scan time", analyzeAll(expired, root, w.files, limits),
+	requireEqual(t, "after the scan time", (&analyzer{root: root, limits: limits}).all(expired, w.files),
 		[]outcome{failed(ScanTimeout), failed(ScanTimeout)})
 
 	limits.FileTimeout = 0
-	requireEqual(t, "after the file time", analyzeAll(context.Background(), root, w.files, limits),
+	requireEqual(t, "after the file time", (&analyzer{root: root, limits: limits}).all(context.Background(), w.files),
 		[]outcome{failed(FileTimeout), failed(FileTimeout)})
 }
 
@@ -472,7 +472,7 @@ func TestPackageScriptsAreNotAnalyzed(t *testing.T) {
 	res := scan(t, write(t, map[string]string{
 		"package.json": `{"scripts":{"a":"node -e \"require('lodash')\"","b":"node -r some-package x"}}`,
 	}), Limits{})
-	requireEqual(t, "result", res, Result{})
+	requireEqual(t, "result", res, Result{PackageDirs: []string{"."}})
 }
 
 func TestConvertDropsEmbeddedText(t *testing.T) {
@@ -540,7 +540,7 @@ func TestReadNoticesChanges(t *testing.T) {
 			if err := change(filepath.Join(dir, "a.js")); err != nil {
 				t.Fatal(err)
 			}
-			requireEqual(t, "outcome", analyzeAll(w.ctx, root, w.files, w.limits), []outcome{failed(Changed)})
+			requireEqual(t, "outcome", (&analyzer{root: root, limits: w.limits}).all(w.ctx, w.files), []outcome{failed(Changed)})
 		})
 	}
 }

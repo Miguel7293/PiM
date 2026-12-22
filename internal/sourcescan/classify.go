@@ -29,6 +29,7 @@ const (
 	templateFile             // like htmlFile, for templates that cannot run code
 	unsupportedFile          // has code that is not analysed
 	noExtension              // may be a script: its first line tells
+	configFile               // only searched for names
 )
 
 // Templates count as code if they can run JavaScript: EJS, Pug and Marko embed it
@@ -56,6 +57,24 @@ func kindOf(name string) fileKind {
 		return unsupportedFile
 	}
 	return otherFile
+}
+
+// isConfigFile tells whether a file next to a package.json may name the packages
+// that a tool loads: the presets of Babel, the plugins of ESLint, node -r in a
+// Makefile. Lockfiles name every package without loading any.
+func isConfigFile(name string) bool {
+	name = strings.ToLower(name)
+	switch name {
+	case "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "pnpm-workspace.yaml":
+		return false
+	case "makefile", "procfile", "dockerfile":
+		return true
+	}
+	switch path.Ext(name) {
+	case ".json", ".jsonc", ".json5", ".yml", ".yaml", ".toml", ".sh", ".dockerfile":
+		return true
+	}
+	return strings.HasPrefix(name, ".") && strings.HasSuffix(name, "rc") || strings.HasPrefix(name, "dockerfile.")
 }
 
 // A file is a test if its name is *.test.<ext> or *.spec.<ext>, or if it is

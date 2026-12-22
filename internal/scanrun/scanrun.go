@@ -16,6 +16,7 @@ import (
 	"github.com/Miguel7293/PiM/internal/agents/attackgraph"
 	"github.com/Miguel7293/PiM/internal/agents/osint"
 	"github.com/Miguel7293/PiM/internal/agents/prioritize"
+	"github.com/Miguel7293/PiM/internal/agents/reach"
 	"github.com/Miguel7293/PiM/internal/agents/recon"
 	"github.com/Miguel7293/PiM/internal/agents/verifier"
 	"github.com/Miguel7293/PiM/internal/graph"
@@ -36,11 +37,28 @@ type Sources interface {
 	prioritize.Sources
 }
 
+// Option changes how a scan runs.
+type Option func(*options)
+
+type options struct{ noSource bool }
+
+// WithoutSource keeps the scan from opening the source code of the target. The
+// usage of npm findings is then unknown.
+func WithoutSource() Option { return func(o *options) { o.noSource = true } }
+
 // Pipeline returns the collectors, analyzer and verifier of a scan. A nil
 // model makes the verifier rely on evidence only.
-func Pipeline(src Sources, model models.Model) orchestrator.Pipeline {
+func Pipeline(src Sources, model models.Model, opts ...Option) orchestrator.Pipeline {
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
+	usage := reach.New(OpenTarget)
+	if o.noSource {
+		usage = reach.New(nil)
+	}
 	return orchestrator.Pipeline{
-		Collectors: []orchestrator.Agent{osint.New(src), prioritize.New(src)},
+		Collectors: []orchestrator.Agent{osint.New(src), usage, prioritize.New(src)},
 		Analyzer:   attackgraph.New(),
 		Verifier:   verifier.New(model),
 		Paths: func(s *orchestrator.Scan) []graph.AttackPath {
@@ -233,14 +251,14 @@ func OpenTarget(target string) (*os.Root, string, error) {
 
 // Run builds the structure graph of scan.Target and then runs the pipeline.
 // scan.Findings must be set.
-func Run(ctx context.Context, scan *orchestrator.Scan, src Sources, model models.Model, sink orchestrator.Sink) error {
+func Run(ctx context.Context, scan *orchestrator.Scan, src Sources, model models.Model, sink orchestrator.Sink, opts ...Option) error {
 	if scan == nil || scan.Findings == nil {
 		return errors.New("run scan: scan and findings set are required")
 	}
 	if err := orchestrator.RunSequential(ctx, scan, sink, reconAgent{}); err != nil {
 		return fmt.Errorf("run scan: %w", err)
 	}
-	if err := Pipeline(src, model).Run(ctx, scan, sink); err != nil {
+	if err := Pipeline(src, model, opts...).Run(ctx, scan, sink); err != nil {
 		return fmt.Errorf("run scan: %w", err)
 	}
 	return nil

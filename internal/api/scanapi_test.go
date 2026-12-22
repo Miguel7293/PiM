@@ -284,7 +284,7 @@ func TestScanAPIFullFlow(t *testing.T) {
 			agents = append(agents, ev.Agent)
 		}
 	}
-	if want := []string{"recon", "osint", "prioritize", "attackgraph", "verifier"}; !slices.Equal(agents, want) {
+	if want := []string{"recon", "osint", "reach", "prioritize", "attackgraph", "verifier"}; !slices.Equal(agents, want) {
 		t.Fatalf("agents = %v, want %v", agents, want)
 	}
 
@@ -423,7 +423,7 @@ func checkDashboardContract(t *testing.T, got []byte) {
 	// Optional keys of the contract that the sample happens not to use:
 	// Finding fields from web/src/api/types.ts and graph edge attributes.
 	optional := map[string][]string{
-		"priority_findings[]":       {"aliases", "summary", "techniques", "fixed_in"},
+		"priority_findings[]":       {"aliases", "summary", "usage", "techniques", "fixed_in"},
 		"priority_findings[].score": {"cvss", "cvss_vector", "epss", "kev", "priority"},
 		"top_path.steps[]":          {"attrs"},
 		"mirrors[]":                 {"updated_at", "version"},
