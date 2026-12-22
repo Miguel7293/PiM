@@ -30,7 +30,7 @@ grafo_*.json
 grafo_*.svg
 
 # ----- PoM: artefactos de sandbox ------------------------------------
-sandbox/
+/sandbox/
 pom_runs/
 *.pcap
 
