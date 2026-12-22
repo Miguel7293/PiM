@@ -8,9 +8,10 @@ import (
 )
 
 // These accept only what is certain. A <script> that they do not match, for
-// whatever reason, is taken for code.
+// whatever reason, is taken for code. (?i) would also match "<\u017fcript", with a
+// long s, which is not a script.
 var (
-	emptyScript = regexp.MustCompile(`(?i)<script((?:\s+[a-z-]+(?:=(?:"[^"<>]*"|'[^'<>]*'|[^\s"'<>=` + "`" + `]+))?)+)\s*>\s*</script\s*>`)
+	emptyScript = regexp.MustCompile(`<[sS][cC][rR][iI][pP][tT]((?:\s+[a-zA-Z-]+(?:=(?:"[^"<>]*"|'[^'<>]*'|[^\s"'<>=` + "`" + `]+))?)+)\s*>\s*</[sS][cC][rR][iI][pP][tT]\s*>`)
 	attribute   = regexp.MustCompile(`([a-zA-Z-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?`)
 	localSource = regexp.MustCompile(`^(?:[A-Za-z0-9_.@-]+/|/)?[A-Za-z0-9_.@/-]+$`)
 )

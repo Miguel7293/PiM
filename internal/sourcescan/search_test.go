@@ -48,7 +48,7 @@ func TestMatcher(t *testing.T) {
 		"@hbs @":                                             "map[hbs:1]",
 		"élodash":                                            "map[lodash:1]",
 	} {
-		if got := fmt.Sprint(m.count([]byte(text))); got != want {
+		if got := fmt.Sprint(m.count(context.Background(), []byte(text))); got != want {
 			t.Errorf("%s: got %s, want %s", text, got, want)
 		}
 	}
@@ -117,6 +117,7 @@ func TestHTMLThatOnlyLoadsCode(t *testing.T) {
 		`<script src="a.js"/>`:                                       false,
 		`<script src="a.js">`:                                        false,
 		`<script src="%PUBLIC_URL%/a.js"></script>`:                  false,
+		`<ſcript src="a.js"></script><script>x()</script>`:           false,
 		`<script></script>`:                                          false,
 		`<base href="/x/"><script src="a.js"></script>`:              false,
 		`<svg><script href="a.js"></script></svg>`:                   false,

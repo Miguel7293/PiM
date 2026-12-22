@@ -1,6 +1,7 @@
 package reach
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -16,6 +17,12 @@ const (
 	maxManifest  = 4 << 20
 	maxManifests = 64 << 20 // all of them together
 	maxLockfile  = 64 << 20 // the limit of recon
+
+	// These are far above any real project. A package.json with more patterns is
+	// taken as unreadable, and a .gitignore with more lines about output folders
+	// as if it did not exist: both lead to findings.UsageUnknown.
+	maxWorkspaces  = 1000
+	maxIgnoreLines = 100
 )
 
 // project is what the package.json files and the lockfile say about how imports
@@ -30,8 +37,13 @@ type project struct {
 	// workspaces are the patterns of the root for the folders that share its
 	// installation. Those with "!" exclude.
 	workspaces []string
-	// ignored are the lines of each .gitignore next to a package.json, by folder.
+	// ignored are the lines about output folders of each .gitignore next to a
+	// package.json, by folder.
 	ignored map[string][]string
+	// peers is set if the lockfile records the peer dependencies.
+	peers bool
+
+	foreignDirs map[string]bool // the answers of foreign
 }
 
 type manifest struct {
@@ -48,10 +60,14 @@ type lockEntry struct {
 	Bin      json.RawMessage `json:"bin"`
 }
 
-func loadProject(root *os.Root, packageDirs []string) *project {
-	p := &project{manifests: make(map[string]*manifest), ignored: make(map[string][]string)}
+// loadProject stops early if ctx is done.
+func loadProject(ctx context.Context, root *os.Root, packageDirs []string) *project {
+	p := &project{manifests: make(map[string]*manifest), ignored: make(map[string][]string), foreignDirs: make(map[string]bool)}
 	left := int64(maxManifests)
 	for _, dir := range packageDirs {
+		if ctx.Err() != nil {
+			return p
+		}
 		data, err := readFile(root, path.Join(dir, "package.json"), min(left, maxManifest))
 		left -= int64(len(data))
 		if err != nil {
@@ -64,11 +80,19 @@ func loadProject(root *os.Root, packageDirs []string) *project {
 			p.workspaces = workspaces
 		}
 		if data, err := readFile(root, path.Join(dir, ".gitignore"), 1<<20); err == nil {
-			p.ignored[dir] = lines(data)
+			if about := outputLines(data); len(about) > 0 {
+				p.ignored[dir] = about
+			}
 		}
 	}
 	if data, err := readFile(root, "pnpm-workspace.yaml", 1<<20); err == nil {
 		p.workspaces = append(p.workspaces, pnpmWorkspaces(data)...)
+	}
+	if len(p.workspaces) > maxWorkspaces {
+		p.workspaces, p.manifests["."] = nil, nil
+	}
+	if ctx.Err() != nil {
+		return p
 	}
 	if data, err := readFile(root, "package-lock.json", maxLockfile); err == nil {
 		var lock struct {
@@ -77,6 +101,12 @@ func loadProject(root *os.Root, packageDirs []string) *project {
 		if json.Unmarshal(data, &lock) == nil && len(lock.Packages) > 0 {
 			p.lock = lock.Packages
 		}
+	}
+	p.peers = p.lock != nil
+	if _, err := root.Lstat("package-lock.json"); errors.Is(err, fs.ErrNotExist) {
+		// recon prefers package-lock.json, and pnpm to Yarn.
+		_, err := root.Lstat("pnpm-lock.yaml")
+		p.peers = err == nil
 	}
 	return p
 }
@@ -155,6 +185,22 @@ func lines(data []byte) []string {
 	return out
 }
 
+// outputLines returns the lines of a .gitignore that generatedFolder may need.
+func outputLines(data []byte) []string {
+	var out []string
+	for line := range strings.Lines(string(data)) {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#") || !strings.Contains(line, "dist") && !strings.Contains(line, "build") && !strings.Contains(line, "out") {
+			continue
+		}
+		if len(out) == maxIgnoreLines {
+			return nil
+		}
+		out = append(out, strings.Clone(line))
+	}
+	return out
+}
+
 // pnpmWorkspaces reads the list "packages" as pnpm writes it. Any other way of
 // writing it gives no patterns, and then no folder counts as a workspace.
 func pnpmWorkspaces(data []byte) []string {
@@ -194,34 +240,45 @@ func (p *project) member(dir string) bool {
 	return found
 }
 
+// matchPath keeps every length of dir that the pattern may have taken so far.
+// Trying them one by one would take exponential time with several "**".
 func matchPath(pattern, dir []string) bool {
-	if len(pattern) == 0 {
-		return len(dir) == 0
-	}
-	if pattern[0] == "**" {
-		// Consecutive "**" would only multiply the work.
-		for len(pattern) > 1 && pattern[1] == "**" {
-			pattern = pattern[1:]
-		}
-		for i := range len(dir) + 1 {
-			if matchPath(pattern[1:], dir[i:]) {
-				return true
+	taken := make([]bool, len(dir)+1)
+	taken[0] = true
+	for _, segment := range pattern {
+		if segment == "**" {
+			for i := 1; i <= len(dir); i++ {
+				taken[i] = taken[i] || taken[i-1]
 			}
+			continue
 		}
-		return false
+		left := false
+		for i := len(dir); i > 0; i-- {
+			ok := false
+			if taken[i-1] {
+				ok, _ = path.Match(segment, dir[i-1])
+			}
+			taken[i] = ok
+			left = left || ok
+		}
+		taken[0] = false
+		if !left {
+			return false
+		}
 	}
-	if len(dir) == 0 {
-		return false
-	}
-	ok, err := path.Match(pattern[0], dir[0])
-	return err == nil && ok && matchPath(pattern[1:], dir[1:])
+	return taken[len(dir)]
 }
 
 // foreign tells whether a folder has dependencies of its own that the lockfile of
 // the root does not describe.
 func (p *project) foreign(dir string) bool {
-	m, ok := p.manifests[dir]
-	return ok && !p.member(dir) && (m == nil || len(m.deps) > 0)
+	foreign, known := p.foreignDirs[dir]
+	if !known {
+		m, ok := p.manifests[dir]
+		foreign = ok && (m == nil || len(m.deps) > 0) && !p.member(dir)
+		p.foreignDirs[dir] = foreign
+	}
+	return foreign
 }
 
 // parents returns dir and the folders above it, up to the root.
@@ -341,6 +398,11 @@ func (p *project) generatedFolder(dir string) bool {
 	return false
 }
 
+// words splits a script.
+func words(script string) []string {
+	return strings.FieldsFunc(script, func(r rune) bool { return strings.ContainsRune(" \t\r\n&|;()\"'`", r) })
+}
+
 // plainWords are the words of a script that are not commands of a package.
 var plainWords = make(map[string]bool)
 
@@ -363,7 +425,7 @@ func (p *project) unknownCommand(deps *dependencies) bool {
 			continue
 		}
 		for _, script := range m.scripts {
-			for _, word := range strings.FieldsFunc(script, func(r rune) bool { return strings.ContainsRune(" \t\r\n&|;()\"'`", r) }) {
+			for _, word := range words(script) {
 				if strings.HasPrefix(word, "-") || strings.ContainsAny(word, "/.=$:*\\") || strings.Trim(word, "0123456789") == "" {
 					continue
 				}

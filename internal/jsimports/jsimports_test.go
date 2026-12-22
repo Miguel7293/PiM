@@ -396,6 +396,21 @@ func TestTooLarge(t *testing.T) {
 	}
 }
 
+// Every use of a name declared many times may be of any of its values.
+func TestRepeatedDeclarations(t *testing.T) {
+	src := strings.Repeat("var a = require('x')\n", 1500) + strings.Repeat("a.b\n", 1000)
+	if _, err := Parse(context.Background(), "a.js", []byte(src)); !errors.Is(err, ErrTooComplex) {
+		t.Errorf("got %v, want ErrTooComplex", err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	w := &walker{ctx: ctx}
+	cancel()
+	if !w.stopped(1<<20) || !errors.Is(w.err, context.Canceled) {
+		t.Errorf("got %v, want Canceled", w.err)
+	}
+}
+
 func TestDeepNesting(t *testing.T) {
 	for _, c := range []struct{ open, middle, end string }{
 		{"(", "a", ")"},

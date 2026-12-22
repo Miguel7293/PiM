@@ -15,7 +15,9 @@ type walker struct {
 	root  *scope
 	path  []*gotreesitter.Node // ancestors of the node being visited
 	steps int
-	err   error
+	// work counts the bindings looked at since ctx was last checked.
+	work int
+	err  error
 
 	modules []*module
 	refs    []reference
@@ -602,13 +604,23 @@ func (w *walker) load(m *module, n *gotreesitter.Node, promise bool) {
 	}
 }
 
+// stopped counts n units of work and reports whether ctx is done.
+func (w *walker) stopped(n int) bool {
+	if w.work += n; w.work >= 1<<16 {
+		w.work = 0
+		w.err = w.ctx.Err()
+	}
+	return w.err != nil
+}
+
 func (w *walker) finish() Result {
-	for i, r := range w.refs {
-		if i%1024 == 0 && w.ctx.Err() != nil {
-			w.err = w.ctx.Err()
+	members := 0
+	for _, r := range w.refs {
+		bindings := r.scope.lookup(r.name)
+		if w.stopped(64 + len(bindings)) {
 			return Result{}
 		}
-		for _, b := range r.scope.lookup(r.name) {
+		for _, b := range bindings {
 			if b.kind == loaderBinding && !r.loader {
 				// Used above its declaration, where it was not recognised.
 				w.hazards = append(w.hazards, hazard{reason: Reason{RequireEscapes, r.line}})
@@ -617,6 +629,10 @@ func (w *walker) finish() Result {
 				continue
 			}
 			imp := &b.mod.imp
+			if members += max(1, len(r.use.members)); members > maxMembers {
+				w.err = ErrTooComplex
+				return Result{}
+			}
 			if b.member != "" {
 				imp.Members = append(imp.Members, Member{b.member, r.line})
 				continue
@@ -630,6 +646,9 @@ func (w *walker) finish() Result {
 	slices.SortStableFunc(w.modules, func(a, b *module) int { return int(a.pos) - int(b.pos) })
 	for _, m := range w.modules {
 		if m.callee != "" {
+			if w.stopped(64 + len(m.scope.lookup(m.callee))) {
+				return Result{}
+			}
 			switch m.scope.loader(m.callee) {
 			case notLoader:
 				continue
@@ -649,6 +668,9 @@ func (w *walker) finish() Result {
 		res.Imports = append(res.Imports, m.imp)
 	}
 	for _, h := range w.hazards {
+		if h.name != "" && w.stopped(64+len(h.scope.lookup(h.name))) {
+			return Result{}
+		}
 		var active bool
 		switch {
 		case h.name == "":

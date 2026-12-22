@@ -22,9 +22,12 @@ var runtimes = map[string]string{
 	"ts-node-transpile-only": ".ts", "deno": ".ts",
 }
 
+// otherScript is the language of a script that JavaScript does not run.
+const otherScript = "#!"
+
 // scriptLanguage reads the first line of a file without extension. It returns
-// ".js" or ".ts" if the file is a script, "" if it is not, or the reason why it
-// cannot tell.
+// ".js" or ".ts" if the file is a script of theirs, otherScript if it is another
+// one, "" if it is none, or the reason why it cannot tell.
 func scriptLanguage(root *os.Root, name string, info fs.FileInfo) (lang, reason string) {
 	if info.Size() < int64(len("#!bun")) {
 		return "", ""
@@ -47,6 +50,9 @@ func scriptLanguage(root *os.Root, name string, info fs.FileInfo) (lang, reason 
 	lang = shebangLanguage(string(command))
 	if lang == "" && !complete && n == maxShebang {
 		return "", UnsupportedFile
+	}
+	if lang == "" {
+		lang = otherScript
 	}
 	return lang, ""
 }

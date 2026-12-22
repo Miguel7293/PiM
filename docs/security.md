@@ -77,6 +77,70 @@ Keep the host port equal to 8787: the `Host` check compares the port.
 The mirror is queried offline: matching your dependencies against
 vulnerabilities never involves the network.
 
+### Source code analysis
+
+For npm findings, PiM reads the project's code to say whether it uses the
+vulnerable package or function. The code is treated as hostile: it is parsed,
+never run, and nothing is downloaded. The result is informative and changes
+neither the status nor the priority of a finding.
+
+**What is read**, only inside the scan target and without following links or
+junctions:
+
+- JavaScript and TypeScript files, and scripts whose `#!` line runs Node.js,
+  Bun or Deno.
+- As text, looking only for package names: HTML pages, templates, stylesheets,
+  shell scripts, Git hooks, CI workflows and tool settings such as `.babelrc`,
+  including `.npmrc`. Values such as tokens are neither kept nor reported.
+- `package.json`, `package-lock.json`, `pnpm-workspace.yaml` and `.gitignore`.
+- The first 4 KiB of files without an extension (`.env` counts as one), to look
+  for a `#!` line. The rest is read only if they are scripts.
+
+**What is not read:** `node_modules`, `.git`, `bower_components`, and build
+output such as `dist` when there is code outside it. Devices, FIFOs and
+sockets are never read, and a file or folder replaced during the scan is
+rejected.
+
+**What is kept:** for each finding, a state, a reason code, the names of the
+vulnerable function and of the direct dependency, and up to 20 relative paths
+with a line number. They are stored with the scan and appear in its reports.
+The code itself is never stored, written to logs or events, or sent to a model.
+The paths and lines are not sent to a model either.
+
+**Limits.** Reaching one gives `unknown`, never `not_found`:
+
+| Limit | Value |
+|---|---|
+| Source file · configuration file or stylesheet | 1 MiB · 4 MiB |
+| Files · total size · folder entries · depth | 20,000 · 256 MiB · 500,000 · 64 |
+| Time per file · for reading all the sources | 15 s · 10 min |
+| Memory of the parser per file (two large files at once) | 512 MiB |
+| Memory of the results | about 256 MiB |
+
+A cancelled scan stops between files and between steps. A single
+`package-lock.json` is decoded in one step, which can take a few seconds near
+its 64 MiB limit.
+
+**How to turn it off:** `pim scan --no-source`, or the source code checkbox of a
+new scan in the web interface. No source is opened and the use is `unknown`.
+
+**Known limits of `not_found`.** It means that no use was seen, **not that the
+project is safe**. It can be wrong when a package is used only:
+
+- from a folder that is not read, such as code kept in `src/node_modules` or
+  `bower_components`, or from an output folder that `.gitignore` lists or that
+  only tools write;
+- from a file format that PiM does not know, or a JSON or YAML file with an
+  ordinary name that is not next to a `package.json`;
+- by a command built while the program runs, as in ``exec(`npx ${name}`)``, or
+  one that is written outside the project;
+- by another package that loads it if it is installed, without declaring it. PiM
+  knows only the most common cases, such as database drivers;
+- in files that look like tests by their name or folder, which do not count.
+
+Without a lockfile, or with those of Yarn and npm 6, PiM cannot know all that a
+package loads, so any import of another package gives `unknown`.
+
 ### Reporting a vulnerability
 
 Please **do not open a public issue** for security problems. Report them
@@ -165,6 +229,72 @@ puerto.
 
 El espejo se consulta offline: cruzar tus dependencias con las
 vulnerabilidades nunca usa la red.
+
+### Análisis del código fuente
+
+En los hallazgos de npm, PiM lee el código del proyecto para decir si usa el
+paquete o la función vulnerable. El código se trata como hostil: se analiza,
+nunca se ejecuta, y no se descarga nada. El resultado es informativo y no cambia
+ni el estado ni la prioridad de un hallazgo.
+
+**Qué se lee**, solo dentro del objetivo del escaneo y sin seguir enlaces ni
+junctions:
+
+- Archivos JavaScript y TypeScript, y los scripts cuya línea `#!` ejecuta
+  Node.js, Bun o Deno.
+- Como texto, buscando solo nombres de paquetes: páginas HTML, plantillas, hojas
+  de estilo, scripts de shell, hooks de Git, flujos de CI y ajustes de
+  herramientas como `.babelrc`, incluido `.npmrc`. Los valores, como los tokens,
+  ni se guardan ni se muestran.
+- `package.json`, `package-lock.json`, `pnpm-workspace.yaml` y `.gitignore`.
+- Los primeros 4 KiB de los archivos sin extensión (`.env` cuenta como uno), para
+  buscar una línea `#!`. El resto solo se lee si son scripts.
+
+**Qué no se lee:** `node_modules`, `.git`, `bower_components` y las salidas de
+compilación como `dist` cuando hay código fuera de ellas. Nunca se leen
+dispositivos, FIFO ni sockets, y se rechaza un archivo o carpeta reemplazado
+durante el escaneo.
+
+**Qué se guarda:** por cada hallazgo, un estado, un código de motivo, los nombres
+de la función vulnerable y de la dependencia directa, y hasta 20 rutas relativas
+con su número de línea. Se guardan con el escaneo y aparecen en sus informes. El
+código nunca se guarda, ni se escribe en logs o eventos, ni se envía a un modelo.
+Las rutas y las líneas tampoco se envían a un modelo.
+
+**Límites.** Alcanzar uno da `unknown`, nunca `not_found`:
+
+| Límite | Valor |
+|---|---|
+| Archivo de código · de configuración u hoja de estilo | 1 MiB · 4 MiB |
+| Archivos · tamaño total · entradas de carpetas · profundidad | 20 000 · 256 MiB · 500 000 · 64 |
+| Tiempo por archivo · para leer todo el código | 15 s · 10 min |
+| Memoria del analizador por archivo (dos archivos grandes a la vez) | 512 MiB |
+| Memoria de los resultados | unos 256 MiB |
+
+Un escaneo cancelado se detiene entre archivos y entre pasos. Un
+`package-lock.json` se decodifica en un solo paso, que puede tardar unos segundos
+cerca de su límite de 64 MiB.
+
+**Cómo desactivarlo:** `pim scan --no-source`, o la casilla del código fuente de
+un escaneo nuevo en la interfaz web. No se abre ningún código y el uso queda como
+`unknown`.
+
+**Límites conocidos de `not_found`.** Significa que no se vio ningún uso, **no que
+el proyecto sea seguro**. Puede equivocarse cuando un paquete se usa solo:
+
+- desde una carpeta que no se lee, como código guardado en `src/node_modules` o
+  `bower_components`, o desde una carpeta de salida que figura en `.gitignore` o
+  que solo escriben herramientas;
+- desde un formato de archivo que PiM no conoce, o un JSON o YAML con un nombre
+  corriente que no está junto a un `package.json`;
+- con un comando construido durante la ejecución, como en
+  ``exec(`npx ${name}`)``, o escrito fuera del proyecto;
+- por otro paquete que lo carga si está instalado, sin declararlo. PiM solo conoce
+  los casos más comunes, como los controladores de bases de datos;
+- en archivos que parecen pruebas por su nombre o carpeta, que no cuentan.
+
+Sin lockfile, o con los de Yarn y npm 6, PiM no puede saber todo lo que carga un
+paquete, así que cualquier importación de otro paquete da `unknown`.
 
 ### Cómo reportar una vulnerabilidad
 

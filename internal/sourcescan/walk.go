@@ -200,8 +200,11 @@ func (w *walker) subdir(d folder, name string, inProjectDir bool) (folder, bool)
 func (w *walker) file(d folder, e fs.DirEntry) {
 	name := e.Name()
 	kind := kindOf(name)
-	if w.searching && (d.File == "." || d.File == d.PackageDir) && isConfigFile(name) {
+	if w.searching && (isToolConfig(d.File, name) || (d.File == "." || d.File == d.PackageDir) && isConfigFile(name)) {
 		kind = configFile
+	}
+	if w.searching && kind == otherFile && isStylesheet(name) {
+		kind = styleFile
 	}
 	// Windows junctions are irregular files to Go.
 	if e.Type()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
@@ -232,6 +235,12 @@ func (w *walker) file(d folder, e fs.DirEntry) {
 			return
 		}
 		kind = codeFile
+		if lang == otherScript {
+			if !w.searching {
+				return
+			}
+			kind, lang = configFile, ""
+		}
 	}
 	if !reportable(d.File, name) {
 		w.fileGap(d.Place, UnsafePath)
@@ -260,7 +269,7 @@ func (w *walker) file(d folder, e fs.DirEntry) {
 		w.hasCode = true
 	}
 	maxBytes := w.limits.MaxFileBytes
-	if kind == configFile {
+	if kind == configFile || kind == styleFile {
 		maxBytes = maxConfigBytes
 	}
 	switch {
@@ -278,7 +287,7 @@ func (w *walker) file(d folder, e fs.DirEntry) {
 }
 
 func (w *walker) extension(d folder, name string, kind fileKind) {
-	if !w.searching || d.Test || (kind != otherFile && kind != templateFile) || !reportable(d.File, name) {
+	if !w.searching || d.Test || (kind != otherFile && kind != templateFile && kind != styleFile) || !reportable(d.File, name) {
 		return
 	}
 	ext := strings.TrimPrefix(path.Ext(name), ".")
@@ -340,7 +349,7 @@ func (w *walker) harmless(link string) bool {
 	}
 	if kind == noExtension {
 		lang, reason := scriptLanguage(w.root, target, next)
-		return lang == "" && reason == ""
+		return (lang == "" || lang == otherScript) && reason == ""
 	}
 	return true
 }

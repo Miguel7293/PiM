@@ -34,6 +34,11 @@ const (
 	maxDepth = 10_000
 
 	memoryBudget = 512 << 20
+
+	// maxMembers bounds the members of all the imports of a file. Declaring a name
+	// again adds a possible value to each of its uses, so without a limit they
+	// grow with the square of the source.
+	maxMembers = 1 << 20
 )
 
 var (
@@ -41,6 +46,7 @@ var (
 	ErrTooLarge    = errors.New("source is too large")
 	ErrTooDeep     = errors.New("source is nested too deeply")
 	ErrSyntax      = errors.New("syntax error")
+	ErrTooComplex  = errors.New("source has too many uses of its imports")
 )
 
 // Import is one place where a file loads a module, resolves its path or refers to

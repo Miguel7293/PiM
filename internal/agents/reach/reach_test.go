@@ -307,3 +307,45 @@ func TestNothingToRead(t *testing.T) {
 		t.Error("accepted an empty scan")
 	}
 }
+
+// Common ways of using a package that no JavaScript file names.
+func TestUsedOutsideTheCode(t *testing.T) {
+	base := files{
+		"package.json": `{"name":"r","dependencies":{"ms":"1","kit":"1"}}`,
+		"package-lock.json": `{"lockfileVersion":3,"packages":{"":{},"node_modules/ms":{"version":"1.0.0"},
+			"node_modules/kit":{"version":"1.0.0","dependencies":{"tool":"1"}},
+			"node_modules/tool":{"version":"1.0.0","bin":{"tool-cmd":"x"},"dependencies":{"ms":"1"}}}}`,
+		"a.js": "",
+	}
+	check(t, base, map[string]string{"ms@1.0.0": "not_found"})
+	const page = `<script src="/node_modules/ms/x.js"></script>`
+	for name, content := range map[string]string{
+		"src/a.scss": `@import "~ms/x";`, "src/a.css": `@import "ms/x.css";`, "src/a.less": `@import "~ms/x";`,
+		".husky/pre-commit": "npx ms\n", "scripts/run.sh": "npx ms\n", "bin/run": "#!/bin/sh\nnpx ms\n", "docker/Dockerfile": "RUN npx ms",
+		".github/workflows/ci.yml": "run: npx ms\n", "apps/x/project.json": `{"scripts":["node_modules/ms/x.js"]}`,
+		"src/.babelrc": `{"plugins":["ms"]}`, "src/.eslintrc.json": `{"plugins":["ms"]}`, "src/tsconfig.app.json": `{"extends":"ms"}`,
+		"v/a.php": page, "v/a.html.twig": page, "v/a.html.erb": page, "v/a.njk": page,
+	} {
+		t.Run(name, func(t *testing.T) {
+			check(t, base.with(files{name: content}), map[string]string{"ms@1.0.0": "unknown name_mentioned"})
+		})
+	}
+	check(t, base.with(files{"v/a.jade": "script(src='x')"}), map[string]string{"ms@1.0.0": "unknown code_unsupported"})
+	check(t, base.with(files{"package.json": `{"name":"r","dependencies":{"ms":"1","kit":"1"},"scripts":{"build":"tool-cmd ."}}`}),
+		map[string]string{"ms@1.0.0": "unknown dependency_mentioned"})
+}
+
+// kit may load ms as a peer dependency, or as one of its own.
+func TestUnknownDependencies(t *testing.T) {
+	base := files{"package.json": `{"name":"r","dependencies":{"ms":"1.0.0","kit":"1.0.0"}}`, "a.js": "require('kit')"}
+	yarn := files{"yarn.lock": "# yarn lockfile v1\n\nms@1.0.0:\n  version \"1.0.0\"\n\nkit@1.0.0:\n  version \"1.0.0\"\n"}
+	npm6 := files{"package-lock.json": `{"lockfileVersion":1,"dependencies":{"ms":{"version":"1.0.0"},"kit":{"version":"1.0.0"}}}`}
+	pnpm := files{"pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n" +
+		"      ms:\n        specifier: 1.0.0\n        version: 1.0.0\n      kit:\n        specifier: 1.0.0\n        version: 1.0.0\n" +
+		"packages:\n  ms@1.0.0: {}\n  kit@1.0.0: {}\nsnapshots:\n  ms@1.0.0: {}\n  kit@1.0.0: {}\n"}
+	for _, lock := range []files{{}, yarn, npm6} {
+		check(t, base.with(lock), map[string]string{"ms@1.0.0": "unknown dependencies_unknown"})
+		check(t, base.with(lock).with(files{"a.js": ""}), map[string]string{"ms@1.0.0": "not_found"})
+	}
+	check(t, base.with(pnpm), map[string]string{"ms@1.0.0": "not_found"})
+}

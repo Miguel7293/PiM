@@ -22,6 +22,10 @@ const (
 	// UndeclaredImport: the code imports a package that brings this one and that
 	// no package.json declares.
 	UndeclaredImport = "undeclared_import"
+	// DependenciesUnknown: the code imports other packages, and nothing says all
+	// that they load. There is no lockfile, or it is one that leaves out the peer
+	// dependencies, as those of Yarn and npm 6 do.
+	DependenciesUnknown = "dependencies_unknown"
 	// ImplicitUse: compilers or other packages load this package, or one that
 	// brings it, without the code naming it.
 	ImplicitUse = "implicit_use"
@@ -29,7 +33,7 @@ const (
 	// command, is in the code, a script or a configuration file.
 	NameMentioned = "name_mentioned"
 	// DependencyMentioned is NameMentioned for a direct dependency that brings
-	// the package.
+	// the package, or for the command of any dependency that does.
 	DependencyMentioned = "dependency_mentioned"
 	// ScanIncomplete: a limit of size, number or time was reached.
 	ScanIncomplete = "scan_incomplete"
@@ -80,7 +84,7 @@ var gapReasons = []struct {
 	gaps   []string
 }{
 	{ScanIncomplete, []string{sourcescan.ScanTimeout, sourcescan.TooManyFiles, sourcescan.TooManyEntries,
-		sourcescan.TooManyBytes, sourcescan.FolderTooDeep, sourcescan.FileTooLarge, sourcescan.FileTimeout}},
+		sourcescan.TooManyBytes, sourcescan.TooManyResults, sourcescan.FolderTooDeep, sourcescan.FileTooLarge, sourcescan.FileTimeout}},
 	{CodeUnsupported, []string{sourcescan.UnsupportedFile, sourcescan.HTMLScript, sourcescan.UnsupportedEncoding}},
 	{DynamicLoading, []string{"dynamic_require", "dynamic_import", "require_escapes", "amd_define", "code_eval",
 		"file_load", sourcescan.EmbeddedModule, sourcescan.SpecifierTooLong}},

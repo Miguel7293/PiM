@@ -12,7 +12,8 @@
 //     Search looks for names in them.
 //   - Files that nothing marks as code. A file without extension is analysed if
 //     its first line is a "#!" that runs node, tsx, ts-node, bun or deno; without
-//     that line, or with an unknown extension, it is ignored.
+//     that line, or with an unknown extension, it is ignored. Search looks for
+//     names in stylesheets, shell scripts and known configuration files.
 package sourcescan
 
 import (
@@ -52,6 +53,9 @@ const (
 	TooManyEntries = "too_many_entries"
 	// TooManyBytes is a file that did not fit in Limits.MaxTotalBytes.
 	TooManyBytes = "too_many_bytes"
+	// TooManyResults is a file whose imports did not fit in
+	// Limits.MaxResultBytes.
+	TooManyResults = "too_many_results"
 	// FolderTooDeep is a folder below Limits.MaxDepth.
 	FolderTooDeep = "folder_too_deep"
 	// Unreadable is a file or folder that could not be read in full.
@@ -93,6 +97,11 @@ type Limits struct {
 	// MaxTotalBytes is how much source is read. The default is 256 MiB: 20,000
 	// files of 13 KiB, more than the usual average.
 	MaxTotalBytes int64
+	// MaxResultBytes is roughly how much memory the Result takes. Hostile sources
+	// may have an import every few bytes. The default is 256 MiB, several times
+	// what MaxFiles ordinary files need. Which files are left out when it is
+	// reached may vary.
+	MaxResultBytes int64
 	// MaxEntries is how many folder entries are looked at, whatever they are.
 	// The default is 500,000.
 	MaxEntries int
@@ -126,6 +135,7 @@ func (l Limits) withDefaults() Limits {
 	l.MaxFileBytes = min(positive(l.MaxFileBytes, jsimports.MaxSize), jsimports.MaxSize)
 	l.MaxFiles = positive(l.MaxFiles, 20_000)
 	l.MaxTotalBytes = positive(l.MaxTotalBytes, 256<<20)
+	l.MaxResultBytes = positive(l.MaxResultBytes, 256<<20)
 	l.MaxEntries = positive(l.MaxEntries, 500_000)
 	l.MaxDepth = positive(l.MaxDepth, 64)
 	l.FileTimeout = positive(l.FileTimeout, 15*time.Second)
@@ -190,7 +200,7 @@ type Mention struct {
 }
 
 // Result is what a project imports. It is the same for the same files and
-// limits, unless a time limit is reached.
+// limits, unless a limit of time or Limits.MaxResultBytes is reached.
 type Result struct {
 	// Usages are sorted by file and, within it, in source order.
 	Usages []Usage
@@ -216,8 +226,8 @@ func Scan(ctx context.Context, root *os.Root, limits Limits) (Result, error) {
 }
 
 // Search is Scan and also looks for names, as text, in every source it reads and
-// in the configuration files next to each package.json and in the root; see
-// isConfigFile. A configuration file that cannot be read leaves a Gap.
+// in stylesheets, shell scripts and configuration files; see isConfigFile and
+// isToolConfig. A configuration file that cannot be read leaves a Gap.
 //
 // names is called once, when the folders with a package.json are known, and
 // returns what to look for. If it is nil, no configuration file is read.
@@ -307,7 +317,7 @@ func (a *analyzer) all(ctx context.Context, files []file) []outcome {
 		for range min(workers, len(queue)) {
 			wg.Go(func() {
 				for i := range jobs {
-					outcomes[i] = a.analyze(ctx, files[i])
+					outcomes[i] = a.analyzeSafely(ctx, files[i])
 				}
 			})
 		}

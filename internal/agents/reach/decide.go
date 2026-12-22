@@ -1,6 +1,7 @@
 package reach
 
 import (
+	"context"
 	"slices"
 	"strings"
 
@@ -14,66 +15,106 @@ import (
 type decider struct {
 	catalog *vulnfuncs.Catalog
 	deps    *dependencies
-	proj    *project
 
 	// imports are those of the product, by the node that they certainly load.
 	imports map[string][]sourcescan.Usage
-	// declared are the nodes with an import that a package.json declares.
-	declared map[string]bool
 	// maybe has the nodes that an import of the product may load, and why it is
 	// not certain.
 	maybe map[string]string
-	// inTests and asTypes are the nodes with imports that do not count as a use.
-	inTests, asTypes map[string]bool
-	// mentioned are the searched names that the product has as text.
+	// mentioned are the nodes with a name that the product has as text.
 	mentioned map[string]bool
+
+	// These have, for each node, the closest one that leads to it, itself
+	// included, with a property: a declared import, a doubtful one, any, a direct
+	// dependency that is mentioned or one that is implicit, a command that is run,
+	// and an import that does not count.
+	byDeclared, byMaybe, byImport, byMention, byImplicit, byCommand, byTest, byType map[string]string
 
 	noCode bool
 	// doubt is why nothing can be said to be unused, or "".
 	doubt string
-	terms map[string][]string
 }
 
-func newDecider(catalog *vulnfuncs.Catalog, deps *dependencies, proj *project, res sourcescan.Result) *decider {
-	d := &decider{catalog: catalog, deps: deps, proj: proj,
-		imports: make(map[string][]sourcescan.Usage), declared: make(map[string]bool), maybe: make(map[string]string),
-		inTests: make(map[string]bool), asTypes: make(map[string]bool), mentioned: make(map[string]bool),
-		noCode: res.ProductFiles == 0, doubt: projectDoubt(proj, deps, res), terms: make(map[string][]string)}
+func newDecider(ctx context.Context, catalog *vulnfuncs.Catalog, deps *dependencies, proj *project, res sourcescan.Result) (*decider, error) {
+	d := &decider{catalog: catalog, deps: deps, imports: make(map[string][]sourcescan.Usage), maybe: make(map[string]string),
+		mentioned: make(map[string]bool), noCode: res.ProductFiles == 0}
 
 	type fileName struct{ file, name string }
 	typeImports := make(map[fileName]int)
-	for _, u := range res.Usages {
+	declared, inTests, asTypes := make(map[string]bool), make(map[string]bool), make(map[string]bool)
+	loads := false // whether the product loads some package
+	for i, u := range res.Usages {
+		if i%1024 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
 		if u.TypeOnly {
 			typeImports[fileName{u.File, u.Package}]++
 		}
 		to := deps.resolve(proj, u)
+		loads = loads || !u.Test && !u.TypeOnly && len(to.nodes) > 0 && to.reason != BuiltinName
 		for _, id := range to.nodes {
 			switch {
 			case u.Test:
-				d.inTests[id] = true
+				inTests[id] = true
 			case u.TypeOnly:
-				d.asTypes[id] = true
+				asTypes[id] = true
 			case !to.certain:
 				if d.maybe[id] == "" || to.reason == VersionUnresolved {
 					d.maybe[id] = to.reason
 				}
 			default:
 				d.imports[id] = append(d.imports[id], u)
-				d.declared[id] = d.declared[id] || to.declared
+				declared[id] = declared[id] || to.declared
 			}
 		}
 	}
+	inText := make(map[string]bool)
 	for _, m := range res.Mentions {
 		// The import of a type names the package once and does not load it.
 		if !m.Test && (m.Count == 0 || m.Count > typeImports[fileName{m.File, m.Name}]) {
-			d.mentioned[m.Name] = true
+			inText[m.Name] = true
 		}
 	}
-	return d
+	isInText := func(name string) bool { return inText[name] }
+	for label, ids := range deps.byLabel {
+		any := slices.ContainsFunc(deps.labelTerms(label), isInText)
+		for _, id := range ids {
+			if any || slices.ContainsFunc(deps.names[id], isInText) {
+				d.mentioned[id] = true
+			}
+		}
+	}
+	commands := deps.run(proj)
+
+	for _, search := range []struct {
+		result *map[string]string
+		source func(id string) bool
+	}{
+		{&d.byDeclared, func(id string) bool { return deps.direct[id] && declared[id] }},
+		{&d.byMaybe, func(id string) bool { return d.maybe[id] != "" }},
+		{&d.byImport, func(id string) bool { return len(d.imports[id]) > 0 }},
+		{&d.byMention, func(id string) bool { return deps.direct[id] && d.mentioned[id] }},
+		{&d.byImplicit, func(id string) bool { return deps.direct[id] && implicit[deps.nodes[id].Label] }},
+		{&d.byCommand, func(id string) bool { return commands[id] }},
+		{&d.byTest, func(id string) bool { return inTests[id] }},
+		{&d.byType, func(id string) bool { return asTypes[id] }},
+	} {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		*search.result = deps.nearest(search.source)
+	}
+
+	d.doubt = projectDoubt(ctx, proj, deps, res)
+	if d.doubt == "" && !proj.peers && (loads || len(commands) > 0) {
+		d.doubt = DependenciesUnknown
+	}
+	return d, ctx.Err()
 }
 
-// projectDoubt returns why the search may have missed a use of any package.
-func projectDoubt(p *project, deps *dependencies, res sourcescan.Result) string {
+// projectDoubt returns why the search may have missed a use of any package. If ctx
+// is done the answer may be wrong.
+func projectDoubt(ctx context.Context, p *project, deps *dependencies, res sourcescan.Result) string {
 	found := make(map[string]bool)
 	for _, g := range res.Gaps {
 		if g.Test {
@@ -93,7 +134,7 @@ func projectDoubt(p *project, deps *dependencies, res sourcescan.Result) string 
 		}
 	}
 	switch {
-	case slices.ContainsFunc(res.SkippedDirs, func(dir string) bool { return !p.generatedFolder(dir) }):
+	case slices.ContainsFunc(res.SkippedDirs, func(dir string) bool { return ctx.Err() != nil || !p.generatedFolder(dir) }):
 		return OutputFolder
 	case p.unreadManifest():
 		return ManifestUnreadable
@@ -114,21 +155,15 @@ func (d *decider) usage(f findings.Finding) findings.Usage {
 	if imports := d.imports[id]; len(imports) > 0 {
 		return packageUsage(f.Package, functions, imports)
 	}
-	ancestors := d.deps.ancestors(id)
-	for _, a := range ancestors {
-		if d.deps.direct[a.id] && d.declared[a.id] {
-			return findings.Usage{State: findings.ViaDependency, Via: d.deps.nodes[a.id].Label, Locations: importLines(d.imports[a.id])}
-		}
+	if via, ok := d.byDeclared[id]; ok {
+		return findings.Usage{State: findings.ViaDependency, Via: d.deps.nodes[via].Label, Locations: importLines(d.imports[via])}
 	}
-	if reason := d.doubtAbout(id, ancestors); reason != "" {
+	if reason := d.doubtAbout(id); reason != "" {
 		return unknown(reason)
 	}
 
-	tests, types := d.inTests[id], d.asTypes[id]
-	for _, a := range ancestors {
-		tests = tests || d.inTests[a.id]
-		types = types || d.asTypes[a.id]
-	}
+	_, tests := d.byTest[id]
+	_, types := d.byType[id]
 	usage := findings.Usage{State: findings.NotFound, Function: joinNames(functions)}
 	switch {
 	case tests && types:
@@ -142,49 +177,23 @@ func (d *decider) usage(f findings.Finding) findings.Usage {
 }
 
 // doubtAbout returns why it cannot be said that a node is not used, or "".
-func (d *decider) doubtAbout(id string, ancestors []ancestor) string {
-	if d.noCode {
+func (d *decider) doubtAbout(id string) string {
+	has := func(nearest map[string]string) bool { _, ok := nearest[id]; return ok }
+	switch {
+	case d.noCode:
 		return NoSourceCode
-	}
-	if reason := d.maybe[id]; reason != "" {
-		return reason
-	}
-	for _, a := range ancestors {
-		if reason := d.maybe[a.id]; reason != "" {
-			return reason
-		}
-	}
-	for _, a := range ancestors {
-		if len(d.imports[a.id]) > 0 {
-			return UndeclaredImport
-		}
-	}
-	if d.isMentioned(id) {
+	case has(d.byMaybe):
+		return d.maybe[d.byMaybe[id]]
+	case has(d.byImport):
+		return UndeclaredImport
+	case d.mentioned[id]:
 		return NameMentioned
-	}
-	for _, a := range ancestors {
-		if d.deps.direct[a.id] && d.isMentioned(a.id) {
-			return DependencyMentioned
-		}
-	}
-	if implicit[d.deps.nodes[id].Label] {
+	case has(d.byMention), has(d.byCommand):
+		return DependencyMentioned
+	case implicit[d.deps.nodes[id].Label], has(d.byImplicit):
 		return ImplicitUse
 	}
-	for _, a := range ancestors {
-		if d.deps.direct[a.id] && implicit[d.deps.nodes[a.id].Label] {
-			return ImplicitUse
-		}
-	}
 	return d.doubt
-}
-
-func (d *decider) isMentioned(id string) bool {
-	terms, ok := d.terms[id]
-	if !ok {
-		terms = d.deps.terms(d.proj, id)
-		d.terms[id] = terms
-	}
-	return slices.ContainsFunc(terms, func(term string) bool { return d.mentioned[term] })
 }
 
 // implicit are packages that the code of a project uses without naming them:

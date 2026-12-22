@@ -2,6 +2,7 @@ package sourcescan
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"slices"
 	"strings"
@@ -12,19 +13,24 @@ import (
 // "lodash.merge", but not in "lodash-es".
 type matcher struct {
 	names map[string]bool
-	// byWord has the names by their first word, with the "@" of a scope.
-	byWord map[string][]string
+	// byWord has the lengths of the names by their first word, with the "@" of a
+	// scope. Many names may share a word, but few of them a length.
+	byWord map[string][]int
 }
 
 func newMatcher(names []string) *matcher {
-	m := &matcher{names: make(map[string]bool), byWord: make(map[string][]string)}
+	m := &matcher{names: make(map[string]bool), byWord: make(map[string][]int)}
 	for _, name := range names {
 		word := name[:wordEnd([]byte(name), 0)]
 		if word == "" || word == "@" || m.names[name] {
 			continue
 		}
 		m.names[name] = true
-		m.byWord[word] = append(m.byWord[word], name)
+		m.byWord[word] = append(m.byWord[word], len(name))
+	}
+	for word, lengths := range m.byWord {
+		slices.Sort(lengths)
+		m.byWord[word] = slices.Compact(lengths)
 	}
 	return m
 }
@@ -46,24 +52,32 @@ func wordEnd(src []byte, i int) int {
 	return i
 }
 
-func (m *matcher) count(src []byte) map[string]int {
+// count returns nothing useful if ctx is done before it ends.
+func (m *matcher) count(ctx context.Context, src []byte) map[string]int {
 	if m == nil || len(m.names) == 0 {
 		return nil
 	}
 	var found map[string]int
 	at := func(start, end int) {
-		for _, name := range m.byWord[string(src[start:end])] {
-			after := start + len(name)
-			if after > len(src) || string(src[start:after]) != name || after < len(src) && isWord(src[after]) {
+		for _, length := range m.byWord[string(src[start:end])] {
+			after := start + length
+			if after > len(src) {
+				break
+			}
+			if after < len(src) && isWord(src[after]) || !m.names[string(src[start:after])] {
 				continue
 			}
+			name := string(src[start:after])
 			if found == nil {
 				found = make(map[string]int)
 			}
 			found[name]++
 		}
 	}
-	for i := 0; i < len(src); {
+	for i, steps := 0, 0; i < len(src); steps++ {
+		if steps%4096 == 0 && ctx.Err() != nil {
+			return nil
+		}
 		if src[i] == '@' {
 			at(i, wordEnd(src, i))
 			i++

@@ -9,6 +9,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync/atomic"
 
 	"github.com/Miguel7293/PiM/internal/jsimports"
 	"github.com/Miguel7293/PiM/internal/safeopen"
@@ -38,6 +39,35 @@ type analyzer struct {
 	code map[string]bool
 	// names is nil if there is nothing to search for.
 	names *matcher
+	// results is the size of what was found so far; see Limits.MaxResultBytes.
+	results atomic.Int64
+}
+
+// analyzeSafely keeps a panic inside one file. The analysis runs in goroutines of
+// its own, where a panic would end the whole process.
+func (a *analyzer) analyzeSafely(ctx context.Context, f file) (out outcome) {
+	defer func() {
+		if recover() != nil {
+			out = failed(ParseFailed)
+		}
+	}()
+	out = a.analyze(ctx, f)
+	if a.results.Add(out.size()) > a.limits.MaxResultBytes {
+		return failed(TooManyResults)
+	}
+	return out
+}
+
+// size is roughly the memory that an outcome takes in the Result.
+func (o outcome) size() int64 {
+	size := 128*len(o.gaps) + 128*len(o.mentions)
+	for _, imp := range o.imports {
+		size += 256 + len(imp.Specifier)
+		for _, m := range imp.Members {
+			size += 32 + len(m.Name)
+		}
+	}
+	return int64(size)
 }
 
 func (a *analyzer) analyze(ctx context.Context, f file) outcome {
@@ -59,7 +89,13 @@ func (a *analyzer) analyze(ctx context.Context, f file) outcome {
 			return failed(ParseFailed)
 		}
 	}
-	out.mentions = a.names.count(src)
+	out.mentions = a.names.count(fileCtx, src)
+	if ctx.Err() != nil {
+		return failed(ScanTimeout)
+	}
+	if fileCtx.Err() != nil {
+		return failed(FileTimeout)
+	}
 	return out
 }
 
@@ -70,7 +106,7 @@ func (a *analyzer) parse(ctx, fileCtx context.Context, f file, src []byte) outco
 			return outcome{skipped: true}
 		}
 		return findScript(src, HTMLScript)
-	case configFile:
+	case configFile, styleFile:
 		if notASCIIBased(src) {
 			return failed(UnsupportedEncoding)
 		}

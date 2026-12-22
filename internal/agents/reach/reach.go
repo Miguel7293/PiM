@@ -94,14 +94,22 @@ func (a *Agent) search(ctx context.Context, scan *orchestrator.Scan, npm []findi
 	deps := newDependencies(scan.Structure)
 	var proj *project
 	res, err := sourcescan.Search(ctx, root, a.limits, func(packageDirs []string) []string {
-		proj = loadProject(root, packageDirs)
-		deps.addDirect(proj)
-		return deps.searchTerms(proj, npm)
+		// Search notices that ctx is done, so a partial project is never used.
+		proj = loadProject(ctx, root, packageDirs)
+		if ctx.Err() != nil {
+			return nil
+		}
+		deps.addProject(proj)
+		return deps.searchTerms(npm)
 	})
 	if err != nil {
 		return nil, err
 	}
-	return newDecider(catalog, deps, proj, res).usage, nil
+	d, err := newDecider(ctx, catalog, deps, proj, res)
+	if err != nil {
+		return nil, err
+	}
+	return d.usage, nil
 }
 
 func unknown(reason string) findings.Usage {
