@@ -38,12 +38,14 @@ func clone(f Finding) Finding {
 	f.Evidence = canonical(f.Evidence)
 	f.Techniques = canonical(f.Techniques)
 	f.Usage = cloneUsage(f.Usage)
+	f.Validation = cloneValidation(f.Validation)
 	return f
 }
 
 // Add validates f and derives an ID when absent. Duplicate IDs merge only
-// evidence, aliases and techniques, and keep the stronger usage (mergeUsage);
-// the other fields retain their original values.
+// evidence, aliases and techniques, and keep the stronger usage (mergeUsage)
+// and validation (mergeValidation); the other fields retain their original
+// values.
 func (s *Set) Add(f Finding) error {
 	if err := f.Validate(); err != nil {
 		return fmt.Errorf("add finding: %w", err)
@@ -62,6 +64,7 @@ func (s *Set) Add(f Finding) error {
 		old.Aliases = append(old.Aliases, f.Aliases...)
 		old.Techniques = append(old.Techniques, f.Techniques...)
 		old.Usage = mergeUsage(old.Usage, f.Usage)
+		old.Validation = mergeValidation(old.Validation, f.Validation)
 		f = clone(old)
 	}
 	s.items[f.ID] = f

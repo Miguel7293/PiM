@@ -3,6 +3,7 @@ package verifier
 import (
 	"context"
 	"errors"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -431,6 +432,44 @@ func TestUsageStaysOutOfPromptAndStatus(t *testing.T) {
 		}
 		if got.Usage == nil || got.Usage.State != u.State {
 			t.Errorf("%s: verifier lost usage: %+v", u.State, got.Usage)
+		}
+	}
+}
+
+func TestValidationStaysOutOfPromptAndStatus(t *testing.T) {
+	verify := func(v *findings.Validation) (string, findings.Finding) {
+		t.Helper()
+		f := finding(deep, findings.High)
+		f.Validation = v
+		m := &recorder{responses: []string{`{"verdict":"likely","reason":"x"}`}}
+		s := newScan(t, f)
+		if err := New(m).Run(context.Background(), s); err != nil {
+			t.Fatal(err)
+		}
+		if m.calls() != 1 {
+			t.Fatalf("calls = %d", m.calls())
+		}
+		return m.prompts[0], only(t, s)
+	}
+	basePrompt, base := verify(nil)
+	at := time.Date(2031, 7, 9, 1, 2, 3, 0, time.UTC)
+	for _, result := range []findings.ValidationResult{findings.Confirmed, findings.Refuted, findings.Inconclusive} {
+		v := findings.Validation{Result: result, Reason: "secret_reason", Check: "secret-check",
+			ImageDigest: "sha256:" + strings.Repeat("5ec4e7ab", 8), AuthorizedBy: "secret-person", At: &at, Detail: "secret detail 418"}
+		prompt, got := verify(&v)
+		for _, bad := range []string{"secret", "sha256", "5ec4e7ab", "418", "2031"} {
+			if strings.Contains(prompt, bad) {
+				t.Errorf("%s: prompt contains %q:\n%s", result, bad, prompt)
+			}
+		}
+		if prompt != basePrompt {
+			t.Errorf("%s: validation changed the prompt:\n%s", result, prompt)
+		}
+		if got.Status != base.Status {
+			t.Errorf("%s: status = %s, want %s", result, got.Status, base.Status)
+		}
+		if !reflect.DeepEqual(got.Validation, &v) {
+			t.Errorf("%s: verifier changed validation: %+v", result, got.Validation)
 		}
 	}
 }

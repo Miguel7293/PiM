@@ -56,6 +56,25 @@ export interface Usage {
   reason?: string;
 }
 
+/** findings.ValidationResult. 'refuted' does not mean "safe": only the tested conditions. */
+export type ValidationResult = 'confirmed' | 'refuted' | 'inconclusive';
+
+/** findings.Validation: outcome of checking the finding on a copy of the application. */
+export interface Validation {
+  result: ValidationResult;
+  /** Short stable code to translate, not a sentence. Always set when inconclusive. */
+  reason?: string;
+  /** Identifier of the catalog check. */
+  check?: string;
+  /** "sha256:..." digest of the tested image. */
+  image_digest?: string;
+  authorized_by?: string;
+  /** RFC 3339. */
+  at?: string;
+  /** HTTP codes and whether the marker appeared; never response contents. */
+  detail?: string;
+}
+
 export interface Finding {
   id: string;
   component_id: string;
@@ -72,6 +91,7 @@ export interface Finding {
   status: FindingStatus;
   agent: string;
   usage?: Usage;
+  validation?: Validation;
 }
 
 /** findings.Gap: a component an agent could not assess. */

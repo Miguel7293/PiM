@@ -111,6 +111,7 @@ type Finding struct {
 	Status      Status      `json:"status"`
 	Agent       string      `json:"agent"`
 	Usage       *Usage      `json:"usage,omitempty"`
+	Validation  *Validation `json:"validation,omitempty"`
 }
 
 // NewID hashes an unambiguous pair into a stable 128-bit hexadecimal identifier.
@@ -154,6 +155,11 @@ func (f Finding) Validate() error {
 	}
 	if f.Usage != nil {
 		if err := f.Usage.Validate(); err != nil {
+			return fmt.Errorf("finding: %w", err)
+		}
+	}
+	if f.Validation != nil {
+		if err := f.Validation.Validate(); err != nil {
 			return fmt.Errorf("finding: %w", err)
 		}
 	}
