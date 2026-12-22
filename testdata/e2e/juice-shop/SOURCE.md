@@ -26,10 +26,10 @@ Admin challenge is application code, not a dependency advisory:
 https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html
 
 The offline snapshot detects all 4 of 4 expected package/version/advisory
-pairs (recall 1.0); there are no missing expected entries. The other 155
-findings are outside this selected reference, not proven false positives; 46
+pairs (recall 1.0); there are no missing expected entries. The other 146
+findings are outside this selected reference, not proven false positives; 45
 of them have status `unsupported`. They require individual review. The
-snapshot has 159 findings, 2 coverage gaps, 20 attack paths and ten ATT&CK
+snapshot has 150 findings, 1 coverage gap, 20 attack paths and ten ATT&CK
 tactics with findings. Gaps and the full severity/status breakdown are
 recorded in `metrics.golden.json`.
 
@@ -37,9 +37,10 @@ From the repository root, regenerate the snapshot using a real mirror:
 
     go run ./internal/e2e/gen --db PATH_TO_pim.db
 
-The generator reads the source database in read-only mode. It extracts all OSV
-records for package names in the lockfile and NVD, KEV and EPSS records for
-the CVE IDs in those records. Regeneration can change the measured results;
+Update the source mirror first: one downloaded with v1.1.1 or earlier still
+contains withdrawn advisories. The generator reads the source database in
+read-only mode. It extracts all OSV records for package names
+in the lockfile and NVD, KEV and EPSS records for the CVE IDs in those records. Regeneration can change the measured results;
 review the data and metrics before updating the golden files. To update them,
 run `go test ./internal/e2e/...` with `PIM_E2E_UPDATE=1`. The ordinary test
 runs without a network or an external mirror. To measure a full mirror instead,

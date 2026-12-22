@@ -1,30 +1,25 @@
 {
-  "total": 159,
+  "total": 150,
   "by_severity": {
     "critical": 12,
-    "high": 73,
+    "high": 71,
     "low": 7,
     "medium": 54,
-    "unknown": 13
+    "unknown": 6
   },
   "by_status": {
-    "supported": 113,
-    "unsupported": 46
+    "supported": 105,
+    "unsupported": 45
   },
   "expected": 4,
   "expected_found": 4,
   "recall": 1,
-  "unexpected": 155,
-  "unexpected_unsupported": 46,
-  "gap_count": 2,
+  "unexpected": 146,
+  "unexpected_unsupported": 45,
+  "gap_count": 1,
   "gaps": [
     {
       "component_id": "dependency:npm:jws@0.2.6",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:moment@2.0.0",
       "agent": "attackgraph",
       "reason": "no CWE to map"
     }

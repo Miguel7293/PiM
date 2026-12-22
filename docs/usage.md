@@ -77,6 +77,13 @@ pim mirror update --source kev,epss                  # quick refresh of KEV and 
 A scan of an ecosystem that is not in the mirror reports the gap
 "ecosystem not mirrored" and `pim scan` asks you to run `pim mirror update`.
 
+Advisories that OSV has withdrawn (duplicates, mistakes, retractions) are not
+stored, so they are never reported. **Mirrors downloaded with v1.1.1 or
+earlier** still contain them and do not record which ones they are: after
+upgrading, run `pim mirror update --source osv` once. The old mirror keeps
+working until then, but it can report withdrawn advisories. Saved scans do not
+change; scan again to refresh them.
+
 The web UI can also update the mirrors from **Settings**; in v1.1 its OSV
 update covers only Go and npm, so use `pim mirror update` for the other
 ecosystems.
@@ -280,6 +287,14 @@ pim mirror update --source kev,epss                  # refresco rápido de KEV y
 
 Escanear un ecosistema que no está en el espejo deja el hueco "ecosystem not
 mirrored" y `pim scan` pide ejecutar `pim mirror update`.
+
+Los avisos que OSV ha retirado (duplicados, erróneos, retractados) no se
+guardan, así que nunca se informan. **Los espejos descargados con la v1.1.1 o
+anterior** todavía los contienen y no registran cuáles son: después de
+actualizar PiM, ejecuta una vez `pim mirror update --source osv`. Hasta
+entonces el espejo antiguo sigue funcionando, pero puede informar de avisos
+retirados. Los escaneos guardados no cambian; vuelve a escanear para
+actualizarlos.
 
 La interfaz web también puede actualizar los espejos desde **Ajustes**; en la
 v1.1 su actualización de OSV solo cubre Go y npm, así que usa

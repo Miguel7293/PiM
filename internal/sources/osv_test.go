@@ -167,3 +167,56 @@ func TestEcosystemsList(t *testing.T) {
 		t.Fatalf("Ecosystems = %v", Ecosystems)
 	}
 }
+
+func TestBulkIngestWithdrawn(t *testing.T) {
+	for _, eco := range []string{"npm", "Maven"} {
+		t.Run(eco, func(t *testing.T) {
+			rec := func(id, extra string) string {
+				return fmt.Sprintf(`{"id":%q%s,"affected":[{"package":{"ecosystem":%q,"name":"demo"},"versions":["1.0.0"]}]}`, id, extra, eco)
+			}
+			var body []byte
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write(body) }))
+			defer server.Close()
+			dst, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer dst.Close()
+			client := OSVBulk{BaseURL: server.URL, HTTPClient: server.Client()}
+			check := func(want string) {
+				t.Helper()
+				got, err := dst.Lookup(store.Package{Ecosystem: eco, Name: "demo"}, "1.0.0")
+				if err != nil {
+					t.Fatal(err)
+				}
+				var ids []string
+				for _, v := range got {
+					ids = append(ids, v.ID)
+				}
+				if strings.Join(ids, ",") != want {
+					t.Fatalf("lookup = %v, want %s", ids, want)
+				}
+			}
+			const date = `,"withdrawn":"2023-01-27T21:51:55Z"`
+			body = archiveFixture(t, rec("absent", ""), rec("blank", `,"withdrawn":""`), rec("null", `,"withdrawn":null`), rec("old", date))
+			if err := client.Ingest(context.Background(), dst, eco); err != nil {
+				t.Fatal(err)
+			}
+			check("absent,blank,null")
+			// The next download withdraws an advisory that was in force.
+			body = archiveFixture(t, rec("absent", date), rec("blank", ""))
+			if err := client.Ingest(context.Background(), dst, eco); err != nil {
+				t.Fatal(err)
+			}
+			check("blank")
+			// Like any malformed field, a wrong type keeps the previous snapshot.
+			for _, bad := range []string{"true", "2023", "{}"} {
+				body = archiveFixture(t, rec("new", ""), rec("bad", `,"withdrawn":`+bad))
+				if err := client.Ingest(context.Background(), dst, eco); err == nil {
+					t.Fatalf("withdrawn %s accepted", bad)
+				}
+				check("blank")
+			}
+		})
+	}
+}

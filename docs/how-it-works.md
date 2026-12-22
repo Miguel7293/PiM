@@ -186,12 +186,13 @@ The end-to-end test scans the `package.json` and `package-lock.json` of OWASP
 Juice Shop v20.5.0 against an offline snapshot of the mirror. From
 [`testdata/e2e/juice-shop/metrics.golden.json`](../testdata/e2e/juice-shop/metrics.golden.json):
 
-- 159 findings: 113 supported, 46 unsupported.
-- By severity: 12 critical, 73 high, 54 medium, 7 low, 13 unknown.
-- Recall 1.0 on the reference set (1 of 1: the intentional XSS in
-  `sanitize-html` 1.4.2). The reference set is deliberately small; the other
-  158 findings are not proven true or false positives.
-- 2 coverage gaps ("no CWE to map": `jws`, `moment`), 20 attack paths and 10
+- 150 findings: 105 supported, 45 unsupported.
+- By severity: 12 critical, 71 high, 54 medium, 7 low, 6 unknown.
+- Recall 1.0 on the reference set (4 of 4: the intentional XSS in
+  `sanitize-html` 1.4.2, and known advisories of `lodash` 2.4.2 and
+  `jsonwebtoken` 0.1.0 and 0.4.0). The reference set is deliberately small;
+  the other 146 findings are not proven true or false positives.
+- 1 coverage gap ("no CWE to map": `jws`), 20 attack paths and 10
   ATT&CK tactics with findings.
 
 See [`testdata/e2e/juice-shop/SOURCE.md`](../testdata/e2e/juice-shop/SOURCE.md)
@@ -392,13 +393,14 @@ La prueba de extremo a extremo escanea el `package.json` y el
 offline del espejo. Según
 [`testdata/e2e/juice-shop/metrics.golden.json`](../testdata/e2e/juice-shop/metrics.golden.json):
 
-- 159 hallazgos: 113 con sustento, 46 sin sustento.
-- Por severidad: 12 críticos, 73 altos, 54 medios, 7 bajos, 13 desconocidos.
-- Recall 1,0 sobre el conjunto de referencia (1 de 1: el XSS intencional en
-  `sanitize-html` 1.4.2). El conjunto de referencia es deliberadamente
-  pequeño; los otros 158 hallazgos no están probados como verdaderos ni
+- 150 hallazgos: 105 con sustento, 45 sin sustento.
+- Por severidad: 12 críticos, 71 altos, 54 medios, 7 bajos, 6 desconocidos.
+- Recall 1,0 sobre el conjunto de referencia (4 de 4: el XSS intencional en
+  `sanitize-html` 1.4.2 y avisos conocidos de `lodash` 2.4.2 y de
+  `jsonwebtoken` 0.1.0 y 0.4.0). El conjunto de referencia es deliberadamente
+  pequeño; los otros 146 hallazgos no están probados como verdaderos ni
   falsos positivos.
-- 2 huecos de cobertura ("no CWE to map": `jws`, `moment`), 20 rutas de
+- 1 hueco de cobertura ("no CWE to map": `jws`), 20 rutas de
   ataque y 10 tácticas de ATT&CK con hallazgos.
 
 Consulta [`testdata/e2e/juice-shop/SOURCE.md`](../testdata/e2e/juice-shop/SOURCE.md)

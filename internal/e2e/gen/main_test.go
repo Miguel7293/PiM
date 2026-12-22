@@ -21,6 +21,7 @@ func TestGenerateSelectsPackagesAndCVEs(t *testing.T) {
 	ctx := context.Background()
 	vulns := []store.Vuln{
 		{ID: "GHSA-included", Aliases: []string{"CVE-2020-1234"}, Affected: []store.Affected{{Package: store.Package{Ecosystem: "npm", Name: "@scope/one"}, Versions: []string{"1.0.0"}}}},
+		{ID: "GHSA-withdrawn", Withdrawn: "2023-01-27T21:51:55Z", Affected: []store.Affected{{Package: store.Package{Ecosystem: "npm", Name: "@scope/one"}, Versions: []string{"1.0.0"}}}},
 		{ID: "GHSA-excluded", Aliases: []string{"CVE-2020-5678"}, Affected: []store.Affected{{Package: store.Package{Ecosystem: "npm", Name: "other"}, Versions: []string{"1.0.0"}}}},
 	}
 	if err = s.ReplaceOSV(ctx, "npm", func(add func(store.Vuln) error) error {

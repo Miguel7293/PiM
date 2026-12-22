@@ -5,19 +5,19 @@
   "scope": "offline Juice Shop fixture",
   "started_at": "2026-12-02T00:00:00Z",
   "summary": {
-    "total": 159,
+    "total": 150,
     "by_severity": {
       "critical": 12,
-      "high": 73,
+      "high": 71,
       "low": 7,
       "medium": 54,
       "none": 0,
-      "unknown": 13
+      "unknown": 6
     },
     "by_status": {
       "candidate": 0,
-      "supported": 113,
-      "unsupported": 46
+      "supported": 105,
+      "unsupported": 45
     },
     "kev": 0
   },
@@ -4838,98 +4838,6 @@
           "kind": "version_range",
           "source": "OSV",
           "detail": "SEMVER: introduced 5.15.0; fixed 6.29.1; SEMVER: introduced 7.0.0; fixed 7.30.1; SEMVER: introduced 8.0.0; fixed 8.12.2",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "4009475001a452b48ae9e851ceeddad8",
-      "component_id": "dependency:npm:http-cache-semantics@4.2.0",
-      "ecosystem": "npm",
-      "package": "http-cache-semantics",
-      "version": "4.2.0",
-      "vuln_id": "GHSA-ch52-4w7c-c8xp",
-      "aliases": [
-        "CVE-2026-93748"
-      ],
-      "summary": "Withdrawn Advisory: http-cache-semantics max-stale handling can disclose cross-user cached responses",
-      "severity": "high",
-      "score": {
-        "cvss": 7.5,
-        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-        "epss": 0.00339,
-        "priority": 45.1
-      },
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1005",
-          "name": "Data from Local System"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-204",
-          "name": "Lifting Sensitive Data Embedded in Cache"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-524",
-          "name": "Use of Cache Containing Sensitive Information"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "EPSS",
-          "detail": "probability 0.00339; date 2026-12-01",
-          "location": "https://www.first.org/epss/"
-        },
-        {
-          "kind": "advisory",
-          "source": "NVD",
-          "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-          "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-93748"
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-524",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-ch52-4w7c-c8xp",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "http-cache-semantics@4.2.0, scope=prod,dev, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:sqlite3@5.1.7 -\u003e dependency:npm:node-gyp@8.4.1 -\u003e dependency:npm:make-fetch-happen@9.1.0 -\u003e dependency:npm:http-cache-semantics@4.2.0",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; last_affected 4.2.0",
           "location": ""
         }
       ],
@@ -10399,240 +10307,6 @@
       "agent": "osint"
     },
     {
-      "id": "74d54a4e66b0dec702fead928968ee5f",
-      "component_id": "dependency:npm:jsonwebtoken@0.1.0",
-      "ecosystem": "npm",
-      "package": "jsonwebtoken",
-      "version": "0.1.0",
-      "vuln_id": "GHSA-27h2-hvpr-p74q",
-      "aliases": [
-        "CVE-2022-23529"
-      ],
-      "summary": "jsonwebtoken has insecure input validation in jwt.verify function",
-      "severity": "unknown",
-      "score": {
-        "priority": 30
-      },
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1027",
-          "name": "Obfuscated Files or Information"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1036.001",
-          "name": "Invalid Code Signature"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1539",
-          "name": "Steal Web Session Cookie"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1553.002",
-          "name": "Code Signing"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1574.006",
-          "name": "Dynamic Linker Hijacking"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1574.007",
-          "name": "Path Interception by PATH Environment Variable"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-13",
-          "name": "Subverting Environment Variable Values"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-267",
-          "name": "Leverage Alternate Encoding"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-31",
-          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-473",
-          "name": "Signature Spoof"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-20",
-          "name": "Improper Input Validation"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-20",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-27h2-hvpr-p74q",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "jsonwebtoken@0.1.0, scope=prod, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:express-jwt@0.1.3 -\u003e dependency:npm:jsonwebtoken@0.1.0",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; fixed 9.0.0",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "a5927ab61645eb0b4ba6941f0a779b2b",
-      "component_id": "dependency:npm:jsonwebtoken@0.4.0",
-      "ecosystem": "npm",
-      "package": "jsonwebtoken",
-      "version": "0.4.0",
-      "vuln_id": "GHSA-27h2-hvpr-p74q",
-      "aliases": [
-        "CVE-2022-23529"
-      ],
-      "summary": "jsonwebtoken has insecure input validation in jwt.verify function",
-      "severity": "unknown",
-      "score": {
-        "priority": 30
-      },
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1027",
-          "name": "Obfuscated Files or Information"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1036.001",
-          "name": "Invalid Code Signature"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1539",
-          "name": "Steal Web Session Cookie"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1553.002",
-          "name": "Code Signing"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1574.006",
-          "name": "Dynamic Linker Hijacking"
-        },
-        {
-          "framework": "ATTACK",
-          "id": "T1574.007",
-          "name": "Path Interception by PATH Environment Variable"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-13",
-          "name": "Subverting Environment Variable Values"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-267",
-          "name": "Leverage Alternate Encoding"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-31",
-          "name": "Accessing/Intercepting/Modifying HTTP Cookies"
-        },
-        {
-          "framework": "CAPEC",
-          "id": "CAPEC-473",
-          "name": "Signature Spoof"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-20",
-          "name": "Improper Input Validation"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-20",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-27h2-hvpr-p74q",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "jsonwebtoken@0.4.0, scope=prod",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:jsonwebtoken@0.4.0",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; fixed 9.0.0",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
       "id": "b3bd0b452aa3d32c69349b94ca7f788a",
       "component_id": "dependency:npm:jws@0.2.6",
       "ecosystem": "npm",
@@ -10682,140 +10356,6 @@
           "kind": "version_range",
           "source": "OSV",
           "detail": "SEMVER: introduced 0; fixed 3.0.0",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "b648ab5dda363bb525b15b94e4210ccf",
-      "component_id": "dependency:npm:sprintf-js@1.1.3",
-      "ecosystem": "npm",
-      "package": "sprintf-js",
-      "version": "1.1.3",
-      "vuln_id": "GHSA-hp3w-g68c-fv3c",
-      "aliases": [
-        "CVE-2026-97058"
-      ],
-      "summary": "Withdrawn Advisory: sprintf-js vulnerable to denial of service through unbounded precision specifiers",
-      "severity": "unknown",
-      "score": {
-        "priority": 30
-      },
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-1284",
-          "name": "Improper Validation of Specified Quantity in Input"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-1284",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-hp3w-g68c-fv3c",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "sprintf-js@1.1.3, scope=prod, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:i18n@0.11.1 -\u003e dependency:npm:sprintf-js@1.1.3",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; last_affected 1.1.3",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "cb30bc7d85de214739e098e2321748c2",
-      "component_id": "dependency:npm:sprintf-js@1.0.3",
-      "ecosystem": "npm",
-      "package": "sprintf-js",
-      "version": "1.0.3",
-      "vuln_id": "GHSA-hp3w-g68c-fv3c",
-      "aliases": [
-        "CVE-2026-97058"
-      ],
-      "summary": "Withdrawn Advisory: sprintf-js vulnerable to denial of service through unbounded precision specifiers",
-      "severity": "unknown",
-      "score": {
-        "priority": 30
-      },
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-1284",
-          "name": "Improper Validation of Specified Quantity in Input"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-1284",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-hp3w-g68c-fv3c",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "sprintf-js@1.0.3, scope=prod, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:js-yaml@3.15.0 -\u003e dependency:npm:argparse@1.0.10 -\u003e dependency:npm:sprintf-js@1.0.3",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; last_affected 1.1.3",
           "location": ""
         }
       ],
@@ -11711,181 +11251,6 @@
           "kind": "version_range",
           "source": "OSV",
           "detail": "SEMVER: introduced 3.0.0; fixed 3.15.1; SEMVER: introduced 4.0.0; fixed 4.3.1",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "779684cc807e66ffcb39313c2d418be6",
-      "component_id": "dependency:npm:moment@2.0.0",
-      "ecosystem": "npm",
-      "package": "moment",
-      "version": "2.0.0",
-      "vuln_id": "GHSA-hxf5-mg84-pj4m",
-      "summary": "Moderate severity vulnerability that affects moment",
-      "severity": "unknown",
-      "score": {},
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-hxf5-mg84-pj4m",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "moment@2.0.0, scope=prod, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:express-jwt@0.1.3 -\u003e dependency:npm:jsonwebtoken@0.1.0 -\u003e dependency:npm:moment@2.0.0",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; fixed 2.11.2",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "32e19a301ee7d573c3a569bba0979f85",
-      "component_id": "dependency:npm:ip-address@10.4.0",
-      "ecosystem": "npm",
-      "package": "ip-address",
-      "version": "10.4.0",
-      "vuln_id": "GHSA-p3hm-x653-5rc6",
-      "summary": "Duplicate Advisory: ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process",
-      "severity": "unknown",
-      "score": {},
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-1333",
-          "name": "Inefficient Regular Expression Complexity"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-1333",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-p3hm-x653-5rc6",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "ip-address@10.4.0, scope=prod, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:proxy-agent@8.0.2 -\u003e dependency:npm:socks-proxy-agent@10.1.0 -\u003e dependency:npm:socks@2.8.9 -\u003e dependency:npm:ip-address@10.4.0",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; last_affected 10.7.3",
-          "location": ""
-        }
-      ],
-      "status": "supported",
-      "agent": "osint"
-    },
-    {
-      "id": "7e34cb114d4afc2996cc2b882ea6d007",
-      "component_id": "dependency:npm:uuid@8.3.2",
-      "ecosystem": "npm",
-      "package": "uuid",
-      "version": "8.3.2",
-      "vuln_id": "GHSA-qmq6-f8pr-cx5x",
-      "summary": "Duplicate Advisory: uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
-      "severity": "unknown",
-      "score": {},
-      "techniques": [
-        {
-          "framework": "ATTACK",
-          "id": "T1190",
-          "name": "Exploit Public-Facing Application"
-        },
-        {
-          "framework": "CWE",
-          "id": "CWE-670",
-          "name": "Always-Incorrect Control Flow Implementation"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-670",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-qmq6-f8pr-cx5x",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "uuid@8.3.2, scope=prod, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "produccion: component:npm:juice-shop -\u003e dependency:npm:sequelize@6.37.8 -\u003e dependency:npm:uuid@8.3.2",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; fixed 14.0.0",
           "location": ""
         }
       ],
@@ -12897,83 +12262,6 @@
           "kind": "version_range",
           "source": "OSV",
           "detail": "SEMVER: introduced 2.3.1; fixed 2.4.5; SEMVER: introduced 3.0.0; fixed 3.1.6; SEMVER: introduced 4.0.0; fixed 4.1.3",
-          "location": ""
-        }
-      ],
-      "status": "unsupported",
-      "agent": "osint"
-    },
-    {
-      "id": "9f9997f954611ff1b906a54a123d8969",
-      "component_id": "dependency:npm:picomatch@4.0.5",
-      "ecosystem": "npm",
-      "package": "picomatch",
-      "version": "4.0.5",
-      "vuln_id": "GHSA-fc5q-39xc-vjpf",
-      "aliases": [
-        "CVE-2026-112366"
-      ],
-      "summary": "Withdrawn Advisory: picomatch vulnerable to ReDoS through single-branch repeated extglobs",
-      "severity": "high",
-      "score": {
-        "cvss": 7.5,
-        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-        "epss": 0.00335,
-        "priority": 45.1
-      },
-      "techniques": [
-        {
-          "framework": "CWE",
-          "id": "CWE-1333",
-          "name": "Inefficient Regular Expression Complexity"
-        },
-        {
-          "framework": "OWASP",
-          "id": "A06",
-          "name": "Vulnerable and Outdated Components"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "advisory",
-          "source": "EPSS",
-          "detail": "probability 0.00335; date 2026-12-01",
-          "location": "https://www.first.org/epss/"
-        },
-        {
-          "kind": "advisory",
-          "source": "NVD",
-          "detail": "CVSS 7.5; vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-          "location": "https://nvd.nist.gov/vuln/detail/CVE-2026-112366"
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "CWE segun OSV: CWE-1333",
-          "location": ""
-        },
-        {
-          "kind": "advisory",
-          "source": "OSV",
-          "detail": "GHSA-fc5q-39xc-vjpf",
-          "location": ""
-        },
-        {
-          "kind": "manifest",
-          "source": "lockfile",
-          "detail": "picomatch@4.0.5, scope=dev, indirect=true",
-          "location": ""
-        },
-        {
-          "kind": "reachability",
-          "source": "verifier",
-          "detail": "solo dependencia de desarrollo; no llega a produccion: component:npm:juice-shop -\u003e dependency:npm:neostandard@0.13.0 -\u003e dependency:npm:@stylistic/eslint-plugin@2.11.0 -\u003e dependency:npm:picomatch@4.0.5",
-          "location": ""
-        },
-        {
-          "kind": "version_range",
-          "source": "OSV",
-          "detail": "SEMVER: introduced 0; last_affected 4.0.7",
           "location": ""
         }
       ],
@@ -15887,50 +15175,6 @@
           "to": "state:data",
           "kind": "attack_step",
           "attrs": {
-            "capec": "CAPEC-204",
-            "finding": "4009475001a452b48ae9e851ceeddad8",
-            "tactic": "TA0009",
-            "technique": "T1005"
-          }
-        }
-      ],
-      "priority": 62.1
-    },
-    {
-      "states": [
-        "state:none",
-        "state:foothold",
-        "state:code-exec",
-        "state:data"
-      ],
-      "steps": [
-        {
-          "from": "state:none",
-          "to": "state:foothold",
-          "kind": "attack_step",
-          "attrs": {
-            "basis": "exposed dependency",
-            "finding": "0bc341e5978223d763255641dfb3ba63",
-            "tactic": "TA0001",
-            "technique": "T1190"
-          }
-        },
-        {
-          "from": "state:foothold",
-          "to": "state:code-exec",
-          "kind": "attack_step",
-          "attrs": {
-            "capec": "CAPEC-13",
-            "finding": "d56e19907bc255e13e90a5349c3f2e65",
-            "tactic": "TA0002",
-            "technique": "T1574.006"
-          }
-        },
-        {
-          "from": "state:code-exec",
-          "to": "state:data",
-          "kind": "attack_step",
-          "attrs": {
             "capec": "CAPEC-593",
             "finding": "1edc7f026339ca3bcb76dff9900b4473",
             "tactic": "TA0009",
@@ -16643,6 +15887,50 @@
         }
       ],
       "priority": 62.1
+    },
+    {
+      "states": [
+        "state:none",
+        "state:foothold",
+        "state:code-exec",
+        "state:impact"
+      ],
+      "steps": [
+        {
+          "from": "state:none",
+          "to": "state:foothold",
+          "kind": "attack_step",
+          "attrs": {
+            "basis": "exposed dependency",
+            "finding": "0bc341e5978223d763255641dfb3ba63",
+            "tactic": "TA0001",
+            "technique": "T1190"
+          }
+        },
+        {
+          "from": "state:foothold",
+          "to": "state:code-exec",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-13",
+            "finding": "d56e19907bc255e13e90a5349c3f2e65",
+            "tactic": "TA0002",
+            "technique": "T1574.006"
+          }
+        },
+        {
+          "from": "state:code-exec",
+          "to": "state:impact",
+          "kind": "attack_step",
+          "attrs": {
+            "capec": "CAPEC-125",
+            "finding": "a2b2efef397cfa4b256d69d18426c875",
+            "tactic": "TA0040",
+            "technique": "T1498.001"
+          }
+        }
+      ],
+      "priority": 62.1
     }
   ],
   "coverage": {
@@ -16663,13 +15951,13 @@
         "id": "TA0001",
         "name": "Initial Access",
         "reviewed": true,
-        "findings": 113
+        "findings": 105
       },
       {
         "id": "TA0002",
         "name": "Execution",
         "reviewed": true,
-        "findings": 21
+        "findings": 19
       },
       {
         "id": "TA0003",
@@ -16687,19 +15975,19 @@
         "id": "TA0005",
         "name": "Stealth",
         "reviewed": true,
-        "findings": 35
+        "findings": 33
       },
       {
         "id": "TA0112",
         "name": "Defense Impairment",
         "reviewed": true,
-        "findings": 14
+        "findings": 12
       },
       {
         "id": "TA0006",
         "name": "Credential Access",
         "reviewed": true,
-        "findings": 17
+        "findings": 15
       },
       {
         "id": "TA0007",
@@ -16717,7 +16005,7 @@
         "id": "TA0009",
         "name": "Collection",
         "reviewed": true,
-        "findings": 8
+        "findings": 7
       },
       {
         "id": "TA0011",
@@ -16742,11 +16030,6 @@
   "gaps": [
     {
       "component_id": "dependency:npm:jws@0.2.6",
-      "agent": "attackgraph",
-      "reason": "no CWE to map"
-    },
-    {
-      "component_id": "dependency:npm:moment@2.0.0",
       "agent": "attackgraph",
       "reason": "no CWE to map"
     }

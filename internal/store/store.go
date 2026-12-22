@@ -38,6 +38,9 @@ type Vuln struct {
 	Aliases  []string   `json:"aliases,omitempty"`
 	Summary  string     `json:"summary,omitempty"`
 	Affected []Affected `json:"affected,omitempty"`
+	// Withdrawn is when OSV retracted the advisory; blank means it is in force.
+	// Mirrors downloaded before this field existed need OSV reingestion.
+	Withdrawn string `json:"withdrawn,omitempty"`
 	// Existing mirrors require OSV reingestion to populate this field.
 	DatabaseSpecific DatabaseSpecific `json:"database_specific,omitempty"`
 }
@@ -184,6 +187,8 @@ func asciiLower(s string) string {
 
 // ReplaceOSV consumes one record at a time in a single ecosystem transaction.
 // The producer must return any decoding error so the previous snapshot survives.
+// Withdrawn advisories are neither stored nor counted, and one stored by an
+// earlier update stops matching in every ecosystem, not only in this one.
 // Which ecosystems are mirrored is decided by sources.Ecosystems; the store
 // only rejects names that cannot be an OSV ecosystem.
 func (s *SQLiteStore) ReplaceOSV(ctx context.Context, ecosystem string, produce func(func(Vuln) error) error) error {
@@ -200,6 +205,7 @@ func (s *SQLiteStore) ReplaceOSV(ctx context.Context, ecosystem string, produce 
 	}
 	count := 0
 	seen := map[string]bool{}
+	withdrawn := []string{}
 	err = produce(func(v Vuln) error {
 		if strings.TrimSpace(v.ID) == "" || seen[v.ID] {
 			return fmt.Errorf("invalid or duplicate vulnerability ID %q", v.ID)
@@ -208,6 +214,15 @@ func (s *SQLiteStore) ReplaceOSV(ctx context.Context, ecosystem string, produce 
 		payload, err := json.Marshal(v)
 		if err != nil {
 			return fmt.Errorf("encode vulnerability: %w", err)
+		}
+		if strings.TrimSpace(v.Withdrawn) != "" {
+			// Mark an older row instead of deleting it: the foreign key has no
+			// index on vuln_id, so each delete would scan affected_packages.
+			if _, err = tx.ExecContext(ctx, `UPDATE vulns SET payload=? WHERE source='OSV' AND id=?`, string(payload), v.ID); err != nil {
+				return fmt.Errorf("mark withdrawn vulnerability: %w", err)
+			}
+			withdrawn = append(withdrawn, v.ID)
+			return nil
 		}
 		if _, err = tx.ExecContext(ctx, `INSERT INTO vulns(source,id,payload) VALUES('OSV',?,?) ON CONFLICT(source,id) DO UPDATE SET payload=excluded.payload`, v.ID, string(payload)); err != nil {
 			return fmt.Errorf("store vulnerability: %w", err)
@@ -230,6 +245,15 @@ func (s *SQLiteStore) ReplaceOSV(ctx context.Context, ecosystem string, produce 
 	})
 	if err != nil {
 		return fmt.Errorf("replace OSV ecosystem: %w", err)
+	}
+	if len(withdrawn) > 0 {
+		ids, err := json.Marshal(withdrawn)
+		if err != nil {
+			return fmt.Errorf("encode withdrawn IDs: %w", err)
+		}
+		if _, err = tx.ExecContext(ctx, `DELETE FROM affected_packages WHERE source='OSV' AND vuln_id IN (SELECT value FROM json_each(?))`, string(ids)); err != nil {
+			return fmt.Errorf("remove withdrawn vulnerabilities: %w", err)
+		}
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO mirror_runs(source,ecosystem,fetched_at,vuln_count) VALUES('OSV',?,?,?)`, ecosystem, time.Now().UTC().Format(time.RFC3339Nano), count); err != nil {
 		return fmt.Errorf("record mirror run: %w", err)

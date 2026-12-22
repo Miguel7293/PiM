@@ -122,3 +122,85 @@ func TestDefaultPath(t *testing.T) {
 	}
 	s.Close()
 }
+
+func TestReplaceOSVSkipsWithdrawn(t *testing.T) {
+	for _, eco := range []string{"Go", "npm", "PyPI", "Packagist"} {
+		t.Run(eco, func(t *testing.T) {
+			s, err := Open(filepath.Join(t.TempDir(), "mirror.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			check := func(want ...string) {
+				t.Helper()
+				got, err := s.Lookup(Package{eco, "demo"}, "1.0.0")
+				if err != nil || len(got) != len(want) {
+					t.Fatalf("lookup: %v %v, want %v", got, err, want)
+				}
+				for i, id := range want {
+					if got[i].ID != id {
+						t.Fatalf("lookup: %v, want %v", got, want)
+					}
+				}
+				var count int
+				if err := s.db.QueryRow(`SELECT vuln_count FROM mirror_runs WHERE ecosystem=? ORDER BY rowid DESC LIMIT 1`, eco).Scan(&count); err != nil || count != len(want) {
+					t.Fatalf("recorded count: %d %v, want %d", count, err, len(want))
+				}
+			}
+			active, retracted := fixture("a", eco), fixture("b", eco)
+			retracted.Withdrawn = "2023-01-27T21:51:55Z"
+			if err := replace(s, eco, active, retracted); err != nil {
+				t.Fatal(err)
+			}
+			check("a")
+			if err := replace(s, eco, active, fixture("b", eco)); err != nil {
+				t.Fatal(err)
+			}
+			check("a", "b")
+			if err := replace(s, eco, active, retracted); err != nil {
+				t.Fatal(err)
+			}
+			check("a")
+			var stale int
+			if err := s.db.QueryRow(`SELECT count(*) FROM vulns WHERE id='b' AND payload NOT LIKE '%"withdrawn":"2023%'`).Scan(&stale); err != nil || stale != 0 {
+				t.Fatalf("stale payload kept: %d %v", stale, err)
+			}
+			// OSV can reinstate an advisory.
+			if err := replace(s, eco, active, fixture("b", eco)); err != nil {
+				t.Fatal(err)
+			}
+			check("a", "b")
+		})
+	}
+}
+
+func TestWithdrawnLeavesEveryEcosystem(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "mirror.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for _, eco := range []string{"Go", "npm"} {
+		if err := replace(s, eco, fixture("shared", eco), fixture("only-"+eco, eco)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	retracted := fixture("shared", "Go")
+	retracted.Withdrawn = "2023-01-27T21:51:55Z"
+	// A failed update must not apply the withdrawal.
+	if err := replace(s, "Go", retracted, Vuln{}); err == nil {
+		t.Fatal("expected rollback")
+	}
+	if got, err := s.Lookup(Package{"npm", "demo"}, "1.0.0"); err != nil || len(got) != 2 {
+		t.Fatalf("rollback lost data: %v %v", got, err)
+	}
+	if err := replace(s, "Go", retracted, fixture("only-Go", "Go")); err != nil {
+		t.Fatal(err)
+	}
+	for _, eco := range []string{"Go", "npm"} {
+		got, err := s.Lookup(Package{eco, "demo"}, "1.0.0")
+		if err != nil || len(got) != 1 || got[0].ID != "only-"+eco {
+			t.Fatalf("%s: %v %v", eco, got, err)
+		}
+	}
+}
