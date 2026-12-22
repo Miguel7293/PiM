@@ -25,7 +25,24 @@ const (
 	helperVar = "PIM_POM_TEST_HELPER"
 	juiceShop = "bkimminich/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09"
 	testLabel = "pim.pom.test"
+
+	dockerVar   = "PIM_POM_DOCKER_TEST"
+	requiredVar = "PIM_POM_DOCKER_REQUIRED"
+	// pimImageVar holds the ID of an image built from the Dockerfile of PiM.
+	pimImageVar = "PIM_POM_DOCKER_PIM_IMAGE"
 )
+
+func dockerRequired() bool { return os.Getenv(requiredVar) == "1" }
+
+// unavailable skips the test, or fails it where the Docker tests are mandatory:
+// there, a skipped test would look like a proof of the isolation.
+func unavailable(t *testing.T, format string, args ...any) {
+	t.Helper()
+	if dockerRequired() {
+		t.Fatalf(format, args...)
+	}
+	t.Skipf(format, args...)
+}
 
 type realDocker struct {
 	*Engine
@@ -35,11 +52,11 @@ type realDocker struct {
 
 func openReal(t *testing.T) realDocker {
 	t.Helper()
-	if os.Getenv("PIM_POM_DOCKER_TEST") != "1" {
-		t.Skip("set PIM_POM_DOCKER_TEST=1 to use the Docker engine of this computer")
+	if os.Getenv(dockerVar) != "1" {
+		unavailable(t, "set %s=1 to use the Docker engine of this computer", dockerVar)
 	}
 	if _, err := exec.LookPath("docker"); err != nil {
-		t.Skip("docker is not in the PATH")
+		unavailable(t, "docker is not in the PATH")
 	}
 	dir := t.TempDir()
 	e, err := Open(t.Context(), dir)
@@ -149,7 +166,9 @@ func (d realDocker) prepared(t *testing.T, s Spec) *Run {
 	if s.Copy.id == "" {
 		s.Copy = d.copy
 	}
-	s.Client = d.client
+	if s.Client.id == "" {
+		s.Client = d.client
+	}
 	if err := r.Prepare(s); err != nil {
 		t.Fatal(err)
 	}
@@ -170,6 +189,27 @@ func parseReport(t *testing.T, raw []byte) probeReport {
 		t.Fatalf("read report: %v", err)
 	}
 	return r
+}
+
+func TestDockerRequired(t *testing.T) {
+	for _, c := range []struct {
+		name, docker, required, output string
+		fails                          bool
+	}{
+		{"optional and not requested", "", "", "--- SKIP", false},
+		{"optional without docker", "1", "", "--- SKIP", false},
+		{"required but not requested", "", "1", "--- FAIL", true},
+		{"required without docker", "1", "1", "docker is not in the PATH", true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			cmd := exec.Command(os.Args[0], "-test.run=^TestDockerJuiceShop$", "-test.v")
+			cmd.Env = append(os.Environ(), "PATH=", dockerVar+"="+c.docker, requiredVar+"="+c.required)
+			out, err := cmd.CombinedOutput()
+			if (err != nil) != c.fails || !strings.Contains(string(out), c.output) {
+				t.Errorf("err = %v, want failure %t with %q:\n%s", err, c.fails, c.output, out)
+			}
+		})
+	}
 }
 
 func TestDockerIsolation(t *testing.T) {
@@ -226,6 +266,9 @@ func TestDockerIsolation(t *testing.T) {
 			if r.Process[key] != want {
 				t.Errorf("%s: %s = %q, want %q", who, key, r.Process[key], want)
 			}
+		}
+		if len(r.Limits) == 0 && dockerRequired() {
+			t.Errorf("%s: its limits could not be read", who)
 		}
 		for key, want := range map[string]string{
 			"memory.max": memory, "memory.swap.max": "0", "pids.max": "128", "cpu.max": "100000 100000",
@@ -323,6 +366,7 @@ func TestDockerRejectsWeakContainers(t *testing.T) {
 		{"--privileged"},
 		{"--security-opt", "seccomp=unconfined"},
 		{"--security-opt", "systempaths=unconfined"},
+		{"--security-opt", "apparmor=unconfined"},
 		{"--env", "EXTRA=1"},
 		{"--tmpfs", "/scratch"},
 		{"--volume", "/scratch"},
@@ -521,7 +565,7 @@ func TestDockerJuiceShop(t *testing.T) {
 	d := openReal(t)
 	app, err := d.Image(t.Context(), juiceShop)
 	if err != nil {
-		t.Skipf("Juice Shop is not available: %v", err)
+		unavailable(t, "Juice Shop is not available: %v", err)
 	}
 	r := d.prepared(t, Spec{Copy: app, ClientArgs: []string{"get", "http://127.0.0.1:3000/"}})
 	for path, want := range map[string]string{
@@ -544,5 +588,41 @@ func TestDockerJuiceShop(t *testing.T) {
 	}
 	if !strings.Contains(string(out), "OWASP Juice Shop") {
 		t.Errorf("unexpected answer of %d bytes", len(out))
+	}
+}
+
+// The official image runs nothing here: it has no client subcommand yet.
+func TestDockerOfficialClient(t *testing.T) {
+	d := openReal(t)
+	id := os.Getenv(pimImageVar)
+	if id == "" {
+		unavailable(t, "set %s to the ID of an image built from the Dockerfile", pimImageVar)
+	}
+	client, err := d.Image(t.Context(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := client.config.Volumes[clientVolume]; !ok || len(client.config.Volumes) != 1 {
+		t.Fatalf("the image declares the volumes %v, want only %s", client.config.Volumes, clientVolume)
+	}
+	r := d.prepared(t, Spec{Client: client})
+	volume := d.must(t, "inspect", "--type", "container", "--format", "{{range .Mounts}}{{.Name}}{{end}}", r.clientID)
+	if !anonymousVolume.MatchString(volume) {
+		t.Fatalf("the client has the volume %q, want one anonymous volume", volume)
+	}
+	present := func() bool {
+		return slices.Contains(strings.Fields(d.must(t, "volume", "ls", "--quiet")), volume)
+	}
+	if !present() {
+		t.Error("the volume of the client is not listed")
+	}
+	if err := r.Stop(); err != nil {
+		t.Fatal(err)
+	}
+	if left, err := d.owned(t.Context(), r.id); err != nil || len(left) != 0 {
+		t.Errorf("left %v, %v", left, err)
+	}
+	if present() {
+		t.Error("the volume of the client is still present")
 	}
 }

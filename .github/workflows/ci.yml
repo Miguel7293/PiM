@@ -162,3 +162,53 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs pim || true
+
+  pom-sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # The same digest as internal/pom/sandbox/docker_test.go. If they differ,
+      # the image is missing and the tests fail.
+      JUICE_SHOP: bkimminich/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Describe the engine
+        run: |
+          docker version
+          docker info --format 'storage {{.Driver}}, cgroup {{.CgroupDriver}} v{{.CgroupVersion}}, security {{.SecurityOptions}}'
+      - name: Pull Juice Shop
+        run: docker pull "$JUICE_SHOP"
+      - name: Build the PiM image
+        run: |
+          docker build --build-arg VERSION=ci --build-arg COMMIT="$GITHUB_SHA" -t pim:pom .
+          id=$(docker image inspect --format '{{.Id}}' pim:pom)
+          echo "PIM_POM_DOCKER_PIM_IMAGE=$id" >> "$GITHUB_ENV"
+      - name: Test the isolation
+        env:
+          PIM_POM_DOCKER_TEST: "1"
+          # A skipped test is a failure here.
+          PIM_POM_DOCKER_REQUIRED: "1"
+        run: go test -count=1 -v ./internal/pom/sandbox
+      - name: Check that nothing is left
+        if: always()
+        run: |
+          left=""
+          for label in pim.pom.run pim.pom.role pim.pom.test; do
+            left+=$(docker ps --all --quiet --filter "label=$label")
+            left+=$(docker volume ls --quiet --filter "label=$label")
+          done
+          # The volumes of PoM are anonymous and Docker gives them only its own
+          # label. Nothing else in this job creates one.
+          left+=$(docker volume ls --quiet --filter label=com.docker.volume.anonymous)
+          if [ -n "$left" ]; then
+            echo "::error::the PoM tests left containers or volumes"
+            docker ps --all
+            docker volume ls
+            exit 1
+          fi
