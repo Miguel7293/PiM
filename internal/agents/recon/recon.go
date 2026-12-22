@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 
 	"github.com/Miguel7293/PiM/internal/graph"
+	"github.com/Miguel7293/PiM/internal/safeopen"
 )
 
 var ErrNoManifest = errors.New("no recognized manifest")
@@ -149,7 +150,7 @@ func readRootFile(root *os.Root, name string, limit int64, rejectOversize bool) 
 	if !info.Mode().IsRegular() {
 		return nil, errors.New("manifest must be a regular file (symlinks are not allowed)")
 	}
-	f, err := openRootFile(root, name)
+	f, err := safeopen.Open(root, name)
 	if err != nil {
 		return nil, err
 	}

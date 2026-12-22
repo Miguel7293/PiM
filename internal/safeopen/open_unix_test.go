@@ -1,6 +1,6 @@
 //go:build unix
 
-package recon
+package safeopen
 
 import (
 	"os"
@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestOpenRootFileDoesNotBlockOnFIFO(t *testing.T) {
+func TestOpenDoesNotBlockOnFIFO(t *testing.T) {
 	dir := t.TempDir()
 	if err := syscall.Mkfifo(filepath.Join(dir, "fifo"), 0600); err != nil {
 		t.Fatal(err)
@@ -19,7 +19,7 @@ func TestOpenRootFileDoesNotBlockOnFIFO(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	f, err := openRootFile(root, "fifo")
+	f, err := Open(root, "fifo")
 	if err != nil {
 		t.Fatal(err)
 	}
