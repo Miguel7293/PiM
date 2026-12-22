@@ -54,7 +54,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  licenses\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en] [--no-source]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  licenses\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en] [--no-source]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  pom <enable|disable|authorize|revoke|status|log>  (permisos; PoM aun no ejecuta nada)\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -87,6 +87,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return mirror(ctx, args[2:], stdout, stderr)
 	case "secrets":
 		return secretsCommand(args[1:], os.Stdin, stdout, stderr)
+	case "pom":
+		return pomCommand(ctx, args[1:], os.Stdin, stdout, stderr, atTerminal(os.Stdin, stdout))
 	case "scan":
 		return scan(ctx, args[1:], stdout, stderr)
 	case "serve":
