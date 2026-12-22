@@ -20,7 +20,7 @@ import (
 	"github.com/Miguel7293/PiM/internal/store"
 )
 
-const pomUsage = `Uso: pim pom <subcomando>   (PoM aun no ejecuta nada: solo gestiona permisos y su registro)
+const pomUsage = `Uso: pim pom <subcomando>   (el catalogo de comprobaciones esta vacio: "run" aun no tiene ninguna que ejecutar)
   enable RUTA [--lang es|en] [--by NOMBRE] [--db PATH]
       muestra el texto de autorizacion y pide escribir el nombre del proyecto;
       necesita una terminal interactiva
@@ -32,6 +32,15 @@ const pomUsage = `Uso: pim pom <subcomando>   (PoM aun no ejecuta nada: solo ges
   status RUTA [--db PATH]
   log [RUTA] [--db PATH]
       muestra el registro y verifica su cadena
+  run RUTA --image sha256:ID --finding ID --route /CAMINO --manifest /RUTA/node_modules/PAQUETE/package.json
+      [--port N] [--client-image sha256:ID] [--db PATH]
+      comprueba un hallazgo autorizado en una copia desechable y aislada, con Docker;
+      --image es el ID local de la imagen y debe ser el mismo que se autorizo:
+        docker image inspect --format "{{.Id}}" NOMBRE
+      --manifest es la ruta dentro de la imagen; --port, si la imagen no declara un solo puerto TCP
+      --client-image es el ID local de una imagen de PiM; por defecto, la oficial de esta version
+  stop [EJECUCION] [--db PATH]
+      detiene una ejecucion, o todas, y elimina sus contenedores
 El proyecto debe tener un escaneo guardado, hecho desde "pim serve".`
 
 var pomReasons = map[authz.Reason]string{
@@ -53,7 +62,14 @@ var pomReasons = map[authz.Reason]string{
 	authz.NotEnabled:           "PoM no esta activado en este proyecto",
 	authz.ClockBehind:          "el reloj del equipo esta atrasado respecto al registro",
 	authz.LogBroken:            "el registro esta roto y todo queda denegado; revisalo con \"pim pom log\"",
+	authz.InvalidRun:           "identificador de ejecucion no valido",
+	authz.InvalidResult:        "resultado no valido",
 	authz.InternalError:        "error interno",
+	authz.NotAuthorized:        "el proyecto no tiene ninguna autorizacion vigente",
+	authz.ImageMismatch:        "ninguna autorizacion es para esta imagen; se compara el ID local, que puede no ser el digest del registro. Para verlo: docker image inspect --format \"{{.Id}}\" NOMBRE",
+	authz.FindingMismatch:      "ninguna autorizacion de esta imagen incluye el hallazgo",
+	authz.RouteMismatch:        "ninguna autorizacion de este hallazgo es para esta ruta",
+	authz.Expired:              "la autorizacion caduco",
 }
 
 func pomError(err error) error {
@@ -84,7 +100,7 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		return err
 	}
 	// How many arguments each subcommand takes, at least and at most.
-	limits, ok := map[string][2]int{"enable": {1, 1}, "disable": {1, 1}, "authorize": {1, 1}, "revoke": {2, 2}, "status": {1, 1}, "log": {0, 1}}[command]
+	limits, ok := map[string][2]int{"enable": {1, 1}, "disable": {1, 1}, "authorize": {1, 1}, "revoke": {2, 2}, "status": {1, 1}, "log": {0, 1}, "run": {1, 1}, "stop": {0, 1}}[command]
 	if !ok {
 		fmt.Fprintln(stderr, pomUsage)
 		return fmt.Errorf("%w: subcomando pom desconocido", errUsage)
@@ -94,12 +110,15 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	db := f.String("db", "", "ruta de la base")
 	var by, lang, image, finding, route string
 	var ttl time.Duration
-	if command != "status" && command != "log" {
+	var running pomRunFlags
+	if command != "status" && command != "log" && command != "run" && command != "stop" {
 		f.StringVar(&by, "by", "", "quien autoriza")
 	}
 	switch command {
 	case "enable":
 		f.StringVar(&lang, "lang", "es", "idioma del texto: es o en")
+	case "run":
+		running.define(f)
 	case "authorize":
 		f.StringVar(&image, "image", "", "digest de la imagen")
 		f.StringVar(&finding, "finding", "", "ID de los hallazgos")
@@ -127,9 +146,9 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		}
 	}
 	projectID := ""
-	if len(positional) > 0 {
+	if len(positional) > 0 && command != "stop" {
 		var err error
-		if projectID, err = pomProjectID(positional[0], command == "enable" || command == "authorize"); err != nil {
+		if projectID, err = pomProjectID(positional[0], command == "enable" || command == "authorize" || command == "run"); err != nil {
 			return err
 		}
 	}
@@ -162,7 +181,7 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 			return pomError(denied)
 		}
 		pomPrintAuthorization(stdout, g, g.IssuedAt)
-		_, err = fmt.Fprintln(stdout, "Autorizacion guardada. PoM aun no ejecuta nada.")
+		_, err = fmt.Fprintln(stdout, "Autorizacion guardada. No se ha ejecutado nada.")
 	case "revoke":
 		if err := a.Revoke(ctx, projectID, by, positional[1]); err != nil {
 			return pomError(err)
@@ -170,6 +189,10 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		_, err = fmt.Fprintln(stdout, "Autorizacion anulada.")
 	case "status":
 		return pomStatus(ctx, a, projectID, stdout)
+	case "run":
+		return pomRun(ctx, s, projectID, by, running, stdout)
+	case "stop":
+		return pomStop(ctx, s, by, strings.Join(positional, ""), stdout)
 	case "log":
 		return pomLog(ctx, a, projectID, stdout)
 	}
@@ -217,7 +240,7 @@ func pomEnable(ctx context.Context, s *store.SQLiteStore, a *authz.Authorizer, p
 	if err := a.Enable(ctx, projectID, by, typed, lang); err != nil {
 		return pomError(err)
 	}
-	_, err = fmt.Fprintln(stdout, "PoM activado en este proyecto. PoM aun no ejecuta nada.")
+	_, err = fmt.Fprintln(stdout, "PoM activado en este proyecto. No se ha ejecutado nada.")
 	return err
 }
 
@@ -268,7 +291,7 @@ func pomStatus(ctx context.Context, a *authz.Authorizer, projectID string, stdou
 	if status.Enabled {
 		enabled = "activado"
 	}
-	fmt.Fprintf(stdout, "PoM: %s (aun no ejecuta nada)\n", enabled)
+	fmt.Fprintf(stdout, "PoM: %s\n", enabled)
 	if status.ClockBehind {
 		fmt.Fprintf(stdout, "AVISO: %s; todo queda denegado\n", pomReasons[authz.ClockBehind])
 	}

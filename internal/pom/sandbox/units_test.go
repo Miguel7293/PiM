@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -165,6 +166,22 @@ func TestLimitClient(t *testing.T) {
 	var status *exec.ExitError
 	if err := cmd.Run(); !errors.As(err, &status) || status.ExitCode() != deadlineExit {
 		t.Errorf("err = %v, want exit code %d", err, deadlineExit)
+	}
+}
+
+func TestTCPPorts(t *testing.T) {
+	ports := func(declared ...string) []int {
+		i := Image{config: imageConfig{ExposedPorts: map[string]struct{}{}}}
+		for _, d := range declared {
+			i.config.ExposedPorts[d] = struct{}{}
+		}
+		return i.TCPPorts()
+	}
+	if got := ports("8080/tcp", "53/udp", "3000", "0/tcp", "70000/tcp", "x/tcp", "3000/tcp"); !slices.Equal(got, []int{3000, 8080}) {
+		t.Errorf("ports = %v", got)
+	}
+	if got := ports(); len(got) != 0 {
+		t.Errorf("ports = %v, want none", got)
 	}
 }
 

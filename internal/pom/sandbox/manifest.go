@@ -16,6 +16,9 @@ const maxManifest = 1 << 20
 
 var versionText = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z.+-]{0,127}$`)
 
+// CheckManifestPath rejects what InstalledVersion would not accept as a path.
+func CheckManifestPath(p string) error { return checkManifestPath(p) }
+
 func checkManifestPath(p string) error {
 	if !path.IsAbs(p) || path.Clean(p) != p || path.Base(p) != "package.json" ||
 		strings.Contains(p, `\`) || strings.ContainsFunc(p, unicode.IsControl) {

@@ -30,6 +30,10 @@ const (
 	requiredVar = "PIM_POM_DOCKER_REQUIRED"
 	// pimImageVar holds the ID of an image built from the Dockerfile of PiM.
 	pimImageVar = "PIM_POM_DOCKER_PIM_IMAGE"
+
+	// lockAddress keeps these tests and the ones of the runner from using the
+	// engine at the same time. It is the same in both packages.
+	lockAddress = "127.0.0.1:47098"
 )
 
 func dockerRequired() bool { return os.Getenv(requiredVar) == "1" }
@@ -57,6 +61,16 @@ func openReal(t *testing.T) realDocker {
 	}
 	if _, err := exec.LookPath("docker"); err != nil {
 		unavailable(t, "docker is not in the PATH")
+	}
+	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(200 * time.Millisecond) {
+		l, err := net.Listen("tcp", lockAddress)
+		if err == nil {
+			t.Cleanup(func() { l.Close() })
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("other Docker tests did not finish: %v", err)
+		}
 	}
 	dir := t.TempDir()
 	e, err := Open(t.Context(), dir)
@@ -573,7 +587,7 @@ func TestDockerJuiceShop(t *testing.T) {
 	}
 }
 
-// The official image runs nothing here: it has no client subcommand yet.
+// The official image runs nothing here: the tests of the runner execute it.
 func TestDockerOfficialClient(t *testing.T) {
 	d := openReal(t)
 	id := os.Getenv(pimImageVar)

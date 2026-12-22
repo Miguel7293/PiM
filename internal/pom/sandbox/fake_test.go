@@ -270,6 +270,10 @@ func (e fakeEngine) act(command, id string, c fakeContainer, args []string) erro
 	case "info":
 		fmt.Println(e.script.Info)
 	case "image":
+		if id == officialImage+"1.2.3" {
+			fmt.Println(clientImage)
+			return nil
+		}
 		role := map[string]string{copyImage: roleCopy, clientImage: roleClient}[id]
 		if role == "" {
 			return errors.New("Error response from daemon: No such image")

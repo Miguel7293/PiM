@@ -175,14 +175,15 @@ func TestPomCommands(t *testing.T) {
 func TestPomUsage(t *testing.T) {
 	t.Setenv("PIM_DATA_DIR", t.TempDir())
 	var out bytes.Buffer
-	if err := run(context.Background(), []string{"help"}, &out, io.Discard); err != nil || !strings.Contains(out.String(), "PoM aun no ejecuta nada") {
+	if err := run(context.Background(), []string{"help"}, &out, io.Discard); err != nil || !strings.Contains(out.String(), "catalogo de comprobaciones esta vacio") || strings.Contains(out.String(), "aun no ejecuta nada") {
 		t.Fatalf("help: %v %s", err, out.String())
 	}
 	out.Reset()
-	if err := run(context.Background(), []string{"pom", "help"}, &out, io.Discard); err != nil || !strings.Contains(out.String(), "PoM aun no ejecuta nada") {
+	if err := run(context.Background(), []string{"pom", "help"}, &out, io.Discard); err != nil || !strings.Contains(out.String(), "catalogo de comprobaciones esta vacio") || strings.Contains(out.String(), "aun no ejecuta nada") {
 		t.Fatalf("pom help: %v %s", err, out.String())
 	}
-	for _, args := range [][]string{{}, {"run"}, {"enable"}, {"enable", "a", "b"}, {"enable", "a", "--yes"}, {"enable", "a", "--lang", "fr"}, {"revoke", "a"}, {"status", "a", "--by", "x"}, {"authorize", "a", "--url", "http://x"}} {
+	for _, args := range [][]string{{}, {"run"}, {"enable"}, {"enable", "a", "b"}, {"enable", "a", "--yes"}, {"enable", "a", "--lang", "fr"}, {"revoke", "a"}, {"status", "a", "--by", "x"}, {"authorize", "a", "--url", "http://x"},
+		{"run", "a", "--url", "http://x"}, {"run", "a", "--catalog", "x.json"}, {"run", "a", "--by", "x"}, {"stop", "a", "b"}} {
 		if err := pomCommand(context.Background(), args, strings.NewReader(""), io.Discard, io.Discard, true); !errors.Is(err, errUsage) {
 			t.Errorf("%v: %v", args, err)
 		}

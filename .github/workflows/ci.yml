@@ -189,12 +189,12 @@ jobs:
           docker build --build-arg VERSION=ci --build-arg COMMIT="$GITHUB_SHA" -t pim:pom .
           id=$(docker image inspect --format '{{.Id}}' pim:pom)
           echo "PIM_POM_DOCKER_PIM_IMAGE=$id" >> "$GITHUB_ENV"
-      - name: Test the isolation
+      - name: Test the isolation and the whole run
         env:
           PIM_POM_DOCKER_TEST: "1"
           # A skipped test is a failure here.
           PIM_POM_DOCKER_REQUIRED: "1"
-        run: go test -count=1 -v ./internal/pom/sandbox
+        run: go test -count=1 -v ./internal/pom/...
       - name: Check that nothing is left
         if: always()
         run: |
@@ -202,13 +202,15 @@ jobs:
           for label in pim.pom.run pim.pom.role pim.pom.test; do
             left+=$(docker ps --all --quiet --filter "label=$label")
             left+=$(docker volume ls --quiet --filter "label=$label")
+            left+=$(docker image ls --all --quiet --filter "label=$label")
           done
           # The volumes of PoM are anonymous and Docker gives them only its own
           # label. Nothing else in this job creates one.
           left+=$(docker volume ls --quiet --filter label=com.docker.volume.anonymous)
           if [ -n "$left" ]; then
-            echo "::error::the PoM tests left containers or volumes"
+            echo "::error::the PoM tests left containers, volumes or images"
             docker ps --all
+            docker image ls --all
             docker volume ls
             exit 1
           fi

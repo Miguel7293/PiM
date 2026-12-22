@@ -314,6 +314,22 @@ func (f fake) dead(endpoint string) string {
 	return id
 }
 
+func TestOfficialImage(t *testing.T) {
+	t.Parallel()
+	f := newFake(t, script{})
+	if image, err := f.OfficialImage(t.Context(), "1.2.3"); err != nil || image.ID() != clientImage {
+		t.Errorf("image = %q, %v", image.ID(), err)
+	}
+	for _, version := range []string{"", "9.9.9", "latest@x", "1.2.3+dirty", "--help"} {
+		if _, err := f.OfficialImage(t.Context(), version); err == nil {
+			t.Errorf("%q was accepted", version)
+		}
+	}
+	if slices.Contains(f.commands(), "pull") {
+		t.Error("an image was downloaded")
+	}
+}
+
 func TestCleanStale(t *testing.T) {
 	t.Parallel()
 	f := newFake(t, script{})
@@ -419,8 +435,14 @@ func TestStopRun(t *testing.T) {
 	}
 
 	early := f.run()
+	if ids, err := f.Runs(); err != nil || !slices.Equal(ids, []string{early.ID()}) || early.Err() != nil {
+		t.Errorf("runs = %v, %v, reason %v", ids, err, early.Err())
+	}
 	if err := f.StopRun(t.Context(), early.ID()); err != nil {
 		t.Fatal(err)
+	}
+	if !errors.Is(early.Err(), ErrStopped) {
+		t.Errorf("reason = %v, want ErrStopped", early.Err())
 	}
 	if err := early.Prepare(f.spec()); !errors.Is(err, ErrStopped) {
 		t.Errorf("err = %v, want ErrStopped", err)

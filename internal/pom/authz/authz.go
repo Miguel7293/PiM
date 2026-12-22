@@ -1,5 +1,5 @@
 // Package authz holds the permissions PoM requires before running anything,
-// and the log of what was enabled, authorized and refused. It runs nothing
+// and the log of what was enabled, authorized, refused and run. It runs nothing
 // itself: no containers and no network requests.
 //
 // The log is the only source of truth: permissions are derived from it each
@@ -45,6 +45,11 @@ const (
 	EventAuthorized Event = "authorized"
 	EventRevoked    Event = "revoked"
 	EventRejected   Event = "rejected"
+	// EventStarted is written before anything of a run is executed.
+	EventStarted Event = "started"
+	// EventStopped is a run that was stopped without a result.
+	EventStopped Event = "stopped"
+	EventResult  Event = "result"
 )
 
 // Action is what was being attempted when something was refused.
@@ -56,6 +61,9 @@ const (
 	ActionAuthorize Action = "authorize"
 	ActionRevoke    Action = "revoke"
 	ActionCheck     Action = "check"
+	ActionStart     Action = "start"
+	ActionStop      Action = "stop"
+	ActionResult    Action = "result"
 )
 
 // Reason is a stable code for a refusal.
@@ -85,6 +93,8 @@ const (
 	Expired              Reason = "expired"
 	ClockBehind          Reason = "clock_behind_log"
 	LogBroken            Reason = "log_broken"
+	InvalidRun           Reason = "invalid_run"
+	InvalidResult        Reason = "invalid_result"
 	InternalError        Reason = "internal_error"
 )
 
@@ -224,7 +234,7 @@ func (a *Authorizer) run(ctx context.Context, t attempt, early *DeniedError, dec
 			switch {
 			case err != nil:
 				denied = &DeniedError{Reason: LogBroken, Err: err}
-			case now.Before(s.last) && t.action != ActionDisable && t.action != ActionRevoke:
+			case now.Before(s.last) && !t.action.always():
 				denied = &DeniedError{Reason: ClockBehind}
 			default:
 				var reason Reason
@@ -256,6 +266,12 @@ func (a *Authorizer) run(ctx context.Context, t attempt, early *DeniedError, dec
 		return &DeniedError{Reason: InternalError, Err: err}
 	}
 	return nil
+}
+
+// always reports whether the action is accepted with a slow clock: withdrawing a
+// permission, or writing down what has already happened.
+func (a Action) always() bool {
+	return a == ActionDisable || a == ActionRevoke || a == ActionStop || a == ActionResult
 }
 
 func (t attempt) validate() *DeniedError {
@@ -436,25 +452,29 @@ type CheckRequest struct {
 	Route       string
 }
 
-// Check is the only gate before running anything. It returns the authorization
-// that covers exactly the project, image, finding and route of r, and an error
-// wrapping ErrDenied in any other case, including every doubt or failure.
-// Refusals are logged. The answer holds only for the moment it is given.
-func (a *Authorizer) Check(ctx context.Context, r CheckRequest) (Authorization, error) {
-	t := attempt{action: ActionCheck, project: r.ProjectID, request: r}
-	var early *DeniedError
+func (r CheckRequest) validate() *DeniedError {
 	switch {
 	case !validProjectID(r.ProjectID):
-		early = &DeniedError{Reason: InvalidProject}
+		return &DeniedError{Reason: InvalidProject}
 	case !validImage(r.ImageDigest):
-		early = &DeniedError{Reason: InvalidImage}
+		return &DeniedError{Reason: InvalidImage}
 	case !validFindingID(r.FindingID):
-		early = &DeniedError{Reason: InvalidFinding}
+		return &DeniedError{Reason: InvalidFinding}
 	case !validRoute(r.Route):
-		early = &DeniedError{Reason: InvalidRoute}
+		return &DeniedError{Reason: InvalidRoute}
 	}
+	return nil
+}
+
+// Check is the gate before preparing anything. It returns the authorization
+// that covers exactly the project, image, finding and route of r, and an error
+// wrapping ErrDenied in any other case, including every doubt or failure.
+// Refusals are logged. The answer holds only for the moment it is given, so
+// Start decides again before anything is executed.
+func (a *Authorizer) Check(ctx context.Context, r CheckRequest) (Authorization, error) {
+	t := attempt{action: ActionCheck, project: r.ProjectID, request: r}
 	var match Authorization
-	err := a.run(ctx, t, early, func(s *state, now time.Time) (*store.PomEntry, Reason) {
+	err := a.run(ctx, t, r.validate(), func(s *state, now time.Time) (*store.PomEntry, Reason) {
 		var reason Reason
 		match, reason = s.match(r, now)
 		return nil, reason
@@ -504,6 +524,7 @@ func (a *Authorizer) Log(ctx context.Context) (store.PomLog, error) {
 type state struct {
 	enabled map[string]bool
 	grants  map[string][]Authorization
+	runs    map[string]runState
 	// last is the latest time in the log, which may not be that of the last
 	// entry: a refusal caused by a slow clock is logged with that clock.
 	last time.Time
@@ -515,7 +536,7 @@ func replay(log store.PomLog) (*state, error) {
 	if err := log.Verify(); err != nil {
 		return nil, err
 	}
-	s := &state{enabled: map[string]bool{}, grants: map[string][]Authorization{}}
+	s := &state{enabled: map[string]bool{}, grants: map[string][]Authorization{}, runs: map[string]runState{}}
 	for _, e := range log.Entries {
 		if err := s.apply(e); err != nil {
 			return nil, fmt.Errorf("%w: entry %d: %w", store.ErrPomLogBroken, e.Seq, err)
@@ -565,6 +586,8 @@ func (s *state) apply(e store.PomEntry) error {
 			return errors.New("revocation of an unknown authorization")
 		}
 		s.grants[e.ProjectID] = kept
+	case EventStarted, EventStopped, EventResult:
+		return s.applyRun(event, e)
 	default:
 		return errors.New("unknown event")
 	}

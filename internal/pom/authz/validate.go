@@ -14,6 +14,8 @@ const (
 
 func validProjectID(id string) bool { return isLowerHex(id, 12) }
 
+func validRunID(id string) bool { return isLowerHex(id, 32) }
+
 func validFindingID(id string) bool { return isLowerHex(id, 32) }
 
 // validImage accepts only a digest: a tag can point to another image later.
@@ -29,6 +31,9 @@ func validActor(name string) bool {
 }
 
 const routeChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&'()*+,;=:@%/"
+
+// ValidRoute reports whether route is one that an authorization can hold.
+func ValidRoute(route string) bool { return validRoute(route) }
 
 // validRoute accepts only an absolute path made of the characters RFC 3986
 // allows in one. That leaves no room for a scheme, a host, a query, a fragment,

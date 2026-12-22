@@ -226,6 +226,10 @@ func (e *Engine) CleanStale(ctx context.Context) (Leftovers, error) {
 	return result, nil
 }
 
+// Runs lists the registered runs: the active ones and those whose PiM ended
+// without cleaning up.
+func (e *Engine) Runs() ([]string, error) { return e.state.list() }
+
 // StopRun destroys the containers of one run, which can belong to another PiM. Its
 // owner starts nothing else afterwards.
 func (e *Engine) StopRun(ctx context.Context, id string) error {

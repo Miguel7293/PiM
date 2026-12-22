@@ -78,8 +78,8 @@ func TestPomIsSeparate(t *testing.T) {
 		// The log is in the store, which the API and the agents do import.
 		if !isPom(s.pkg) && s.pkg != "internal/store" {
 			ast.Inspect(s.file, func(n ast.Node) bool {
-				if sel, ok := n.(*ast.SelectorExpr); ok && (sel.Sel.Name == "UpdatePomLog" || sel.Sel.Name == "PomEntry" || sel.Sel.Name == "PomLog") {
-					t.Errorf("%s/%s uses the PoM log (%s)", s.pkg, s.name, sel.Sel.Name)
+				if sel, ok := n.(*ast.SelectorExpr); ok && (sel.Sel.Name == "UpdatePomLog" || sel.Sel.Name == "PomEntry" || sel.Sel.Name == "PomLog" || sel.Sel.Name == "SaveValidation") {
+					t.Errorf("%s/%s uses what only PoM may (%s)", s.pkg, s.name, sel.Sel.Name)
 				}
 				return true
 			})
@@ -117,8 +117,31 @@ func TestPomIsSeparate(t *testing.T) {
 			t.Errorf("%s reaches a model or an agent", pkg)
 		}
 	}
+	for _, pkg := range []string{"authz", "checks", "client", "runner", "sandbox"} {
+		if !reaches("cmd/pim", func(p string) bool { return p == "internal/pom/"+pkg }) {
+			t.Errorf("cmd/pim does not reach internal/pom/%s: update this test", pkg)
+		}
+	}
 	if !reaches("cmd/pim", isPom) || !slices.Contains(imports["internal/pom/authz"], "internal/store") {
 		t.Error("the import graph is incomplete, so this test proves nothing")
+	}
+}
+
+// The runner takes its catalog as a parameter, and only the command gives it one.
+func TestOnlyTheCommandChoosesTheCatalog(t *testing.T) {
+	var users []string
+	for _, s := range sources(t) {
+		ast.Inspect(s.file, func(n ast.Node) bool {
+			if sel, ok := n.(*ast.SelectorExpr); ok && sel.Sel.Name == "Default" {
+				if x, ok := sel.X.(*ast.Ident); ok && x.Name == "checks" {
+					users = append(users, s.pkg+"/"+s.name)
+				}
+			}
+			return true
+		})
+	}
+	if !slices.Equal(users, []string{"cmd/pim/pom_run.go"}) {
+		t.Errorf("the embedded catalog is used by %v", users)
 	}
 }
 

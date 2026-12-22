@@ -99,6 +99,11 @@ func (e *Engine) NewRun(ctx context.Context, limit time.Duration) (*Run, error) 
 // ID identifies the run for Engine.StopRun and for the operator.
 func (r *Run) ID() string { return r.id }
 
+// Err reports why the run must not continue: the end of the caller's context, a
+// time limit, or a stop, also when another PiM asked for it. After Stop it is
+// never nil.
+func (r *Run) Err() error { return r.alive() }
+
 // alive reports why the run must not continue, if there is a reason.
 func (r *Run) alive() error {
 	if r.ctx.Err() != nil {
@@ -114,7 +119,8 @@ func (r *Run) alive() error {
 // one. Nothing is started. On any error the run is stopped.
 func (r *Run) Prepare(s Spec) error {
 	if err := r.prepare(s); err != nil {
-		return errors.Join(err, r.Stop())
+		// Before Stop, which is a reason by itself.
+		return errors.Join(r.explain(err), r.Stop())
 	}
 	return nil
 }

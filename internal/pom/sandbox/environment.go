@@ -44,6 +44,9 @@ func insideContainer(exists func(string) bool, getenv func(string) string, cgrou
 	return signs
 }
 
+// InContainer reports whether this process runs in a container.
+func InContainer() bool { return len(containerSigns()) > 0 }
+
 func containerSigns() []string {
 	cgroup, _ := os.ReadFile("/proc/1/cgroup")
 	return insideContainer(func(p string) bool {

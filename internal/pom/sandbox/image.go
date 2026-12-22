@@ -28,10 +28,41 @@ type imageConfig struct {
 	Cmd        []string
 	WorkingDir string
 	Volumes    map[string]struct{}
+
+	ExposedPorts map[string]struct{}
 }
+
+// officialImage is where PiM publishes its image, tagged with the version.
+const officialImage = "ghcr.io/miguel7293/pim:"
 
 // ID is the identifier of the image in the engine.
 func (i Image) ID() string { return i.id }
+
+// TCPPorts returns the TCP ports that the image declares, in order.
+func (i Image) TCPPorts() []int {
+	var ports []int
+	for declared := range i.config.ExposedPorts {
+		number, protocol, _ := strings.Cut(declared, "/")
+		if port, err := strconv.Atoi(number); err == nil && port > 0 && port < 1<<16 && (protocol == "" || protocol == "tcp") {
+			ports = append(ports, port)
+		}
+	}
+	slices.Sort(ports)
+	return slices.Compact(ports)
+}
+
+// OfficialImage finds the local image of a version of PiM. The tag is only used
+// to learn the ID, and the image is then opened by it. It never downloads.
+func (e *Engine) OfficialImage(ctx context.Context, version string) (Image, error) {
+	if !versionText.MatchString(version) || strings.Contains(version, "+") {
+		return Image{}, errors.New("this version of PiM has no official image")
+	}
+	out, err := e.docker(ctx, "image", "inspect", "--format", "{{.Id}}", officialImage+version)
+	if err != nil {
+		return Image{}, err
+	}
+	return e.Image(ctx, strings.TrimSpace(string(out)))
+}
 
 // Image finds a local image by ID (sha256:...) or digest (name@sha256:...). A tag
 // is refused because it can point to another image later. It never downloads.
