@@ -123,6 +123,7 @@ is listed in the [README](../README.md#supported-in-v11).
 | `--out FILE` | stdout | Write the report to a file (mode 0600) |
 | `--models FILE` | `$PIM_MODELS` | Model configuration for the verifier's optional second opinion; without it no model is used |
 | `--lang es\|en` | `es` | Report language |
+| `--no-source` | off | Do not read the project's code. The use of npm findings is then `unknown` |
 
 Agent progress (`[agent] event`) is printed to stderr. PiM also warns on
 stderr when the NVD, KEV or EPSS mirror is empty, or when an ecosystem was
@@ -135,7 +136,42 @@ The JSON format contains the report plus the `paths` (ranked attack paths) and
 pim scan ./my-app
 pim scan ./my-app --format html --lang en --out report.html
 pim scan ./my-app/package.json --format json --scope "staging repo, ticket SEC-42"
+pim scan ./my-app --no-source                        # without reading the code
 ```
+
+##### Use in the code
+
+For npm findings, the scan also reads the project's code and says whether it uses
+the vulnerable package or function. The code is read on this machine, never run,
+and not sent to any model. The end of stderr has a summary (in Spanish):
+
+```
+uso en el codigo (28 hallazgos npm): function_used 4, package_used 9, via_dependency 5, not_found 2, unknown 8
+not_found no significa "seguro": solo que no se vio ningun uso en el codigo
+```
+
+In the Markdown and HTML reports, a table counts the findings by use, and each
+finding has a **Use in the code** entry with the explanation, the function, the
+dependency that brings the package and the lines, when known. In the JSON they
+are in the optional `usage` field of the finding:
+
+| Text in the report | `usage.state` | What to do |
+|---|---|---|
+| Uses the vulnerable function | `function_used` | Review it first: look at the lines given |
+| Uses the package | `package_used` | Read the advisory and check whether your use is affected |
+| Comes through another dependency | `via_dependency` | See whether updating that dependency brings a fixed version |
+| Could not be determined | `unknown` | Read the reason. Treat it as a possible use |
+| No use seen (this does not mean it is safe) | `not_found` | Update it anyway: the search can miss uses |
+
+The other fields of `usage` are `function`, `via`, `locations` (`file` and
+`line`, up to 20), `locations_total` (only if there are more) and `reason`.
+Findings of other ecosystems, and scans saved with earlier versions, have no
+`usage`.
+
+The use changes neither the status nor the priority. States, reasons and known
+limits are in
+[how-it-works.md](how-it-works.md#use-in-the-projects-code-npm); what is read and
+kept, in [security.md](security.md#source-code-analysis).
 
 #### `pim secrets <set|list|delete|rotate|keypath> [--dir PATH]`
 
@@ -205,9 +241,12 @@ After `pim serve`, open the printed URL. The interface offers:
 - **Dashboard** of the selected project.
 - **New scan** (`/scans/new`): starts a scan of a local path on the machine
   that runs `pim serve`, from a single form. The "Use configured model"
-  checkbox is unchecked by default.
+  checkbox is unchecked by default. "Read the code of the project" is checked by
+  default; uncheck it for the same effect as `--no-source`.
 - **Activity**: live progress of each agent and the list of past scans.
-- **Findings**: filterable list with evidence, scores and techniques.
+- **Findings**: filterable list with evidence, scores and techniques. For npm,
+  "Use in your code" is a filter, a sort order and a section of each finding with
+  the function and the lines.
 - **Attack paths** (`/paths`): the ranked paths as chains of steps; the attack
   graph and a table are alternative views.
 - **Settings**: models and failover, API keys (write-only), mirror status and
@@ -216,6 +255,13 @@ After `pim serve`, open the printed URL. The interface offers:
 The report of a scan is also available from the API at
 `GET /api/scans/{id}/report?format=md|json|html&lang=es|en` (with the session
 token as `Authorization: Bearer`), and from the **Reports** page.
+
+`POST /api/scans` accepts an optional `source` field: `false` starts the scan
+without reading the project's code. If it is left out, the code is read:
+
+```json
+{"target": "/src/my-app", "authorized": true, "source": false}
+```
 
 ---
 
@@ -342,6 +388,7 @@ está en el [README](../README.md#soportado-en-la-v11).
 | `--out ARCHIVO` | stdout | Escribe el informe en un archivo (modo 0600) |
 | `--models ARCHIVO` | `$PIM_MODELS` | Configuración de modelos para la segunda opinión opcional del verificador; sin ella no se usa ningún modelo |
 | `--lang es\|en` | `es` | Idioma del informe |
+| `--no-source` | desactivado | No leer el código del proyecto. El uso de los hallazgos de npm queda como `unknown` |
 
 El progreso de los agentes (`[agente] evento`) se imprime en stderr. PiM
 también avisa por stderr si el espejo de NVD, KEV o EPSS está vacío, o si un
@@ -354,7 +401,41 @@ ordenadas) y `coverage` (tácticas de ATT&CK).
 pim scan ./mi-app
 pim scan ./mi-app --format html --lang en --out informe.html
 pim scan ./mi-app/package.json --format json --scope "repo de staging, ticket SEC-42"
+pim scan ./mi-app --no-source                        # sin leer el código
 ```
+
+##### Uso en el código
+
+En los hallazgos de npm, el escaneo también lee el código del proyecto y dice si
+usa el paquete o la función vulnerable. El código se lee en este equipo, nunca se
+ejecuta y no se envía a ningún modelo. Al final de stderr hay un resumen:
+
+```
+uso en el codigo (28 hallazgos npm): function_used 4, package_used 9, via_dependency 5, not_found 2, unknown 8
+not_found no significa "seguro": solo que no se vio ningun uso en el codigo
+```
+
+En los informes Markdown y HTML, una tabla cuenta los hallazgos por uso, y cada
+hallazgo tiene un apartado **Uso en el código** con la explicación, la función,
+la dependencia que trae el paquete y las líneas, si se conocen. En el JSON están
+en el campo opcional `usage` del hallazgo:
+
+| Texto en el informe | `usage.state` | Qué hacer |
+|---|---|---|
+| Usa la función vulnerable | `function_used` | Revísalo primero: mira las líneas indicadas |
+| Usa el paquete | `package_used` | Lee el aviso y comprueba si tu uso está afectado |
+| Llega por otra dependencia | `via_dependency` | Mira si actualizar esa dependencia trae una versión corregida |
+| No se pudo saber | `unknown` | Lee el motivo. Trátalo como un posible uso |
+| No se vio uso (no significa que sea seguro) | `not_found` | Actualízalo igualmente: la búsqueda puede omitir usos |
+
+Los demás campos de `usage` son `function`, `via`, `locations` (`file` y `line`,
+hasta 20), `locations_total` (solo si hay más) y `reason`. Los hallazgos de otros
+ecosistemas y los escaneos guardados con versiones anteriores no tienen `usage`.
+
+El uso no cambia ni el estado ni la prioridad. Los estados, los motivos y los
+límites conocidos están en
+[how-it-works.md](how-it-works.md#uso-en-el-código-del-proyecto-npm); qué se lee y
+qué se guarda, en [security.md](security.md#análisis-del-código-fuente).
 
 #### `pim secrets <set|list|delete|rotate|keypath> [--dir RUTA]`
 
@@ -426,9 +507,12 @@ Tras `pim serve`, abre la URL impresa. La interfaz ofrece:
 - **Panel** del proyecto seleccionado.
 - **Nueva evaluación** (`/scans/new`): lanza el escaneo de una ruta local de la
   máquina donde corre `pim serve`, desde un solo formulario. La casilla "Usar
-  modelo configurado" está desmarcada por defecto.
+  modelo configurado" está desmarcada por defecto. "Leer el código del proyecto"
+  está marcada por defecto; desmárcala para el mismo efecto que `--no-source`.
 - **Actividad**: progreso en vivo de cada agente y lista de escaneos previos.
-- **Hallazgos**: lista filtrable con evidencia, puntuaciones y técnicas.
+- **Hallazgos**: lista filtrable con evidencia, puntuaciones y técnicas. En npm,
+  "Uso en tu código" es un filtro, un orden y una sección de cada hallazgo con la
+  función y las líneas.
 - **Rutas de ataque** (`/paths`): las rutas ordenadas, como cadenas de pasos; el
   grafo de ataque y una tabla son vistas alternativas.
 - **Ajustes**: modelos y failover, claves de API (solo escritura), estado y
@@ -437,3 +521,10 @@ Tras `pim serve`, abre la URL impresa. La interfaz ofrece:
 El informe de un escaneo también se obtiene desde la API con
 `GET /api/scans/{id}/report?format=md|json|html&lang=es|en` (con el token de
 sesión como `Authorization: Bearer`), y desde la página **Informes**.
+
+`POST /api/scans` acepta un campo opcional `source`: con `false`, el escaneo no
+lee el código del proyecto. Si se omite, lo lee:
+
+```json
+{"target": "/src/mi-app", "authorized": true, "source": false}
+```

@@ -70,7 +70,7 @@ const (
 	ReasonDevOnly            = "solo dependencia de desarrollo; no llega a produccion"
 	ReasonNodeMissing        = "el nodo del hallazgo no existe en el grafo de estructura"
 	ReasonUnreachable        = "ningun componente depende del nodo del hallazgo"
-	ReasonSupported          = "aviso y rango de versiones estructurados; alcanzable en produccion"
+	ReasonSupported          = "aviso y rango de versiones estructurados; presente en produccion"
 	ReasonGoDirective        = "version minima declarada en go.mod (directiva go), no necesariamente la usada para compilar; " +
 		"el aviso solo aplica si se compila con esa version u otra afectada. " +
 		"Fije toolchain en go.mod para un analisis exacto"

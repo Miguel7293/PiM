@@ -37,7 +37,7 @@ gh attestation verify pim-linux-amd64 --owner Miguel7293
 The same works for the image:
 
 ```sh
-gh attestation verify oci://ghcr.io/miguel7293/pim:1.1.1 --owner Miguel7293
+gh attestation verify oci://ghcr.io/miguel7293/pim:1.2.0 --owner Miguel7293
 ```
 
 The command fails if the file or image was not produced by a workflow in the
@@ -102,14 +102,14 @@ published automatically; these steps are manual:
 
 ### Run the container image
 
-Image tags are the version without the leading `v` (`1.1.1`) and `latest`
+Image tags are the version without the leading `v` (`1.2.0`) and `latest`
 for the newest stable release.
 
 ```sh
 docker run -d --name pim \
   -p 127.0.0.1:8787:8787 \
   -v pim-data:/data \
-  ghcr.io/miguel7293/pim:1.1.1
+  ghcr.io/miguel7293/pim:1.2.0
 docker logs pim
 ```
 
@@ -175,7 +175,7 @@ gh attestation verify pim-linux-amd64 --owner Miguel7293
 Lo mismo sirve para la imagen:
 
 ```sh
-gh attestation verify oci://ghcr.io/miguel7293/pim:1.1.1 --owner Miguel7293
+gh attestation verify oci://ghcr.io/miguel7293/pim:1.2.0 --owner Miguel7293
 ```
 
 El comando falla si el archivo o la imagen no salieron de un workflow de la
@@ -241,14 +241,14 @@ publica solo; estos pasos son manuales:
 
 ### Ejecutar la imagen de contenedor
 
-Las etiquetas de la imagen son la versión sin la `v` inicial (`1.1.1`) y
+Las etiquetas de la imagen son la versión sin la `v` inicial (`1.2.0`) y
 `latest` para la release estable más reciente.
 
 ```sh
 docker run -d --name pim \
   -p 127.0.0.1:8787:8787 \
   -v pim-data:/data \
-  ghcr.io/miguel7293/pim:1.1.1
+  ghcr.io/miguel7293/pim:1.2.0
 docker logs pim
 ```
 

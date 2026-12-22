@@ -15,7 +15,7 @@ Maps the attack surface, cross-references it with known vulnerabilities and deli
 
 <br/>
 
-![Version](https://img.shields.io/badge/version-v1.1.1-2563EB?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.2.0-2563EB?style=flat-square)
 ![Type](https://img.shields.io/badge/type-vulnerability%20assessment-2563EB?style=flat-square)
 ![Deployment](https://img.shields.io/badge/deployment-self--hosted-0F172A?style=flat-square)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-2563EB?style=flat-square)](LICENSE)
@@ -85,7 +85,7 @@ gh attestation verify pim-linux-amd64 --owner Miguel7293
 
 ```sh
 docker run -d --name pim -p 127.0.0.1:8787:8787 -v pim-data:/data \
-  -v "$PWD/my-app:/src/my-app:ro" ghcr.io/miguel7293/pim:1.1.1
+  -v "$PWD/my-app:/src/my-app:ro" ghcr.io/miguel7293/pim:1.2.0
 docker exec pim /pim mirror update
 docker logs pim
 ```
@@ -159,8 +159,14 @@ Several ecosystems in one folder (e.g. `go.mod` and `package.json`) are all
 analyzed. Only the top folder of the target is read, and lockfiles are only
 read next to their manifest.
 
-**Limitations:** only dependency analysis (SCA); no analysis of your own
-source code, no network or black-box scanning. Whatever is "not evaluated" is
+**Use in your code (npm):** for each npm finding, PiM reads the project's code and
+says whether it uses the vulnerable function, the package or a dependency that
+brings it, and on which lines. The code is read on your machine, is never run and
+is not sent to any model; `--no-source` turns it off. "No use seen" does not mean
+safe. See [docs/usage.md](docs/usage.md#use-in-the-code).
+
+**Limitations:** only dependency analysis (SCA); PiM does not look for flaws in
+your own code, and there is no network or black-box scanning. Whatever is "not evaluated" is
 not looked up and appears in the report as a coverage gap, never as a clean
 result. Findings are **potential**: they are not confirmed by exploitation.
 Details in [docs/how-it-works.md](docs/how-it-works.md).
@@ -172,8 +178,9 @@ Details in [docs/how-it-works.md](docs/how-it-works.md).
 | [docs/install.md](docs/install.md) | Release downloads, checksum and attestation checks, package managers, container image |
 | [docs/usage.md](docs/usage.md) | Every command and flag, exit codes, environment variables, web interface |
 | [docs/ai-models.md](docs/ai-models.md) | `models.json`, providers, model per agent, failover, key rules, hardware for local models |
-| [docs/security.md](docs/security.md) | Threat model, session token, what data leaves and when, key backup, reporting vulnerabilities |
-| [docs/how-it-works.md](docs/how-it-works.md) | Agent pipeline, graphs, verifier, prioritization formula, coverage, Juice Shop reference result |
+| [docs/security.md](docs/security.md) | Threat model, session token, what data leaves and when, what is read of your code, key backup, reporting vulnerabilities |
+| [docs/how-it-works.md](docs/how-it-works.md) | Agent pipeline, graphs, verifier, use in the code and its limits, prioritization formula, coverage, Juice Shop reference result |
+| [docs/releases/v1.2.0.md](docs/releases/v1.2.0.md) | What is new in v1.2.0: use of vulnerable npm packages in the code, and how to upgrade |
 | [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md) | What is new in v1.1.1: web interface and HTML report |
 | [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | What is new in v1.1.0, behavior changes and how to upgrade from v1.0 |
 
@@ -435,9 +442,10 @@ Threat model, what data leaves and when, and how to report a vulnerability:
 
 ## Roadmap
 
-PiM works end to end in **v1.1.1**: white-box analysis of Go, npm, PyPI,
+PiM works end to end in **v1.2.0**: white-box analysis of Go, npm, PyPI,
 Maven, crates.io and Packagist dependencies, from manifests to a SOC-style
-report and a web interface.
+report and a web interface. For npm it also says how the code uses each
+vulnerable package.
 
 **Done**
 
@@ -457,11 +465,12 @@ report and a web interface.
 - [x] v1.1: CI, reproducible releases with checksums and provenance attestation
 - [x] v1.1: container image on `ghcr.io`
 - [x] v1.1: Homebrew, Scoop and winget manifests (publication in the catalogs coming soon)
+- [x] v1.2: reachability for npm: whether your code uses the vulnerable package or function
 
 **Pending**
 
 - [ ] Black box: analysis of deployed systems without source code
-- [ ] Reachability: whether your code actually calls the vulnerable function
+- [ ] Reachability for Go, PyPI, Maven, crates.io and Packagist
 - [ ] PoM — optional offensive validation in sandboxes
 
 ---
@@ -565,7 +574,7 @@ gh attestation verify pim-linux-amd64 --owner Miguel7293
 
 ```sh
 docker run -d --name pim -p 127.0.0.1:8787:8787 -v pim-data:/data \
-  -v "$PWD/mi-app:/src/mi-app:ro" ghcr.io/miguel7293/pim:1.1.1
+  -v "$PWD/mi-app:/src/mi-app:ro" ghcr.io/miguel7293/pim:1.2.0
 docker exec pim /pim mirror update
 docker logs pim
 ```
@@ -642,8 +651,14 @@ Si una carpeta tiene varios ecosistemas (p. ej. `go.mod` y `package.json`),
 se analizan todos. Solo se lee la carpeta superior del objetivo, y los
 lockfiles solo junto a su manifiesto.
 
-**Limitaciones:** solo análisis de dependencias (SCA); sin análisis de tu
-propio código, sin escaneo de red ni de caja negra. Lo "no evaluado" no se
+**Uso en tu código (npm):** por cada hallazgo de npm, PiM lee el código del
+proyecto y dice si usa la función vulnerable, el paquete o una dependencia que lo
+trae, y en qué líneas. El código se lee en tu equipo, nunca se ejecuta y no se
+envía a ningún modelo; `--no-source` lo desactiva. "No se vio uso" no significa
+seguro. Ver [docs/usage.md](docs/usage.md#uso-en-el-código).
+
+**Limitaciones:** solo análisis de dependencias (SCA); PiM no busca fallos en tu
+propio código, y no hay escaneo de red ni de caja negra. Lo "no evaluado" no se
 busca y aparece en el informe como hueco de cobertura, nunca como resultado
 limpio. Los hallazgos son **potenciales**: no están confirmados mediante
 explotación. Detalles en [docs/how-it-works.md](docs/how-it-works.md).
@@ -655,8 +670,9 @@ explotación. Detalles en [docs/how-it-works.md](docs/how-it-works.md).
 | [docs/install.md](docs/install.md#español) | Descarga de releases, verificación de checksum y atestación, gestores de paquetes, imagen de contenedor |
 | [docs/usage.md](docs/usage.md) | Todos los comandos y flags, códigos de salida, variables de entorno, interfaz web |
 | [docs/ai-models.md](docs/ai-models.md) | `models.json`, proveedores, modelo por agente, failover, reglas de claves, hardware para modelos locales |
-| [docs/security.md](docs/security.md) | Modelo de amenazas, token de sesión, qué datos salen y cuándo, respaldo de la llave, reporte de vulnerabilidades |
-| [docs/how-it-works.md](docs/how-it-works.md) | Pipeline de agentes, grafos, verificador, fórmula de priorización, cobertura, resultado de referencia con Juice Shop |
+| [docs/security.md](docs/security.md) | Modelo de amenazas, token de sesión, qué datos salen y cuándo, qué se lee de tu código, respaldo de la llave, reporte de vulnerabilidades |
+| [docs/how-it-works.md](docs/how-it-works.md) | Pipeline de agentes, grafos, verificador, uso en el código y sus límites, fórmula de priorización, cobertura, resultado de referencia con Juice Shop |
+| [docs/releases/v1.2.0.md](docs/releases/v1.2.0.md) | Novedades de la v1.2.0: uso en el código de los paquetes npm vulnerables, y cómo actualizar |
 | [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md) | Novedades de la v1.1.1: interfaz web e informe HTML |
 | [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) | Novedades de la v1.1.0, cambios de comportamiento y cómo actualizar desde la v1.0 |
 
@@ -900,9 +916,10 @@ vulnerabilidad: [docs/security.md](docs/security.md).
 
 ### Hoja de ruta
 
-PiM funciona de extremo a extremo en la **v1.1.1**: análisis de caja blanca
+PiM funciona de extremo a extremo en la **v1.2.0**: análisis de caja blanca
 de las dependencias de Go, npm, PyPI, Maven, crates.io y Packagist, desde los
-manifiestos hasta un informe estilo SOC y una interfaz web.
+manifiestos hasta un informe estilo SOC y una interfaz web. En npm también dice
+cómo usa el código cada paquete vulnerable.
 
 **Hecho**
 
@@ -922,11 +939,12 @@ manifiestos hasta un informe estilo SOC y una interfaz web.
 - [x] v1.1: CI, releases reproducibles con checksums y atestación de procedencia
 - [x] v1.1: imagen de contenedor en `ghcr.io`
 - [x] v1.1: manifiestos de Homebrew, Scoop y winget (publicación en los catálogos próximamente)
+- [x] v1.2: alcanzabilidad para npm: si tu código usa el paquete o la función vulnerable
 
 **Pendiente**
 
 - [ ] Caja negra: análisis de sistemas desplegados sin código fuente
-- [ ] Alcanzabilidad: si tu código llama de verdad a la función vulnerable
+- [ ] Alcanzabilidad para Go, PyPI, Maven, crates.io y Packagist
 - [ ] PoM — validación ofensiva opcional en sandboxes
 
 ### Uso responsable
