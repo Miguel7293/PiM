@@ -70,7 +70,7 @@ describe('FindingDetail evidence', () => {
       'Manifiesto',
       'Aviso',
       'Rango afectado',
-      'Alcanzable',
+      'Presente en producción',
       'Modelo',
       'Otra evidencia',
       'Versión con corrección',
@@ -103,7 +103,7 @@ describe('FindingDetail evidence', () => {
     expect(other.textContent).toContain('Fuente: CISA KEV');
     expect(other.textContent).toContain('reviewed 2018-10-09');
     expect(other.textContent).toContain('Ubicación: javascript:alert(1)');
-    expect(cell(d, 'Alcanzable').textContent).toContain('jsonwebtoken@0.4.0');
+    expect(cell(d, 'Presente en producción').textContent).toContain('jsonwebtoken@0.4.0');
     expect(cell(d, 'Modelo').textContent).toContain('Opinión del modelo');
   });
 

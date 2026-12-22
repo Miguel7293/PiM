@@ -1,7 +1,7 @@
 import type { AgentEvent, ScanStatus } from '../../api/scans';
 
 /** Agents of a scan in the order they run (internal/api/scans). */
-export const PIPELINE_AGENTS = ['recon', 'osint', 'prioritize', 'attackgraph', 'verifier'] as const;
+export const PIPELINE_AGENTS = ['recon', 'osint', 'reach', 'prioritize', 'attackgraph', 'verifier'] as const;
 
 export type AgentState = 'waiting' | 'running' | 'done' | 'failed';
 
@@ -36,7 +36,8 @@ export function agentProgress(events: readonly AgentEvent[], final?: ScanStatus)
       if (entry.state === 'running') entry.state = final === 'completed' ? 'done' : 'failed';
     }
   }
-  return list;
+  // A scan from before an agent existed has no events of it: it did not wait.
+  return final === 'completed' ? list.filter((entry) => entry.state !== 'waiting') : list;
 }
 
 /** Share of agents that have finished, 0 to 1. */

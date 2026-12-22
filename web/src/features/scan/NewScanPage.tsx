@@ -65,6 +65,8 @@ export function NewScanPage() {
     scope: useId(),
     scopeHelp: useId(),
     authError: useId(),
+    source: useId(),
+    sourceHelp: useId(),
     model: useId(),
     modelStatus: useId(),
   };
@@ -75,6 +77,7 @@ export function NewScanPage() {
   const [target, setTarget] = useState('');
   const [scope, setScope] = useState('');
   const [authorized, setAuthorized] = useState(false);
+  const [readSource, setReadSource] = useState(true);
   const [useModel, setUseModel] = useState(false);
   const [models, setModels] = useState<ModelState>('loading');
   const [recent, setRecent] = useState<string[]>([]);
@@ -132,7 +135,7 @@ export function NewScanPage() {
     setTargetError(null);
     try {
       const ai = useModel && modelAvailable ? 'config' : 'none';
-      const { id } = await createScan({ target: target.trim(), scope: scope.trim(), authorized, ai });
+      const { id } = await createScan({ target: target.trim(), scope: scope.trim(), authorized, ai, source: readSource });
       refresh();
       navigate(`/activity/${id}`);
     } catch (err) {
@@ -268,6 +271,20 @@ export function NewScanPage() {
               </p>
             )}
           </fieldset>
+
+          <div className="pim-scan-form__source">
+            <input
+              id={ids.source}
+              type="checkbox"
+              checked={readSource}
+              onChange={(e) => setReadSource(e.target.checked)}
+              aria-describedby={ids.sourceHelp}
+            />
+            <label htmlFor={ids.source}>{t('newScan.readSource')}</label>
+            <span id={ids.sourceHelp} className="pim-note">
+              {t('newScan.readSourceHelp')}
+            </span>
+          </div>
 
           <div className="pim-scan-form__model">
             <input

@@ -12,12 +12,24 @@ import type {
   Graph,
   Severity,
   Technique,
+  UsageState,
 } from '../../api/types';
 
 export const FILTER_SEVERITIES: readonly CountedSeverity[] = ['critical', 'high', 'medium', 'low', 'unknown'];
 export const FILTER_STATUSES: readonly FindingStatus[] = ['candidate', 'supported', 'unsupported'];
 export const FRAMEWORKS: readonly Framework[] = ['CWE', 'CAPEC', 'ATTACK', 'OWASP'];
-export const SORT_KEYS = ['priority', 'cvss', 'epss', 'package'] as const;
+/**
+ * From the clearest use to none. An unknown use goes before not_found: it may
+ * still be one.
+ */
+export const USAGE_STATES: readonly UsageState[] = [
+  'function_used',
+  'package_used',
+  'via_dependency',
+  'unknown',
+  'not_found',
+];
+export const SORT_KEYS = ['priority', 'cvss', 'epss', 'package', 'usage'] as const;
 
 export type SortKey = (typeof SORT_KEYS)[number];
 
@@ -26,6 +38,7 @@ export interface Filters {
   status: FindingStatus | 'all';
   kev: 'kev' | 'all';
   framework: Framework | 'all';
+  usage: UsageState | 'all';
   query: string;
   /** Findings the verifier dismissed ("unsupported") are hidden unless set. */
   showDismissed: boolean;
@@ -36,11 +49,13 @@ export const DEFAULT_FILTERS: Filters = {
   status: 'all',
   kev: 'all',
   framework: 'all',
+  usage: 'all',
   query: '',
   showDismissed: false,
 };
 
-type Facet = 'severity' | 'status' | 'kev' | 'framework';
+const FACETS = ['severity', 'status', 'kev', 'framework', 'usage'] as const;
+type Facet = (typeof FACETS)[number];
 
 /**
  * Query parameters that hold the filters, so a filtered list can be linked
@@ -52,6 +67,7 @@ export const FILTER_PARAMS = {
   status: 'status',
   kev: 'kev',
   framework: 'framework',
+  usage: 'usage',
   query: 'q',
   showDismissed: 'dismissed',
 } as const;
@@ -71,6 +87,7 @@ export function filtersFromParams(params: URLSearchParams): Filters {
     status,
     kev: TRUE_VALUES.includes((params.get(FILTER_PARAMS.kev) ?? '').toLowerCase()) ? 'kev' : 'all',
     framework: pick(FRAMEWORKS, params.get(FILTER_PARAMS.framework)),
+    usage: pick(USAGE_STATES, params.get(FILTER_PARAMS.usage)),
     query: params.get(FILTER_PARAMS.query) ?? '',
     // Asking for dismissed findings only makes sense with them shown.
     showDismissed: status === 'unsupported' || TRUE_VALUES.includes(params.get(FILTER_PARAMS.showDismissed) ?? ''),
@@ -88,6 +105,7 @@ export function writeFilters(params: URLSearchParams, filters: Filters): URLSear
   set(FILTER_PARAMS.status, facet(filters.status));
   set(FILTER_PARAMS.kev, filters.kev === 'kev' ? '1' : undefined);
   set(FILTER_PARAMS.framework, facet(filters.framework));
+  set(FILTER_PARAMS.usage, facet(filters.usage));
   set(FILTER_PARAMS.query, filters.query || undefined);
   set(FILTER_PARAMS.showDismissed, filters.showDismissed && filters.status !== 'unsupported' ? '1' : undefined);
   return params;
@@ -96,6 +114,16 @@ export function writeFilters(params: URLSearchParams, filters: Filters): URLSear
 /** Severity bucket of the filter: "none" (CVSS 0) counts as unknown, as on the dashboard. */
 export function severityBucket(severity: Severity): CountedSeverity {
   return severity === 'none' ? 'unknown' : severity;
+}
+
+/**
+ * How the project uses the package, or undefined when the scan does not say:
+ * another ecosystem, or a scan from before this analysis. A state from a newer
+ * server counts as unknown.
+ */
+export function usageState(f: Finding): UsageState | undefined {
+  if (!f.usage) return undefined;
+  return USAGE_STATES.includes(f.usage.state) ? f.usage.state : 'unknown';
 }
 
 function matchesQuery(f: Finding, query: string): boolean {
@@ -115,6 +143,8 @@ function matchesFacet(f: Finding, facet: Facet, value: string): boolean {
       return f.score.kev === true;
     case 'framework':
       return (f.techniques ?? []).some((t) => t.framework === value);
+    case 'usage':
+      return usageState(f) === value;
   }
 }
 
@@ -122,7 +152,7 @@ function matchesFacet(f: Finding, facet: Facet, value: string): boolean {
 function matches(f: Finding, filters: Filters, skip?: Facet): boolean {
   if (!filters.showDismissed && f.status === 'unsupported') return false;
   if (!matchesQuery(f, filters.query)) return false;
-  for (const facet of ['severity', 'status', 'kev', 'framework'] as const) {
+  for (const facet of FACETS) {
     if (facet !== skip && !matchesFacet(f, facet, filters[facet])) return false;
   }
   return true;
@@ -137,6 +167,7 @@ export interface FacetCounts {
   status: Record<FindingStatus | 'all', number>;
   kev: Record<'kev' | 'all', number>;
   framework: Record<Framework | 'all', number>;
+  usage: Record<UsageState | 'all', number>;
   /** Dismissed findings that the search and other filters would show. */
   dismissed: number;
 }
@@ -156,6 +187,7 @@ export function facetCounts(all: Finding[], filters: Filters): FacetCounts {
     status: options('status', FILTER_STATUSES),
     kev: options('kev', ['kev'] as const),
     framework: options('framework', FRAMEWORKS),
+    usage: options('usage', USAGE_STATES),
     dismissed: all.filter((f) => f.status === 'unsupported' && matches(f, { ...filters, showDismissed: true }, 'status'))
       .length,
   };
@@ -173,12 +205,18 @@ function tieBreak(a: Finding, b: Finding): number {
   return severityRank[b.severity] - severityRank[a.severity] || a.id.localeCompare(b.id);
 }
 
+function usageRank(f: Finding): number {
+  const state = usageState(f);
+  return state ? USAGE_STATES.indexOf(state) : USAGE_STATES.length;
+}
+
 export function sortFindings(list: Finding[], key: SortKey): Finding[] {
   const compare: Record<SortKey, (a: Finding, b: Finding) => number> = {
     priority: (a, b) => byNumberDesc(a.score.priority, b.score.priority),
     cvss: (a, b) => byNumberDesc(a.score.cvss, b.score.cvss),
     epss: (a, b) => byNumberDesc(a.score.epss, b.score.epss),
     package: (a, b) => (a.package ?? '').localeCompare(b.package ?? '') || compareVersions(a.version ?? '', b.version ?? ''),
+    usage: (a, b) => usageRank(a) - usageRank(b) || byNumberDesc(a.score.priority, b.score.priority),
   };
   return [...list].sort((a, b) => compare[key](a, b) || tieBreak(a, b));
 }
@@ -222,7 +260,7 @@ export function compareVersions(a: string, b: string): number {
 export interface Relation {
   /** Declared by the project itself (direct) or pulled in by another dependency. */
   direct: boolean;
-  /** Used only in development, so not reachable in production. */
+  /** Used only in development, so not present in production. */
   dev: boolean;
 }
 
@@ -279,6 +317,14 @@ export function groupEvidence(evidence: Evidence[]): [EvidenceKind, Evidence[]][
   return EVIDENCE_KINDS.map((kind): [EvidenceKind, Evidence[]] => [kind, evidence.filter((e) => e.kind === kind)]).filter(
     ([, list]) => list.length > 0,
   );
+}
+
+// How the verifier starts the evidence of a development-only dependency.
+export const DEV_ONLY_DETAIL = 'solo dependencia de desarrollo';
+
+/** Whether reachability evidence says that the package never gets to production. */
+export function isDevOnly(evidence: Evidence[]): boolean {
+  return evidence.length > 0 && evidence.every((e) => e.kind === 'reachability' && e.detail.startsWith(DEV_ONLY_DETAIL));
 }
 
 /** Where a score in the scores block came from, as its evidence says. */

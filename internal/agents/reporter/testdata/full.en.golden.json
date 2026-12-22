@@ -122,10 +122,31 @@
           "source": "package-lock.json",
           "detail": "lodash 4.17.15",
           "location": "package-lock.json:42"
+        },
+        {
+          "kind": "reachability",
+          "source": "verifier",
+          "detail": "produccion: app -\u003e lodash",
+          "location": ""
         }
       ],
       "status": "supported",
-      "agent": "osv"
+      "agent": "osv",
+      "usage": {
+        "state": "function_used",
+        "function": "zipObjectDeep",
+        "locations": [
+          {
+            "file": "src/lib/merge.js",
+            "line": 12
+          },
+          {
+            "file": "src/routes/user.ts",
+            "line": 3
+          }
+        ],
+        "locations_total": 5
+      }
     },
     {
       "id": "cfc0eba2fc42a9549e83196d6790db3f",
@@ -145,7 +166,17 @@
         }
       ],
       "status": "candidate",
-      "agent": "osv"
+      "agent": "osv",
+      "usage": {
+        "state": "via_dependency",
+        "via": "express",
+        "locations": [
+          {
+            "file": "app.js",
+            "line": 1
+          }
+        ]
+      }
     },
     {
       "id": "8f801a2839b1e1ba483141109548d24b",
@@ -165,7 +196,11 @@
         }
       ],
       "status": "candidate",
-      "agent": "osv"
+      "agent": "osv",
+      "usage": {
+        "state": "not_found",
+        "reason": "tests_only"
+      }
     },
     {
       "id": "75a3781cf7ecc99da77b09bad7ec1b73",
@@ -188,7 +223,11 @@
         }
       ],
       "status": "unsupported",
-      "agent": "osv"
+      "agent": "osv",
+      "usage": {
+        "state": "unknown",
+        "reason": "dynamic_loading"
+      }
     }
   ],
   "paths": [

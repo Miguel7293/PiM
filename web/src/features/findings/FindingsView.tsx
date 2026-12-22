@@ -40,6 +40,7 @@ export function FindingsView({ scan }: { scan: Scan }) {
   const pendingFocus = useRef<string | null>(null);
 
   const all = useMemo(() => scan.findings?.findings ?? [], [scan]);
+  const hasUsage = useMemo(() => all.some((f) => f.usage), [all]);
   const counts = useMemo(() => facetCounts(all, filters), [all, filters]);
   const visible = useMemo(() => sortFindings(filterFindings(all, filters), sort), [all, filters, sort]);
   const inPaths = useMemo(() => findingsInPaths(scan.paths), [scan]);
@@ -108,7 +109,14 @@ export function FindingsView({ scan }: { scan: Scan }) {
   return (
     <div className={`pim-findings${detailOpen ? ' pim-findings--open' : ''}`}>
       <div className="pim-findings__bar">
-        <FindingFilters filters={filters} counts={counts} sort={sort} onFilters={setFilters} onSort={setSort}>
+        <FindingFilters
+          filters={filters}
+          counts={counts}
+          sort={sort}
+          hasUsage={hasUsage}
+          onFilters={setFilters}
+          onSort={setSort}
+        >
           <span className="pim-note" role="status">
             {t('findings.shown', { shown: visible.length, total: all.length })}
           </span>

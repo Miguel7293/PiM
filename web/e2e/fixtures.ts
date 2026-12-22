@@ -16,6 +16,8 @@ export const serveURL = () => env('PIM_E2E_URL');
 /** Same server, without the token. */
 export const serveOrigin = () => new URL(serveURL()).origin;
 export const juiceShop = () => join(env('PIM_E2E_ROOT'), 'testdata', 'e2e', 'juice-shop');
+/** A small project with code, in which each package is used in a different way. */
+export const usageApp = () => join(env('PIM_E2E_ROOT'), 'web', 'e2e', 'usage-app');
 export const storedSecret = () => env('PIM_E2E_SECRET');
 
 /** Saves a full-page screenshot in the test's output folder and the report. */

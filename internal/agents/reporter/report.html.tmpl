@@ -89,6 +89,7 @@ tfoot th, tfoot td { font-weight: 600; border-top: 1px solid var(--border-strong
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; font-size: 0.88rem; }
 .facts dt { color: var(--text-secondary); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+.locs { list-style: none; margin: 0; padding: 0; }
 .techs { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
 .techs li { margin: 1px 0; }
 .techs .fw { display: inline-block; min-width: 64px; color: var(--text-secondary); }
@@ -192,6 +193,20 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <tfoot><tr><th scope="row">{{$.T.total}}</th><td class="num">{{.Total}}</td><td class="num">{{.KEV}}</td></tr></tfoot>
 </table>
 </div>
+{{- if .Usage}}
+<div class="box">
+<table class="usage">
+<caption>{{.T.usage_title}}</caption>
+<thead><tr><th scope="col">{{.T.usage}}</th><th scope="col" class="num">{{.T.count_col}}</th></tr></thead>
+<tbody>
+{{- range .Usage}}
+<tr><th scope="row">{{.Label}}</th><td class="num">{{.Count}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+<p class="muted">{{.T.usage_note}}</p>
+{{- end}}
 </section>
 
 <section aria-labelledby="findings">
@@ -314,6 +329,25 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <dt>{{$t.cvss}}</dt><dd class="mono">{{.CVSS}}</dd>
 <dt>{{$t.epss}}</dt><dd>{{.EPSS}}</dd>
 <dt>{{$t.kev}}</dt><dd>{{if .KEV}}<strong>{{$t.kev_yes}}</strong>{{else}}{{$t.kev_no}}{{end}}</dd>
+{{- with .Usage}}
+<dt>{{$t.usage}}</dt><dd><strong>{{.State}}.</strong> {{.Note}}</dd>
+{{- if .Function}}
+<dt>{{.FunctionLabel}}</dt><dd class="mono"><bdi>{{.Function}}</bdi></dd>
+{{- end}}
+{{- if .Via}}
+<dt>{{$t.usage_via}}</dt><dd class="mono"><bdi>{{breakable .Via}}</bdi></dd>
+{{- end}}
+{{- if .Locations}}
+<dt>{{$t.usage_locations}}</dt><dd><ul class="locs">
+{{- range .Locations}}
+<li class="mono"><bdi>{{breakable .File}}</bdi>:{{.Line}}</li>
+{{- end}}
+{{- if .More}}
+<li>{{.More}}</li>
+{{- end}}
+</ul></dd>
+{{- end}}
+{{- end}}
 </dl>
 <h4>{{$t.techniques}}</h4>
 {{- if not .Techniques}}

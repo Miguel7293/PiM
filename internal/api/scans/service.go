@@ -27,6 +27,9 @@ import (
 // set; model is nil when the scan uses no AI.
 type Executor func(ctx context.Context, scan *orchestrator.Scan, model models.Model, sink orchestrator.Sink) error
 
+// pipeline is an Executor that also takes the options of the scan.
+type pipeline func(ctx context.Context, scan *orchestrator.Scan, model models.Model, sink orchestrator.Sink, opts ...scanrun.Option) error
+
 // Options configures a Service. Store is required.
 type Options struct {
 	Store *store.SQLiteStore
@@ -40,7 +43,8 @@ type Options struct {
 	// queue of QueueSize (default 32).
 	Workers   int
 	QueueSize int
-	// Execute replaces the pipeline; tests use it. Default: scanrun.Run.
+	// Execute replaces the pipeline; tests use it. It is not told whether the
+	// scan may read the source code. Default: scanrun.Run.
 	Execute Executor
 	Now     func() time.Time
 }
@@ -50,7 +54,7 @@ type Service struct {
 	store      *store.SQLiteStore
 	modelsPath string
 	getenv     func(string) string
-	execute    Executor
+	execute    pipeline
 	now        func() time.Time
 
 	queue chan *job
@@ -74,6 +78,7 @@ type job struct {
 	project store.Project
 	scan    *orchestrator.Scan
 	model   models.Model
+	opts    []scanrun.Option
 	ctx     context.Context
 	cancel  context.CancelFunc
 	hub     *hub
@@ -121,15 +126,15 @@ func New(opts Options) (*Service, error) {
 		store:      opts.Store,
 		modelsPath: opts.ModelsPath,
 		getenv:     opts.Getenv,
-		execute:    opts.Execute,
 		now:        func() time.Time { return opts.Now().UTC() },
 		queue:      make(chan *job, opts.QueueSize),
 		jobs:       map[string]*job{},
 	}
-	if s.execute == nil {
-		s.execute = func(ctx context.Context, scan *orchestrator.Scan, model models.Model, sink orchestrator.Sink) error {
-			return scanrun.Run(ctx, scan, opts.Store, model, sink)
+	s.execute = func(ctx context.Context, scan *orchestrator.Scan, model models.Model, sink orchestrator.Sink, scanOpts ...scanrun.Option) error {
+		if opts.Execute != nil {
+			return opts.Execute(ctx, scan, model, sink)
 		}
+		return scanrun.Run(ctx, scan, opts.Store, model, sink, scanOpts...)
 	}
 	if _, err := s.store.FailInterrupted(context.Background(), s.now(), interruptedReason); err != nil {
 		return nil, fmt.Errorf("scan service: %w", err)
@@ -177,6 +182,9 @@ type createRequest struct {
 	Scope      string `json:"scope"`
 	Authorized bool   `json:"authorized"`
 	AI         string `json:"ai"`
+	// Source is whether to read the source code of the target. Clients that
+	// predate it leave it out, which means true.
+	Source *bool `json:"source,omitempty"`
 }
 
 // Submit validates req, records the scan as queued and enqueues it.
@@ -204,6 +212,10 @@ func (s *Service) Submit(ctx context.Context, req createRequest) (string, error)
 		}
 	default:
 		return "", errBadAI
+	}
+	var opts []scanrun.Option
+	if req.Source != nil && !*req.Source {
+		opts = append(opts, scanrun.WithoutSource())
 	}
 	scope := strings.TrimSpace(req.Scope)
 	if scope == "" {
@@ -241,6 +253,7 @@ func (s *Service) Submit(ctx context.Context, req createRequest) (string, error)
 		project: project,
 		scan:    &orchestrator.Scan{ID: id, Target: target, Scope: scope, Findings: &findings.Set{}},
 		model:   model,
+		opts:    opts,
 		ctx:     jobCtx,
 		cancel:  cancel,
 		hub:     newHub(),
@@ -327,7 +340,7 @@ func (s *Service) safeExecute(j *job) (err error) {
 	if target != j.scan.Target {
 		return errors.New("target path changed")
 	}
-	return s.execute(j.ctx, j.scan, j.model, j.hub)
+	return s.execute(j.ctx, j.scan, j.model, j.hub, j.opts...)
 }
 
 // failureMessage is what clients see about a failed scan: no stack traces,

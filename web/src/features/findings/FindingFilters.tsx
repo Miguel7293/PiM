@@ -8,6 +8,7 @@ import {
   FILTER_STATUSES,
   FRAMEWORKS,
   SORT_KEYS,
+  USAGE_STATES,
   type FacetCounts,
   type Filters,
   type SortKey,
@@ -17,6 +18,8 @@ export interface FindingFiltersProps {
   filters: Filters;
   counts: FacetCounts;
   sort: SortKey;
+  /** Whether some finding says how it is used; without it there is nothing to filter. */
+  hasUsage: boolean;
   onFilters: (next: Filters) => void;
   onSort: (key: SortKey) => void;
   /** Shown at the end of the second row, e.g. how many findings are listed. */
@@ -29,7 +32,7 @@ export interface FindingFiltersProps {
  * stays as chips because its counters are the first thing people read; the
  * other facets are selects so the row fits on one line.
  */
-export function FindingFilters({ filters, counts, sort, onFilters, onSort, children }: FindingFiltersProps) {
+export function FindingFilters({ filters, counts, sort, hasUsage, onFilters, onSort, children }: FindingFiltersProps) {
   const { t } = useI18n();
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onFilters({ ...filters, [key]: value });
 
@@ -94,6 +97,17 @@ export function FindingFilters({ filters, counts, sort, onFilters, onSort, child
               ...FRAMEWORKS.map((fw) => ({ value: fw, label: counted(t(`framework.${fw}`), counts.framework[fw]) })),
             ]}
           />
+          {(hasUsage || filters.usage !== 'all') && (
+            <Select
+              label={t('usage.title')}
+              value={filters.usage}
+              onChange={(v) => set('usage', v as Filters['usage'])}
+              options={[
+                { value: 'all', label: counted(t('usage.all'), counts.usage.all) },
+                ...USAGE_STATES.map((s) => ({ value: s, label: counted(t(`usage.state.${s}`), counts.usage[s]) })),
+              ]}
+            />
+          )}
         </div>
       </div>
       <div className="pim-finding-filters__row">
@@ -115,7 +129,7 @@ export function FindingFilters({ filters, counts, sort, onFilters, onSort, child
           label={t('findings.sort')}
           value={sort}
           onChange={(v) => onSort(v as SortKey)}
-          options={SORT_KEYS.map((key) => ({ value: key, label: t(`findings.sort.${key}`) }))}
+          options={SORT_KEYS.filter((key) => key !== 'usage' || hasUsage).map((key) => ({ value: key, label: t(`findings.sort.${key}`) }))}
         />
         <label className="pim-finding-toggle">
           <input

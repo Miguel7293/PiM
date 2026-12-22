@@ -197,6 +197,8 @@ func WriteJSONLang(w io.Writer, scan *orchestrator.Scan, lang Lang) error {
 
 var markdownEscaper = strings.NewReplacer(
 	`\`, `\\`,
+	"&", "&amp;",
+	"~", `\~`,
 	"|", `\|`,
 	"`", "\\`",
 	"<", "&lt;",
@@ -226,10 +228,10 @@ var (
 )
 
 // escape makes third-party text render as literal text inside one table cell
-// or list item: backslashes, pipes, backticks and the emphasis, heading, image
-// and link characters (* _ # ! [ ] ( )) are backslash-escaped; < and > become
-// &lt; and &gt;, so no raw HTML or <url> autolink survives; and line breaks
-// are flattened to spaces.
+// or list item: backslashes, pipes, backticks and the emphasis, strikethrough,
+// heading, image and link characters (* _ ~ # ! [ ] ( )) are backslash-escaped;
+// &, < and > become entities, so no raw HTML, <url> autolink or entity written
+// in the text survives; and line breaks are flattened to spaces.
 //
 // Bare links are defanged the usual security-report way, so no viewer
 // autolinks them: http:// and https://, in any case, become hxxp:// and
@@ -353,6 +355,7 @@ func (m *markdown) finding(n int, f findings.Finding) {
 	m.line("- **%s:** %s", m.t(kEPSS), formatEPSS(f.Score.EPSS))
 	m.line("- **%s:** %s", m.t(kKEV), kev)
 	m.line("- **%s:** %s", m.t(kStatus), statusLabel(m.texts, f.Status))
+	m.usage(f.Usage)
 	m.techniques(f.Techniques)
 	m.line("- **%s:**", m.t(kEvidence))
 	for _, e := range f.Evidence {
@@ -360,7 +363,7 @@ func (m *markdown) finding(n int, f findings.Finding) {
 		if e.Kind == findings.Model {
 			marker = "**[" + m.t(kModelOpinion) + "]** "
 		}
-		m.line("  - %s%s — %s: %s — %s: %s", marker, escape(string(e.Kind)),
+		m.line("  - %s%s — %s: %s — %s: %s", marker, escape(evidenceKind(m.texts, e)),
 			m.t(kSource), orNone(e.Source), m.t(kDetail), orNone(e.Detail))
 	}
 	m.line("")
@@ -479,6 +482,8 @@ func WriteMarkdownLang(w io.Writer, scan *orchestrator.Scan, lang Lang) error {
 	m.line("- **%s:** %d", m.t(kStatusCandidates), r.Summary.ByStatus[findings.Candidate])
 	m.line("- **%s:** %d", m.t(kStatusUnsupports), r.Summary.ByStatus[findings.Unsupported])
 	m.line("")
+
+	m.usageSummary(r.Findings)
 
 	var active, discarded []findings.Finding
 	byID := make(map[string]findings.Finding, len(r.Findings))

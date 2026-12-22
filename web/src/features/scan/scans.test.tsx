@@ -176,7 +176,27 @@ describe('new scan form', () => {
     expect(api.requests.find((r) => r.method === 'POST')!.body).toMatchObject({ ai: 'config' });
   });
 
-  it('shows the recognized files and the five phases beside the form', () => {
+  it('reads the code unless the ticked option is cleared', async () => {
+    const api = getFakeApi();
+    api.on('POST', /^\/api\/scans$/, () => json({ error: 'too many scans waiting; try again later' }, 503));
+    renderApp('/scans/new');
+    const box = screen.getByRole('checkbox', { name: 'Leer el código del proyecto' }) as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    const help = document.getElementById(box.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(help).toContain('Se lee en este equipo y no se envía a ningún modelo.');
+
+    fireEvent.change(targetInput(), { target: { value: '/src/app' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirmo que tengo autorización/ }));
+    const posts = () => api.requests.filter((r) => r.method === 'POST').map((r) => (r.body as { source?: boolean }).source);
+    fireEvent.click(button('Iniciar evaluación'));
+    await waitFor(() => expect(posts()).toEqual([true]));
+    await waitFor(() => expect((button('Iniciar evaluación') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(box);
+    fireEvent.click(button('Iniciar evaluación'));
+    await waitFor(() => expect(posts()).toEqual([true, false]));
+  });
+
+  it('shows the recognized files and the six phases beside the form', () => {
     renderApp('/scans/new');
     const table = screen.getByRole('table', { name: 'Archivos que reconoce PiM' });
     const rows = within(table).getAllByRole('row').slice(1);
@@ -186,7 +206,7 @@ describe('new scan form', () => {
     expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Ecosistema', 'Archivos', 'Precisión']);
 
     const phases = within(screen.getByRole('region', { name: 'Qué hace PiM' })).getAllByRole('listitem');
-    expect(phases.map((li) => li.firstChild?.textContent)).toEqual(['Reconocimiento', 'OSINT / CVE', 'Priorización', 'Grafo de ataque', 'Verificador']);
+    expect(phases.map((li) => li.firstChild?.textContent)).toEqual(['Reconocimiento', 'OSINT / CVE', 'Uso en el código', 'Priorización', 'Grafo de ataque', 'Verificador']);
     expect(document.body.textContent).toContain('Los hallazgos son potenciales');
   });
 
@@ -282,7 +302,7 @@ describe('scan flow', () => {
 
     expect(await screen.findByRole('heading', { name: 'Evaluación completada' })).toBeTruthy();
     const post = api.requests.find((r) => r.method === 'POST')!;
-    expect(post.body).toEqual({ target: 'C:\\lab\\shop', scope: 'lab interno', authorized: true, ai: 'none' });
+    expect(post.body).toEqual({ target: 'C:\\lab\\shop', scope: 'lab interno', authorized: true, ai: 'none', source: true });
     expect(heading()).toBe('Evaluando shop');
 
     const progress = screen.getByRole('progressbar', { name: 'Avance' });
@@ -333,14 +353,17 @@ describe('scan helpers', () => {
     expect(agents.map((a) => [a.agent, a.state])).toEqual([
       ['recon', 'done'],
       ['osint', 'running'],
+      ['reach', 'waiting'],
       ['prioritize', 'waiting'],
       ['attackgraph', 'waiting'],
       ['verifier', 'waiting'],
       ['extra', 'failed'],
     ]);
     expect(agents[1]!.message).toBe('consultando');
-    expect(progressRatio(agents)).toBeCloseTo(2 / 6);
+    expect(progressRatio(agents)).toBeCloseTo(2 / 7);
     expect(agentProgress([event('osint', 'started')], 'failed')[1]!.state).toBe('failed');
+    // An old scan, without the agent that looks for uses, does not show it waiting.
+    expect(agentProgress([event('recon', 'finished')], 'completed').map((a) => a.agent)).toEqual(['recon']);
   });
 
   it('keeps each recent folder once, newest first', () => {

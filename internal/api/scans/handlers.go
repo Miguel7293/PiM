@@ -160,7 +160,7 @@ func decodeStrict(w http.ResponseWriter, r *http.Request, dst any) bool {
 		return false
 	case err != nil:
 		// Decoder messages can quote the input; report only the category.
-		WriteError(w, http.StatusBadRequest, "invalid JSON body: expected one object with target, scope, authorized and ai")
+		WriteError(w, http.StatusBadRequest, "invalid JSON body: expected one object with target, scope, authorized, ai and source")
 		return false
 	}
 	return true

@@ -35,8 +35,11 @@ func fixtureFindings() []findings.Finding {
 			Evidence: []findings.Evidence{
 				{Kind: findings.Manifest, Source: "package-lock.json", Detail: "lodash 4.17.15", Location: "package-lock.json:42"},
 				{Kind: findings.Advisory, Source: "osv", Detail: "affected < 4.17.19"},
+				{Kind: findings.Reachability, Source: "verifier", Detail: "produccion: app -> lodash"},
 			},
 			Status: findings.Supported, Agent: "osv",
+			Usage: &findings.Usage{State: findings.FunctionUsed, Function: "zipObjectDeep", LocationsTotal: 5,
+				Locations: []findings.UsageLocation{{File: "src/lib/merge.js", Line: 12}, {File: "src/routes/user.ts", Line: 3}}},
 		},
 		{
 			ComponentID: "pkg:golang/golang.org/x/net", Ecosystem: "Go", Package: "golang.org/x/net", Version: "v0.6.0",
@@ -60,18 +63,21 @@ func fixtureFindings() []findings.Finding {
 			Score:    findings.Score{CVSS: 9.8, Priority: 60.2},
 			Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: "affected < 1.2.6"}},
 			Status:   findings.Unsupported, Agent: "osv",
+			Usage: &findings.Usage{State: findings.UsageUnknown, Reason: "dynamic_loading"},
 		},
 		{
 			ComponentID: "pkg:npm/left-pad", Ecosystem: "npm", Package: "left-pad", Version: "1.0.0",
 			VulnID: "EXAMPLE-0001", Severity: findings.Unknown,
 			Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: "no CVSS score"}},
 			Status:   findings.Candidate, Agent: "osv",
+			Usage: &findings.Usage{State: findings.NotFound, Reason: "tests_only"},
 		},
 		{
 			ComponentID: "pkg:npm/qs", Ecosystem: "npm", Package: "qs", Version: "6.5.2",
 			VulnID: "GHSA-hrpp-h998-j3pp", Severity: findings.Critical,
 			Evidence: []findings.Evidence{{Kind: findings.Advisory, Source: "osv", Detail: "affected < 6.5.3"}},
 			Status:   findings.Candidate, Agent: "osv",
+			Usage: &findings.Usage{State: findings.ViaDependency, Via: "express", Locations: []findings.UsageLocation{{File: "app.js", Line: 1}}},
 		},
 	}
 }
@@ -528,6 +534,8 @@ func TestEscape(t *testing.T) {
 		"_mailto:x":               `\_mailto\[:\]x`,
 		"profile: x":              "profile: x",
 		"@scope/pkg":              "@scope/pkg",
+		"~~x~~":                   `\~\~x\~\~`,
+		"a&#124;b":                `a&amp;\#124;b`,
 		"1.2.3":                   "1.2.3",
 		"pkg@1.2.3":               "pkg@1.2.3",
 		"@scope/pkg@1.2.3":        "@scope/pkg@1.2.3",

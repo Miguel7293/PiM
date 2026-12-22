@@ -11,11 +11,13 @@ import {
   fixedIn,
   formatScore,
   groupTechniques,
+  isDevOnly,
   layoutEvidence,
   packageVersion,
   type Relation,
   type ScoreSource,
 } from './model';
+import { UsageSection } from './UsageSection';
 
 export interface FindingDetailProps {
   finding: Finding;
@@ -132,6 +134,8 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
         </p>
       </section>
 
+      {f.usage && <UsageSection finding={f} usage={f.usage} />}
+
       <section className="pim-finding-section" aria-label={t('findings.evidence')}>
         <h3 className="pim-finding-section__title">{t('findings.evidence')}</h3>
         {f.evidence.length === 0 ? (
@@ -243,7 +247,7 @@ function EvidenceCell({ kind, list }: { kind: EvidenceKind; list: Evidence[] }) 
   const model = kind === 'model';
   return (
     <div className={`pim-evidence__cell${model ? ' pim-evidence__cell--model' : ''}`}>
-      <dt className="pim-evidence__kind">{t(`evidence.${kind}`)}</dt>
+      <dt className="pim-evidence__kind">{t(isDevOnly(list) ? 'evidence.devOnly' : `evidence.${kind}`)}</dt>
       {model && (
         <dd className="pim-evidence__model">
           {t('findings.modelOpinion')}

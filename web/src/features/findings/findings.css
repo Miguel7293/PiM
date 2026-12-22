@@ -64,6 +64,7 @@
 }
 
 .pim-finding-filters__side {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -84,6 +85,21 @@
 .pim-finding-filters .pim-select__control {
   min-height: 28px;
   font-size: var(--text-md);
+}
+
+/* The usage options are long: the control shrinks instead of the page growing. */
+.pim-finding-filters__side .pim-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pim-finding-filters__side .pim-select__label {
+  flex: none;
+}
+
+.pim-finding-filters__side .pim-select__control {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pim-finding-search {
@@ -245,6 +261,15 @@
 
 .pim-finding-row__fix--none {
   color: var(--color-text-muted);
+}
+
+.pim-finding-row__usage {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-finding-row__usage-state {
+  color: var(--color-text);
 }
 
 .pim-finding-row__tags {
@@ -504,6 +529,65 @@
   .pim-evidence__link::after {
     content: " (" attr(href) ")";
   }
+}
+
+/* Usage in the project's code. The rule on the left is only a hint of what the
+   text says; not_found keeps the neutral one, never a "fine" colour. */
+.pim-usage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.pim-usage--function_used,
+.pim-usage--package_used,
+.pim-usage--via_dependency {
+  border-left-color: var(--color-accent-bright);
+}
+
+.pim-usage--unknown {
+  border-left-style: dashed;
+}
+
+.pim-usage__state,
+.pim-usage__note,
+.pim-usage__hint {
+  margin: 0;
+}
+
+.pim-usage__state {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.pim-usage__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-usage__facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pim-usage__facts dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.pim-usage__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Mapping: one bordered column per framework. */

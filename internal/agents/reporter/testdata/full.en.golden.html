@@ -84,6 +84,7 @@ tfoot th, tfoot td { font-weight: 600; border-top: 1px solid var(--border-strong
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; font-size: 0.88rem; }
 .facts dt { color: var(--text-secondary); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+.locs { list-style: none; margin: 0; padding: 0; }
 .techs { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
 .techs li { margin: 1px 0; }
 .techs .fw { display: inline-block; min-width: 64px; color: var(--text-secondary); }
@@ -190,6 +191,21 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <tfoot><tr><th scope="row"><strong>Total</strong></th><td class="num">5</td><td class="num">1</td></tr></tfoot>
 </table>
 </div>
+<div class="box">
+<table class="usage">
+<caption>Use in the project&#39;s code</caption>
+<thead><tr><th scope="col">Use in the code</th><th scope="col" class="num">Findings</th></tr></thead>
+<tbody>
+<tr><th scope="row">Uses the vulnerable function</th><td class="num">1</td></tr>
+<tr><th scope="row">Uses the package</th><td class="num">0</td></tr>
+<tr><th scope="row">Comes through another dependency</th><td class="num">1</td></tr>
+<tr><th scope="row">Could not be determined</th><td class="num">1</td></tr>
+<tr><th scope="row">No use seen (this does not mean it is safe)</th><td class="num">1</td></tr>
+<tr><th scope="row">Without this analysis (npm only)</th><td class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted">For information only: it does not change the priority or confirm that the project is vulnerable or safe.</p>
 </section>
 
 <section aria-labelledby="findings">
@@ -255,6 +271,13 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <dt>CVSS</dt><dd class="mono">7.4 (CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H)</dd>
 <dt>EPSS</dt><dd>1.23 %</dd>
 <dt>KEV</dt><dd>not listed</dd>
+<dt>Use in the code</dt><dd><strong>Uses the vulnerable function.</strong> The code uses a function that the advisory reports as vulnerable.</dd>
+<dt>Vulnerable function</dt><dd class="mono"><bdi>zipObjectDeep</bdi></dd>
+<dt>Locations</dt><dd><ul class="locs">
+<li class="mono"><bdi>src/<wbr>lib/<wbr>merge.js</bdi>:12</li>
+<li class="mono"><bdi>src/<wbr>routes/<wbr>user.ts</bdi>:3</li>
+<li>and 3 more</li>
+</ul></dd>
 </dl>
 <h4>Techniques</h4>
 <ul class="techs">
@@ -269,6 +292,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <tbody>
 <tr><td>advisory</td><td>osv</td><td>affected &lt; 4.17.19</td></tr>
 <tr><td>manifest</td><td>package-lock.json</td><td>lodash 4.17.15</td></tr>
+<tr><td>present in production</td><td>verifier</td><td>produccion: app -&gt; lodash</td></tr>
 </tbody>
 </table>
 </div>
@@ -288,6 +312,11 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <dt>CVSS</dt><dd class="mono">—</dd>
 <dt>EPSS</dt><dd>—</dd>
 <dt>KEV</dt><dd>not listed</dd>
+<dt>Use in the code</dt><dd><strong>Comes through another dependency.</strong> The code uses a dependency that brings this package.</dd>
+<dt>Comes through</dt><dd class="mono"><bdi>express</bdi></dd>
+<dt>Locations</dt><dd><ul class="locs">
+<li class="mono"><bdi>app.js</bdi>:1</li>
+</ul></dd>
 </dl>
 <h4>Techniques</h4>
 <p class="muted">—</p>
@@ -316,6 +345,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <dt>CVSS</dt><dd class="mono">—</dd>
 <dt>EPSS</dt><dd>—</dd>
 <dt>KEV</dt><dd>not listed</dd>
+<dt>Use in the code</dt><dd><strong>No use seen (this does not mean it is safe).</strong> Only tests import the package or a dependency that brings it.</dd>
 </dl>
 <h4>Techniques</h4>
 <p class="muted">—</p>
@@ -417,6 +447,7 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <dt>CVSS</dt><dd class="mono">9.8</dd>
 <dt>EPSS</dt><dd>—</dd>
 <dt>KEV</dt><dd>not listed</dd>
+<dt>Use in the code</dt><dd><strong>Could not be determined.</strong> The code loads modules whose name cannot be known without running it.</dd>
 </dl>
 <h4>Techniques</h4>
 <p class="muted">—</p>

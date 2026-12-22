@@ -36,7 +36,9 @@ Requisitos: Go en el `PATH` y Microsoft Edge o Google Chrome instalado.
 2. `smoke.spec.ts` recorre los escenarios en orden: dashboard vacío, nueva
    evaluación de `testdata/e2e/juice-shop` con progreso en vivo, dashboard,
    hallazgos, rutas, informes, ajustes, acceso sin token, y cambio a inglés
-   y tema claro.
+   y tema claro. Después, `usage.spec.ts` evalúa `usage-app/`, un proyecto
+   pequeño con código que nunca se instala ni se ejecuta: uso en el código,
+   informe a 375, 768 y 1280 px, y evaluación sin leer el código.
 3. Cada prueba falla si la página pide algo a un origen distinto del de
    `pim serve` (`fixtures.ts`).
 4. `global-teardown.ts` detiene el servidor y borra la carpeta temporal.

@@ -295,7 +295,7 @@ describe('finding detail', () => {
       'Manifiesto',
       'Aviso',
       'Rango afectado',
-      'Alcanzable',
+      'Presente en producción',
       'Modelo',
       'Versión con corrección',
     ]);

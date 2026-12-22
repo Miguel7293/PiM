@@ -23,6 +23,19 @@
 - **Candidatos:** 3
 - **No respaldados:** 1
 
+### Uso en el código del proyecto
+
+| Uso en el código | Hallazgos |
+| --- | ---: |
+| Usa la función vulnerable | 1 |
+| Usa el paquete | 0 |
+| Llega por otra dependencia | 1 |
+| No se pudo saber | 1 |
+| No se vio uso (no significa que sea seguro) | 1 |
+| Sin este análisis (solo se hace para npm) | 1 |
+
+Dato informativo: no cambia la prioridad ni confirma que el proyecto sea vulnerable o seguro.
+
 ## Hallazgos
 
 ### 1. golang.org/x/net@v0.6.0 — GO-2023-1571
@@ -52,6 +65,9 @@
 - **EPSS:** 1.23 %
 - **KEV:** no consta
 - **Estado:** respaldado
+- **Uso en el código:** Usa la función vulnerable. El código usa una función que el aviso señala como vulnerable.
+  - Función vulnerable: zipObjectDeep
+  - Ubicaciones: src/lib/merge.js:12, src/routes/user.ts:3 y 3 más
 - **Técnicas:**
   - CWE: CWE-1321 (Prototype Pollution)
   - CAPEC: CAPEC-1 (Accessing Functionality Not Properly Constrained by ACLs)
@@ -59,6 +75,7 @@
 - **Evidencias:**
   - advisory — fuente: osv — detalle: affected &lt; 4.17.19
   - manifest — fuente: package-lock.json — detalle: lodash 4.17.15
+  - presente en producción — fuente: verifier — detalle: produccion: app -&gt; lodash
 
 ### 3. qs@6.5.2 — GHSA-hrpp-h998-j3pp
 
@@ -70,6 +87,9 @@
 - **EPSS:** —
 - **KEV:** no consta
 - **Estado:** candidato
+- **Uso en el código:** Llega por otra dependencia. El código usa una dependencia que trae este paquete.
+  - Llega por: express
+  - Ubicaciones: app.js:1
 - **Técnicas:** —
 - **Evidencias:**
   - advisory — fuente: osv — detalle: affected &lt; 6.5.3
@@ -84,6 +104,7 @@
 - **EPSS:** —
 - **KEV:** no consta
 - **Estado:** candidato
+- **Uso en el código:** No se vio uso (no significa que sea seguro). Solo las pruebas importan el paquete o una dependencia que lo trae.
 - **Técnicas:** —
 - **Evidencias:**
   - advisory — fuente: osv — detalle: no CVSS score
@@ -141,6 +162,7 @@ El verificador no encontró respaldo para estos hallazgos; no cuentan como riesg
 - **EPSS:** —
 - **KEV:** no consta
 - **Estado:** no respaldado
+- **Uso en el código:** No se pudo saber. El código carga módulos cuyo nombre no se puede saber sin ejecutarlo.
 - **Técnicas:** —
 - **Evidencias:**
   - advisory — fuente: osv — detalle: affected &lt; 1.2.6

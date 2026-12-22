@@ -23,6 +23,19 @@
 - **Candidates:** 3
 - **Unsupported:** 1
 
+### Use in the project's code
+
+| Use in the code | Findings |
+| --- | ---: |
+| Uses the vulnerable function | 1 |
+| Uses the package | 0 |
+| Comes through another dependency | 1 |
+| Could not be determined | 1 |
+| No use seen (this does not mean it is safe) | 1 |
+| Without this analysis (npm only) | 1 |
+
+For information only: it does not change the priority or confirm that the project is vulnerable or safe.
+
 ## Findings
 
 ### 1. golang.org/x/net@v0.6.0 — GO-2023-1571
@@ -52,6 +65,9 @@
 - **EPSS:** 1.23 %
 - **KEV:** not listed
 - **Status:** supported
+- **Use in the code:** Uses the vulnerable function. The code uses a function that the advisory reports as vulnerable.
+  - Vulnerable function: zipObjectDeep
+  - Locations: src/lib/merge.js:12, src/routes/user.ts:3 and 3 more
 - **Techniques:**
   - CWE: CWE-1321 (Prototype Pollution)
   - CAPEC: CAPEC-1 (Accessing Functionality Not Properly Constrained by ACLs)
@@ -59,6 +75,7 @@
 - **Evidence:**
   - advisory — source: osv — detail: affected &lt; 4.17.19
   - manifest — source: package-lock.json — detail: lodash 4.17.15
+  - present in production — source: verifier — detail: produccion: app -&gt; lodash
 
 ### 3. qs@6.5.2 — GHSA-hrpp-h998-j3pp
 
@@ -70,6 +87,9 @@
 - **EPSS:** —
 - **KEV:** not listed
 - **Status:** candidate
+- **Use in the code:** Comes through another dependency. The code uses a dependency that brings this package.
+  - Comes through: express
+  - Locations: app.js:1
 - **Techniques:** —
 - **Evidence:**
   - advisory — source: osv — detail: affected &lt; 6.5.3
@@ -84,6 +104,7 @@
 - **EPSS:** —
 - **KEV:** not listed
 - **Status:** candidate
+- **Use in the code:** No use seen (this does not mean it is safe). Only tests import the package or a dependency that brings it.
 - **Techniques:** —
 - **Evidence:**
   - advisory — source: osv — detail: no CVSS score
@@ -141,6 +162,7 @@ The verifier found no support for these findings; they do not count as active ri
 - **EPSS:** —
 - **KEV:** not listed
 - **Status:** unsupported
+- **Use in the code:** Could not be determined. The code loads modules whose name cannot be known without running it.
 - **Techniques:** —
 - **Evidence:**
   - advisory — source: osv — detail: affected &lt; 1.2.6

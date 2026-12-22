@@ -174,6 +174,17 @@
   color: var(--color-kev-text);
 }
 
+.pim-scan-form__source {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pim-scan-form__source .pim-note {
+  grid-column: 2;
+}
+
 .pim-scan-form__model {
   display: flex;
   flex-wrap: wrap;
@@ -181,6 +192,7 @@
   gap: var(--space-2) var(--space-3);
 }
 
+.pim-scan-form__source input,
 .pim-scan-form__model input {
   flex: none;
   width: 20px;
@@ -189,6 +201,7 @@
   accent-color: var(--color-accent-bright);
 }
 
+.pim-scan-form__source label,
 .pim-scan-form__model label {
   cursor: pointer;
 }

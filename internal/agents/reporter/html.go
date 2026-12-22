@@ -154,6 +154,7 @@ type htmlFinding struct {
 	Model                bool
 	Techniques           []htmlFramework
 	Evidence             []htmlEvidence
+	Usage                *usageText
 	Discarded            bool
 }
 
@@ -198,6 +199,7 @@ type htmlView struct {
 	Coverage   []htmlTactic
 	HasCover   bool
 	Gaps       []findings.Gap
+	Usage      []usageCount
 }
 
 func htmlTechniques(ts []findings.Technique) []htmlFramework {
@@ -256,6 +258,7 @@ func newHTMLFinding(texts map[string]string, n int, f findings.Finding, discarde
 		Status:      plainStatus(texts, f.Status),
 		StatusClass: "st-" + string(f.Status),
 		Techniques:  htmlTechniques(f.Techniques),
+		Usage:       newUsageText(texts, f.Usage),
 		Discarded:   discarded,
 	}
 	if len(f.Aliases) > 0 {
@@ -265,7 +268,7 @@ func newHTMLFinding(texts map[string]string, n int, f findings.Finding, discarde
 		h.CVEs = strings.Join(cves, ", ")
 	}
 	for _, e := range f.Evidence {
-		ev := htmlEvidence{Kind: string(e.Kind), Source: orDash(e.Source), Detail: orDash(e.Detail), Model: e.Kind == findings.Model}
+		ev := htmlEvidence{Kind: evidenceKind(texts, e), Source: orDash(e.Source), Detail: orDash(e.Detail), Model: e.Kind == findings.Model}
 		h.Model = h.Model || ev.Model
 		h.Evidence = append(h.Evidence, ev)
 	}
@@ -330,6 +333,7 @@ func buildHTMLView(scan *orchestrator.Scan, lang Lang) (htmlView, error) {
 		Candidates: r.Summary.ByStatus[findings.Candidate],
 		Unsupports: r.Summary.ByStatus[findings.Unsupported],
 		Gaps:       r.Gaps,
+		Usage:      countUsage(texts, r.Findings),
 	}
 	for k, s := range texts {
 		v.T[k] = catalogHTML(s)

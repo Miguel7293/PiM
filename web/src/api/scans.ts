@@ -45,6 +45,8 @@ export interface CreateScanRequest {
   scope: string;
   authorized: boolean;
   ai: AiChoice;
+  /** Whether to read the project's source code; the API assumes true. */
+  source?: boolean;
 }
 
 export type AgentEventKind = 'started' | 'progress' | 'finished' | 'failed';
