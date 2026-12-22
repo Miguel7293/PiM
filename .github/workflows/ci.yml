@@ -109,6 +109,8 @@ jobs:
         with:
           name: playwright-results
           path: web/e2e/.results/
+          # .results is a hidden folder, which the action leaves out by default.
+          include-hidden-files: true
           retention-days: 7
 
   docker:

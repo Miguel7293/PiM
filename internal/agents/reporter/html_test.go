@@ -122,7 +122,7 @@ func TestHTMLContent(t *testing.T) {
 	for _, want := range []string{
 		"<title>Informe de vulnerabilidades — github.com/example/app</title>",
 		`<dd class="mono">2026-11-30 14:15:00 UTC</dd>`,
-		`<h1>Evaluación de dependencias: <span class="mono">github.com/example/app</span></h1>`,
+		`<h1>Evaluación de dependencias: <span class="mono">github.com/<wbr>example/<wbr>app</span></h1>`,
 		"<strong>potenciales</strong>",
 		`<span class="sev sev-critical">Crítica</span>`,
 		`<th scope="row"><span class="sev sev-unknown">Desconocida</span></th><td class="num">1</td>`,
@@ -319,5 +319,18 @@ func TestHTMLErrors(t *testing.T) {
 		if err := WriteHTML(w, scan, EN); err == nil {
 			t.Errorf("WriteHTML ignored writer failure (short=%v)", w.short)
 		}
+	}
+}
+
+// A path such as /home/user/project has no place to wrap of its own, and in the
+// title it made the page scroll sideways on a phone.
+func TestHTMLTitleWrapsLongPaths(t *testing.T) {
+	var b bytes.Buffer
+	scan := &orchestrator.Scan{Target: "/home/runner/work/a-long-project", Findings: &findings.Set{}}
+	if err := WriteHTML(&b, scan, ES); err != nil {
+		t.Fatal(err)
+	}
+	if want := "/<wbr>home/<wbr>runner/<wbr>work/<wbr>a-long-project</span></h1>"; !strings.Contains(b.String(), want) {
+		t.Errorf("the title does not have %q", want)
 	}
 }
