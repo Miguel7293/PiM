@@ -1,0 +1,32 @@
+[
+  {
+    "id": "example-echo",
+    "advisory": "GHSA-xxxx-xxxx-xxxx",
+    "ecosystem": "npm",
+    "package": "pim-example-echo",
+    "versions": ["0.0.1", "0.0.2"],
+    "control": {
+      "request": {
+        "method": "POST",
+        "headers": [{ "name": "Accept", "value": "application/json" }],
+        "content_type": "application/json",
+        "body": "{\"text\":\"{{marker}}\"}"
+      },
+      "expect": { "statuses": [200], "marker": "present" }
+    },
+    "check": {
+      "request": {
+        "method": "POST",
+        "headers": [{ "name": "Accept", "value": "application/json" }],
+        "content_type": "application/json",
+        "body": "{\"text\":\"hello\",\"note\":\"{{marker}}\"}"
+      },
+      "expect": { "statuses": [200], "marker": "present" }
+    },
+    "proves_reached": true,
+    "harmless": "The package does not exist. The request only asks for a short text to be returned as it was sent.",
+    "sources": ["https://example.com/pim-example-echo"],
+    "reviewed_by": "Example Reviewer",
+    "reviewed": "2026-12-21"
+  }
+]
