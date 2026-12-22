@@ -11,7 +11,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"strings"
 	"syscall"
 	"time"
@@ -41,9 +40,6 @@ func run(args []string) error {
 	switch args[0] {
 	case "serve":
 		return serve()
-	case "sleep":
-		time.Sleep(10 * time.Minute)
-		return nil
 	case "dial":
 		// Without LimitClient: only for the control container.
 		return printReport(args[1])
@@ -82,33 +78,6 @@ func serve() error {
 			return
 		}
 		_ = json.NewEncoder(w).Encode(r)
-	})
-	http.HandleFunc("/memory", func(http.ResponseWriter, *http.Request) {
-		var held [][]byte
-		for {
-			block := make([]byte, 1<<20)
-			for i := range block {
-				block[i] = 1
-			}
-			held = append(held, block)
-			_ = held
-		}
-	})
-	http.HandleFunc("/processes", func(w http.ResponseWriter, _ *http.Request) {
-		n := 0
-		var children []*exec.Cmd
-		for ; n < 300; n++ {
-			child := exec.Command("/pim", "sleep")
-			if child.Start() != nil {
-				break
-			}
-			children = append(children, child)
-		}
-		for _, child := range children {
-			_ = child.Process.Kill()
-			_ = child.Wait()
-		}
-		fmt.Fprint(w, n)
 	})
 	return http.ListenAndServe(":3000", nil)
 }

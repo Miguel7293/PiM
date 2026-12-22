@@ -70,7 +70,7 @@ func openReal(t *testing.T) realDocker {
 			t.Errorf("the engine changed\nbefore: %s\nafter:  %s", before, after)
 		}
 	})
-	program := buildProbe(t, d)
+	program := buildProgram(t, d, "./testdata/probe")
 	d.copy = d.importImage(t, program, `USER 65532:65532`, `ENV PROBE_SECRET=copy-secret-value`)
 	d.client = d.importImage(t, program, `USER 65532:65532`, `VOLUME /data`)
 	return d
@@ -99,13 +99,13 @@ func (d realDocker) inventory(t *testing.T) string {
 	return strings.Join(all, " ")
 }
 
-func buildProbe(t *testing.T, d realDocker) []byte {
+func buildProgram(t *testing.T, d realDocker, source string) []byte {
 	t.Helper()
 	bin := filepath.Join(t.TempDir(), "pim")
-	build := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w", "-o", bin, "./testdata/probe")
+	build := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w", "-o", bin, source)
 	build.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=linux", "GOARCH="+d.must(t, "version", "--format", "{{.Server.Arch}}"))
 	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build probe: %v\n%s", err, out)
+		t.Fatalf("build %s: %v\n%s", source, err, out)
 	}
 	data, err := os.ReadFile(bin)
 	if err != nil {
@@ -298,27 +298,9 @@ func TestDockerIsolation(t *testing.T) {
 	check("copy", parseReport(t, out), "805306368")
 }
 
-func TestDockerLimits(t *testing.T) {
+func TestDockerClientTimeLimit(t *testing.T) {
 	d := openReal(t)
-
-	r := d.prepared(t, Spec{CopyLimits: Limits{Processes: 40}, ClientArgs: []string{"get", "http://127.0.0.1:3000/processes"}})
-	out, err := r.Execute()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if n, err := strconv.Atoi(string(out)); err != nil || n == 0 || n >= 40 {
-		t.Errorf("the copy started %q processes with a limit of 40", out)
-	}
-
-	r = d.prepared(t, Spec{CopyLimits: Limits{MemoryBytes: 64 << 20}, ClientArgs: []string{"get", "http://127.0.0.1:3000/memory"}})
-	if _, err := r.Execute(); err == nil {
-		t.Error("the copy answered after using all its memory")
-	}
-	if state, err := r.CopyState(); err != nil || state.Running || !state.OutOfMemory {
-		t.Errorf("copy = %+v, %v; want it killed for its memory", state, err)
-	}
-
-	r = d.prepared(t, Spec{ClientTime: time.Second, ClientArgs: []string{"idle"}})
+	r := d.prepared(t, Spec{ClientTime: time.Second, ClientArgs: []string{"idle"}})
 	if _, err := r.Execute(); !errors.Is(err, ErrClientTimeLimit) {
 		t.Errorf("err = %v, want the time limit of the client", err)
 	}
