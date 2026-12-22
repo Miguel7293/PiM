@@ -131,6 +131,15 @@ docker exec pim /pim mirror update
 docker exec -i pim /pim secrets set NVD_API_KEY     # reads the value from stdin
 ```
 
+`/pim licenses` prints the licenses of what the binary includes. The base image,
+`distroless/static-debian12`, adds the Debian packages `base-files`, `netbase`,
+`tzdata`, `media-types` and `ca-certificates`. Their licenses are in the image,
+in `/usr/share/doc/<package>/copyright` and `/usr/share/common-licenses`:
+
+```sh
+docker cp pim:/usr/share/doc ./image-licenses
+```
+
 ---
 
 ## Español
@@ -260,4 +269,13 @@ del binario:
 ```sh
 docker exec pim /pim mirror update
 docker exec -i pim /pim secrets set NVD_API_KEY     # lee el valor de stdin
+```
+
+`/pim licenses` muestra las licencias de lo que incluye el binario. La imagen
+base, `distroless/static-debian12`, añade los paquetes de Debian `base-files`,
+`netbase`, `tzdata`, `media-types` y `ca-certificates`. Sus licencias están en la
+imagen, en `/usr/share/doc/<paquete>/copyright` y `/usr/share/common-licenses`:
+
+```sh
+docker cp pim:/usr/share/doc ./licencias-imagen
 ```

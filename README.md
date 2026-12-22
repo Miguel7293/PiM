@@ -501,6 +501,7 @@ The project is at an early stage. Ideas, architecture reviews and issues are wel
 ## License
 
 PiM is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+`pim licenses` prints the notices of the third-party code and data it includes.
 
 <br/>
 
@@ -961,6 +962,7 @@ los issues son bienvenidos.
 ### Licencia
 
 PiM se distribuye bajo la [Licencia Pública General Affero de GNU v3.0](LICENSE) (AGPL-3.0).
+`pim licenses` muestra los avisos del código y los datos de terceros que incluye.
 
 <div align="center">
 <br/>

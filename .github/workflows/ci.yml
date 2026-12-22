@@ -98,6 +98,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+      # Needs Go and node_modules, which only this job has together.
+      - name: Check the third-party notices are up to date
+        working-directory: .
+        run: go run ./internal/notices/gen -check
       - run: npm run test:e2e
       - name: Upload Playwright results
         if: failure()

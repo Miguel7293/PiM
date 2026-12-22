@@ -59,7 +59,7 @@ func main() {
 }
 
 func help(w io.Writer) {
-	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
+	fmt.Fprintln(w, "Uso: pim <comando>\n  version\n  licenses\n  mirror update [--db PATH] [--ecosystem LISTA] [--source osv,nvd,kev,epss]\n  scan TARGET [--db PATH] [--scope TEXTO] [--format md|json|html] [--out ARCHIVO] [--models ARCHIVO] [--lang es|en]\n  secrets <set|list|delete|rotate|keypath> [--dir PATH]\n  serve\n  help")
 }
 func flags(name string, stderr io.Writer) *flag.FlagSet {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -82,6 +82,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		}
 		_, err = fmt.Fprintf(stdout, "version: %s\ncommit: %s\ndate: %s\ndata: %s\nkey: %s\n", version.Version, version.Commit, version.Date, dir, filepath.Join(dir, "secret.key"))
 		return err
+	case "licenses":
+		return licenses(args[1:], stdout)
 	case "mirror":
 		if len(args) < 2 || args[1] != "update" {
 			help(stderr)

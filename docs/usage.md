@@ -34,6 +34,12 @@ Every command that stores something uses the data directory:
 Prints the version, commit and build date embedded at build time. Takes no
 arguments.
 
+#### `pim licenses`
+
+Prints the name, version, license and full license text of the third-party code,
+fonts and data inside the binary. Works offline, without the data directory.
+Takes no arguments.
+
 #### `pim mirror update`
 
 Downloads the public vulnerability databases into the local mirror. No data
@@ -242,6 +248,12 @@ Todo comando que guarda algo usa el directorio de datos:
 
 Muestra la versión, el commit y la fecha de compilación incrustados al
 compilar. No admite argumentos.
+
+#### `pim licenses`
+
+Muestra el nombre, la versión, la licencia y su texto completo de cada
+componente de terceros incluido en el binario: código, fuentes y datos. Funciona
+sin red y sin el directorio de datos. No admite argumentos.
 
 #### `pim mirror update`
 
