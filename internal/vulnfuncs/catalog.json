@@ -1,0 +1,524 @@
+[
+  {
+    "id": "GHSA-vc2v-76pw-4v95",
+    "aliases": [
+      "CVE-2026-87776"
+    ],
+    "ecosystem": "npm",
+    "package": "compression",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "sources": [
+      "https://github.com/expressjs/compression/commit/151f63e91e1b64f8fb0b064e19321a4f28db6bff"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-6g6m-m6h5-w9gf",
+    "aliases": [
+      "CVE-2020-15084"
+    ],
+    "ecosystem": "npm",
+    "package": "express-jwt",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "algorithms-not-set",
+    "sources": [
+      "https://github.com/advisories/GHSA-6g6m-m6h5-w9gf",
+      "https://github.com/auth0/express-jwt/commit/7ecab5f8f0cab5297c2b863596566eb0c019cdef"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-5v7r-6r5c-r473",
+    "aliases": [
+      "CVE-2026-31808"
+    ],
+    "ecosystem": "npm",
+    "package": "file-type",
+    "functions": [
+      {
+        "name": "FileTypeParser"
+      },
+      {
+        "name": "fileTypeFromBlob"
+      },
+      {
+        "name": "fileTypeFromBuffer"
+      },
+      {
+        "name": "fileTypeFromFile"
+      },
+      {
+        "name": "fileTypeFromStream"
+      },
+      {
+        "name": "fileTypeFromTokenizer"
+      },
+      {
+        "name": "fileTypeStream"
+      },
+      {
+        "name": "fromBlob"
+      },
+      {
+        "name": "fromBuffer"
+      },
+      {
+        "name": "fromFile"
+      },
+      {
+        "name": "fromStream"
+      },
+      {
+        "name": "fromTokenizer"
+      },
+      {
+        "name": "stream"
+      }
+    ],
+    "sources": [
+      "https://github.com/sindresorhus/file-type/commit/319abf871b50ba2fa221b4a7050059f1ae096f4f",
+      "https://github.com/sindresorhus/file-type/blob/v21.3.0/core.js",
+      "https://github.com/sindresorhus/file-type/blob/v21.3.0/index.js",
+      "https://github.com/sindresorhus/file-type/blob/v16.5.4/core.js",
+      "https://github.com/sindresorhus/file-type/blob/v16.5.4/index.js",
+      "https://github.com/sindresorhus/file-type/blob/v16.5.4/browser.js"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-2883-xcg3-v3hh",
+    "aliases": [
+      "CVE-2026-84375"
+    ],
+    "ecosystem": "npm",
+    "package": "js-yaml",
+    "functions": [
+      {
+        "name": "load"
+      },
+      {
+        "name": "loadAll"
+      },
+      {
+        "name": "safeLoad"
+      },
+      {
+        "name": "safeLoadAll"
+      }
+    ],
+    "sources": [
+      "https://github.com/nodeca/js-yaml/commit/3485bc06ff8a0251505f44a00414d90df2466639",
+      "https://github.com/nodeca/js-yaml/blob/3.15.0/lib/js-yaml/loader.js",
+      "https://github.com/nodeca/js-yaml/blob/4.3.0/lib/loader.js"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-5p4m-2wfm-xmqj",
+    "ecosystem": "npm",
+    "package": "js-yaml",
+    "functions": [
+      {
+        "name": "load"
+      },
+      {
+        "name": "loadAll"
+      },
+      {
+        "name": "safeLoad"
+      },
+      {
+        "name": "safeLoadAll"
+      }
+    ],
+    "sources": [
+      "https://github.com/nodeca/js-yaml/commit/22a8071ef032117bc6249c330b240ac3aa2d3ded",
+      "https://github.com/nodeca/js-yaml/blob/3.15.0/lib/js-yaml/loader.js",
+      "https://github.com/nodeca/js-yaml/blob/4.3.0/lib/loader.js"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-8cf7-32gw-wr33",
+    "aliases": [
+      "CVE-2022-23539"
+    ],
+    "ecosystem": "npm",
+    "package": "jsonwebtoken",
+    "functions": [
+      {
+        "name": "sign"
+      },
+      {
+        "name": "verify"
+      }
+    ],
+    "condition": "mismatched-key-type",
+    "sources": [
+      "https://github.com/advisories/GHSA-8cf7-32gw-wr33",
+      "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-c7hr-j4mj-j2w6",
+    "aliases": [
+      "CVE-2015-9235"
+    ],
+    "ecosystem": "npm",
+    "package": "jsonwebtoken",
+    "functions": [
+      {
+        "name": "verify"
+      }
+    ],
+    "sources": [
+      "https://github.com/auth0/node-jsonwebtoken/commit/1bb584bc382295eeb7ee8c4452a673a77a68b687"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-hjrf-2m68-5959",
+    "aliases": [
+      "CVE-2022-23541"
+    ],
+    "ecosystem": "npm",
+    "package": "jsonwebtoken",
+    "functions": [
+      {
+        "name": "verify"
+      }
+    ],
+    "condition": "shared-key-retrieval-function",
+    "sources": [
+      "https://github.com/advisories/GHSA-hjrf-2m68-5959"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-qwph-4952-7xr6",
+    "aliases": [
+      "CVE-2022-23540"
+    ],
+    "ecosystem": "npm",
+    "package": "jsonwebtoken",
+    "functions": [
+      {
+        "name": "verify"
+      }
+    ],
+    "condition": "algorithms-not-set",
+    "sources": [
+      "https://github.com/advisories/GHSA-qwph-4952-7xr6"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-4xc9-xhrj-v574",
+    "aliases": [
+      "CVE-2018-16487"
+    ],
+    "ecosystem": "npm",
+    "package": "lodash",
+    "functions": [
+      {
+        "name": "defaultsDeep",
+        "subpaths": [
+          "lodash/defaultsDeep",
+          "lodash/fp/defaultsDeep",
+          "lodash/object/defaultsDeep"
+        ]
+      },
+      {
+        "name": "defaultsDeepAll",
+        "subpaths": [
+          "lodash/fp/defaultsDeepAll"
+        ]
+      },
+      {
+        "name": "merge",
+        "subpaths": [
+          "lodash/merge",
+          "lodash/fp/merge",
+          "lodash/object/merge"
+        ]
+      },
+      {
+        "name": "mergeAll",
+        "subpaths": [
+          "lodash/fp/mergeAll"
+        ]
+      },
+      {
+        "name": "mergeAllWith",
+        "subpaths": [
+          "lodash/fp/mergeAllWith"
+        ]
+      },
+      {
+        "name": "mergeWith",
+        "subpaths": [
+          "lodash/mergeWith",
+          "lodash/fp/mergeWith"
+        ]
+      }
+    ],
+    "sources": [
+      "https://github.com/advisories/GHSA-4xc9-xhrj-v574",
+      "https://github.com/lodash/lodash/blob/4.17.10-npm/fp/_mapping.js",
+      "https://github.com/lodash/lodash/blob/3.10.1-npm/object/defaultsDeep.js"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-9f6g-j8ch-79g4",
+    "aliases": [
+      "CVE-2026-87859"
+    ],
+    "ecosystem": "npm",
+    "package": "morgan",
+    "functions": [
+      {
+        "name": "compile"
+      },
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "quoted-token-in-format",
+    "sources": [
+      "https://github.com/expressjs/morgan/commit/4b695edf967ce179cdf4009fe8cddd184b7511ee",
+      "https://github.com/expressjs/morgan/blob/1.11.0/index.js"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-jxfw-x594-9x9m",
+    "aliases": [
+      "CVE-2026-15603"
+    ],
+    "ecosystem": "npm",
+    "package": "morgan",
+    "functions": [
+      {
+        "name": "compile"
+      },
+      {
+        "name": "default"
+      },
+      {
+        "name": "dev"
+      }
+    ],
+    "sources": [
+      "https://github.com/expressjs/morgan/commit/fbf93833186920cc39bb19b247e4a86b61bef4fe",
+      "https://github.com/expressjs/morgan/blob/1.11.0/index.js"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-q7qp-rjg7-q26m",
+    "aliases": [
+      "CVE-2026-113872"
+    ],
+    "ecosystem": "npm",
+    "package": "multer",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "async-file-filter",
+    "sources": [
+      "https://github.com/advisories/GHSA-q7qp-rjg7-q26m"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-3j7m-hmh3-9jmp",
+    "aliases": [
+      "CVE-2016-1000237"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "sources": [
+      "https://github.com/apostrophecms/sanitize-html/commit/762fbc7bba389f3f789cc291c1eb2b64f60f2caf"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-cgfm-xwp7-2cvr",
+    "aliases": [
+      "CVE-2022-25887"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "sources": [
+      "https://github.com/apostrophecms/sanitize-html/commit/b4682c12fd30e12e82fa2d9b766de91d7d2cd23c"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-cv27-6wvh-8x7j",
+    "aliases": [
+      "CVE-2026-113661"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "meta-refresh-allowed",
+    "sources": [
+      "https://github.com/apostrophecms/apostrophe/commit/f84fd41cbf6c22eb8d0008fc9c25df1f7130b350"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-jxwj-j7wr-gfrw",
+    "aliases": [
+      "CVE-2026-63670"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "textarea-or-xmp-allowed",
+    "sources": [
+      "https://github.com/apostrophecms/apostrophe/commit/eae1fb2b72ec5d1c27d0977509c6482a0408f725"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-mjxr-4v3x-q3m4",
+    "aliases": [
+      "CVE-2021-26540"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "iframe-hostnames-with-relative-urls",
+    "sources": [
+      "https://github.com/apostrophecms/sanitize-html/pull/460"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-qhxp-v273-g94h",
+    "aliases": [
+      "CVE-2019-25225"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "transform-tags",
+    "sources": [
+      "https://github.com/advisories/GHSA-qhxp-v273-g94h",
+      "https://github.com/apostrophecms/sanitize-html/commit/712cb6895825c8bb6ede71a16b42bade42abcaf3"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-rjqq-98f6-6j3r",
+    "aliases": [
+      "CVE-2021-26539"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "iframe-hostnames",
+    "sources": [
+      "https://github.com/apostrophecms/sanitize-html/commit/bdf7836ef8f0e5b21f9a1aab0623ae8fcd09c1da"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-rm97-x556-q36h",
+    "aliases": [
+      "CVE-2024-21501"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "style-attribute-allowed",
+    "sources": [
+      "https://github.com/apostrophecms/sanitize-html/commit/c5dbdf77fe8b836d3bf4554ea39edb45281ec0b4"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-x3q4-9hxx-gx8m",
+    "aliases": [
+      "CVE-2026-113654"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "noscript-in-non-text-tags",
+    "sources": [
+      "https://github.com/apostrophecms/apostrophe/commit/f84fd41cbf6c22eb8d0008fc9c25df1f7130b350"
+    ],
+    "reviewed": "2026-12-21"
+  },
+  {
+    "id": "GHSA-xc6g-ggrc-qq4r",
+    "aliases": [
+      "CVE-2017-16016"
+    ],
+    "ecosystem": "npm",
+    "package": "sanitize-html",
+    "functions": [
+      {
+        "name": "default"
+      }
+    ],
+    "condition": "non-text-tag-allowed",
+    "sources": [
+      "https://github.com/apostrophecms/sanitize-html/commit/5d205a1005ba0df80e21d8c64a15bb3accdb2403"
+    ],
+    "reviewed": "2026-12-21"
+  }
+]
