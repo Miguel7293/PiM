@@ -287,12 +287,13 @@ func TestParseRejectsDocument(t *testing.T) {
 }
 
 func TestFill(t *testing.T) {
-	marker, err := NewMarker()
+	markers, err := NewMarkers()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if other, err := NewMarker(); err != nil || other == marker {
-		t.Errorf("second marker = %q, %v", other, err)
+	marker := markers.Control
+	if other, err := NewMarkers(); err != nil || markers.Check == marker || other.Control == marker || other.Check == markers.Check {
+		t.Errorf("markers = %+v and %+v, %v", markers, other, err)
 	}
 	r := Request{Method: "POST", Headers: []Header{{"User-Agent", "a " + Placeholder}}, Body: "b " + Placeholder}
 	got, err := r.Fill(marker)
@@ -314,7 +315,7 @@ func FuzzParse(f *testing.F) {
 	for _, seed := range []string{``, `null`, `[]`, `[{}]`, `[[[`, `[{"id":`, `[` + entry + `]`, `[` + entry + `,` + entry + `]`} {
 		f.Add([]byte(seed))
 	}
-	const marker = "pim00000000000000000000000000000000"
+	markers := Markers{Control: "pim" + strings.Repeat("0", 32), Check: "pim" + strings.Repeat("1", 32)}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		c, err := parse(data, today)
 		if (c == nil) == (err == nil) {
@@ -324,10 +325,10 @@ func FuzzParse(f *testing.F) {
 			return
 		}
 		for _, e := range c.entries {
-			if _, err := e.Check.Request.Fill(marker); err != nil {
+			if _, err := e.Check.Request.Fill(markers.Check); err != nil {
 				t.Error(err)
 			}
-			v := Decide(e, marker, &Response{Status: 200}, &Response{Status: 200})
+			v := Decide(e, markers, &Response{Status: 200}, &Response{Status: 200})
 			if err := v.Validate(); err != nil || v.Check != e.ID {
 				t.Errorf("Decide = %+v, %v", v, err)
 			}

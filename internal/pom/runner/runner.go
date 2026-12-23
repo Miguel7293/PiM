@@ -112,6 +112,9 @@ type Request struct {
 // Outcome is what happened. Validation is nil when there is no result.
 type Outcome struct {
 	Validation *findings.Validation
+	// Kept is the confirmed result that stays saved instead of Validation,
+	// which is then only in the log.
+	Kept *findings.Validation
 	// Warnings are containers that were left alone because of doubts.
 	Warnings []string
 }
@@ -246,11 +249,11 @@ func (r *Runner) Run(ctx context.Context, req Request) (Outcome, error) {
 	if err != nil {
 		return out, err
 	}
-	marker, err := checks.NewMarker()
+	markers, err := checks.NewMarkers()
 	if err != nil {
 		return out, err
 	}
-	args, err := client.Plan{Port: port, Route: req.Route, Marker: marker, Control: entry.Control.Request, Check: entry.Check.Request}.Args()
+	args, err := client.Plan{Port: port, Route: req.Route, Markers: markers, Control: entry.Control.Request, Check: entry.Check.Request}.Args()
 	if err != nil {
 		return out, err
 	}
@@ -263,7 +266,7 @@ func (r *Runner) Run(ctx context.Context, req Request) (Outcome, error) {
 	if req.OnRun != nil {
 		req.OnRun(current.ID())
 	}
-	a := attempt{r, current, req, wanted, finding, entry, marker, grant.AuthorizedBy}
+	a := attempt{r, current, req, wanted, finding, entry, markers, grant.AuthorizedBy}
 	v, err := a.try(ctx, sandbox.Spec{Copy: app.Image, Client: own.Image, ClientArgs: args, ClientTime: client.MaxTime})
 	// Before saving, so that nothing of the copy waits for the database.
 	var cleanup error
@@ -281,8 +284,10 @@ func (r *Runner) Run(ctx context.Context, req Request) (Outcome, error) {
 		return out, errors.Join(err, cleanup)
 	}
 	out.Validation = &v
+	kept, err := r.store.SaveValidation(ctx, scanID, finding.ID, v)
+	out.Kept = kept
 	return out, errors.Join(
-		r.store.SaveValidation(ctx, scanID, finding.ID, v),
+		err,
 		r.auth.Finished(ctx, req.Actor, req.ProjectID, finding.ID, current.ID(), v),
 		cleanup)
 }
@@ -340,7 +345,7 @@ type attempt struct {
 
 	finding findings.Finding
 	entry   checks.Entry
-	marker  string
+	markers checks.Markers
 	// authorizedBy is who gave the permission that was checked last.
 	authorizedBy string
 }
@@ -397,7 +402,7 @@ func (a attempt) execute() (findings.Validation, error) {
 	if !report.Ready {
 		return a.inconclusive(a.copyReason(ReasonCopyNotReady)), nil
 	}
-	return a.complete(checks.Decide(a.entry, a.marker, report.Control, report.Check)), nil
+	return a.complete(checks.Decide(a.entry, a.markers, report.Control, report.Check)), nil
 }
 
 // interrupted tells a run that ended early from any other failure.

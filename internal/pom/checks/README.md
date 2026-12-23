@@ -59,6 +59,10 @@ The only gap in a request is `{{marker}}`, at most once, in the body or in a hea
 value. It is replaced with a random marker. The check must carry it, and so must a
 control that expects it.
 
+Control and check never share a marker: each request carries its own, and only that
+one is looked for in its response. An application that keeps what the control sent
+and repeats it later does not show the marker of the check.
+
 Loading is strict: an unknown, repeated, empty or out of range field rejects the
 whole catalog. So do two requests that are the same, and expectations that a page
 unrelated to the package could meet:
@@ -79,7 +83,9 @@ unrelated to the package could meet:
 | Another status | Any | `inconclusive`: `control_unexpected_status` |
 | No response | Any | `inconclusive`: `control_missing` |
 
-An entry or a marker that is not valid gives `invalid_entry` or `invalid_marker`.
+In each row, the marker is the one of that request. An entry that is not valid gives
+`invalid_entry`. A marker that is missing or malformed, or two that are the same,
+give `invalid_marker`.
 A response that was not read whole counts as no response. `refuted` means only that
 the effect did not happen in that copy; it does not mean "safe".
 

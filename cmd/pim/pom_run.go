@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"time"
 
 	"github.com/Miguel7293/PiM/internal/datadir"
 	"github.com/Miguel7293/PiM/internal/findings"
@@ -88,6 +89,9 @@ func pomRun(ctx context.Context, s *store.SQLiteStore, projectID, by string, f p
 	if out.Validation != nil {
 		pomPrintValidation(stdout, *out.Validation)
 	}
+	if out.Kept != nil {
+		pomPrintKept(stdout, *out.Kept)
+	}
 	return pomRunError(err)
 }
 
@@ -107,6 +111,15 @@ func pomPrintValidation(w io.Writer, v findings.Validation) {
 	if v.Detail != "" {
 		fmt.Fprintf(w, "  %s\n", printable(v.Detail))
 	}
+}
+
+// pomPrintKept says that the attempt just shown did not replace a confirmed result.
+func pomPrintKept(w io.Writer, v findings.Validation) {
+	date := ""
+	if v.At != nil {
+		date = " del " + v.At.Format(time.RFC3339)
+	}
+	fmt.Fprintf(w, "AVISO: se conserva el resultado anterior con esta misma imagen: CONFIRMADO%s. Este intento queda solo en el registro.\n", date)
 }
 
 // pomRunError explains every error that Run and Stop join, one per line.

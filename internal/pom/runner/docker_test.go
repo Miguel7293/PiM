@@ -188,6 +188,7 @@ func TestDockerResults(t *testing.T) {
 	}{
 		{"confirmed", "both", "0.0.1", nil, findings.Confirmed, ""},
 		{"refuted", "text", "0.0.1", nil, findings.Refuted, ""},
+		{"control repeated in the check", "repeat", "0.0.1", nil, findings.Refuted, ""},
 		{"wrong route", "text", "0.0.1", func(r *Request) { r.Route = "/absent" }, findings.Inconclusive, checks.ReasonControlUnexpectedStatus},
 		{"wrong manifest", "text", "0.0.1", func(r *Request) { r.Manifest = "/absent" + manifest }, findings.Inconclusive, ReasonVersionUnreadable},
 		{"cut response", "cut", "0.0.1", nil, findings.Inconclusive, checks.ReasonCheckMissing},

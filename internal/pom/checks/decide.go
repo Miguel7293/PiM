@@ -36,25 +36,25 @@ func Summarize(status int, body []byte, marker string) Response {
 }
 
 // Decide judges a check from the summaries of its two responses; nil means that
-// there was none. It is a pure function. Every doubt is inconclusive, and a
+// there was none. Each one must have been summarized with its own marker. It is a pure function. Every doubt is inconclusive, and a
 // refuted result says only that the effect did not happen in this copy.
 //
 // The caller adds the image, who authorized the check and the time.
-func Decide(e Entry, marker string, control, check *Response) findings.Validation {
+func Decide(e Entry, markers Markers, control, check *Response) findings.Validation {
 	v := findings.Validation{Detail: "control: " + control.describe() + "; check: " + check.describe()}
 	if validID(e.ID) {
 		v.Check = e.ID
 	}
-	v.Result, v.Reason = decide(e, marker, control, check)
+	v.Result, v.Reason = decide(e, markers, control, check)
 	return v
 }
 
-func decide(e Entry, marker string, control, check *Response) (findings.ValidationResult, string) {
+func decide(e Entry, markers Markers, control, check *Response) (findings.ValidationResult, string) {
 	reason := ""
 	switch {
 	case e.validate() != nil:
 		reason = ReasonInvalidEntry
-	case !markerPattern.MatchString(marker):
+	case markers.Validate() != nil:
 		reason = ReasonInvalidMarker
 	case control == nil:
 		reason = ReasonControlMissing

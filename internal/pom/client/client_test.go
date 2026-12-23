@@ -17,11 +17,11 @@ import (
 	"github.com/Miguel7293/PiM/internal/pom/checks"
 )
 
-const marker = "pim00000000000000000000000000000000"
+var markers = checks.Markers{Control: "pim" + strings.Repeat("0", 32), Check: "pim" + strings.Repeat("1", 32)}
 
 func plan(port int) Plan {
 	return Plan{
-		Port: port, Route: "/api/a%20b", Marker: marker,
+		Port: port, Route: "/api/a%20b", Markers: markers,
 		Control: checks.Request{Method: "POST", ContentType: "text/plain", Body: "control " + checks.Placeholder},
 		Check:   checks.Request{Method: "GET", Headers: []checks.Header{{Name: "User-Agent", Value: "check " + checks.Placeholder}}},
 	}
@@ -59,11 +59,36 @@ func TestSend(t *testing.T) {
 		t.Errorf("report = %+v %+v %+v", r, r.Control, r.Check)
 	}
 	want := []string{
-		`POST /api/a%20b text/plain "Go-http-client/1.1" "control ` + marker + `"`,
-		`GET /api/a%20b  "check ` + marker + `" ""`,
+		`POST /api/a%20b text/plain "Go-http-client/1.1" "control ` + markers.Control + `"`,
+		`GET /api/a%20b  "check ` + markers.Check + `" ""`,
 	}
 	if strings.Join(requests, "\n") != strings.Join(want, "\n") {
 		t.Errorf("requests = %q", requests)
+	}
+}
+
+// Each response is searched only for the marker of its own request.
+func TestMarkersAreNotMixed(t *testing.T) {
+	for name, c := range map[string]struct {
+		control, check string
+		want           [2]bool
+	}{
+		"own":     {markers.Control, markers.Check, [2]bool{true, true}},
+		"control": {markers.Control, markers.Control, [2]bool{true, false}},
+		"check":   {markers.Check, markers.Check, [2]bool{false, true}},
+		"swapped": {markers.Check, markers.Control, [2]bool{false, false}},
+	} {
+		port := serve(t, func(w http.ResponseWriter, r *http.Request) {
+			answer := c.control
+			if r.Method == "GET" {
+				answer = c.check
+			}
+			io.WriteString(w, answer)
+		})
+		r, err := send(t.Context(), plan(port), time.Second, 5*time.Second)
+		if err != nil || r.Control == nil || r.Check == nil || [2]bool{r.Control.Marker, r.Check.Marker} != c.want {
+			t.Errorf("%s: %+v %+v, %v", name, r.Control, r.Check, err)
+		}
 	}
 }
 
@@ -146,7 +171,9 @@ func TestPlanRejects(t *testing.T) {
 		"user":       func(p *Plan) { p.Route = "@example.com/" },
 		"query":      func(p *Plan) { p.Route = "/a?b" },
 		"method":     func(p *Plan) { p.Check.Method = "DELETE" },
-		"marker":     func(p *Plan) { p.Marker = "x" },
+		"marker":     func(p *Plan) { p.Markers.Control = "x" },
+		"no marker":  func(p *Plan) { p.Markers.Check = "" },
+		"one marker": func(p *Plan) { p.Markers.Check = p.Markers.Control },
 	} {
 		p := plan(3000)
 		change(&p)

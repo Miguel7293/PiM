@@ -40,7 +40,7 @@ const (
 type Plan struct {
 	Port    int            `json:"port"`
 	Route   string         `json:"route"`
-	Marker  string         `json:"marker"`
+	Markers checks.Markers `json:"markers"`
 	Control checks.Request `json:"control"`
 	Check   checks.Request `json:"check"`
 }
@@ -75,10 +75,13 @@ func (p Plan) requests() (control, check checks.Request, err error) {
 			return control, check, errors.New("the method is not valid")
 		}
 	}
-	if control, err = p.Control.Fill(p.Marker); err != nil {
+	if err := p.Markers.Validate(); err != nil {
 		return control, check, err
 	}
-	check, err = p.Check.Fill(p.Marker)
+	if control, err = p.Control.Fill(p.Markers.Control); err != nil {
+		return control, check, err
+	}
+	check, err = p.Check.Fill(p.Markers.Check)
 	return control, check, err
 }
 
@@ -148,7 +151,7 @@ func send(ctx context.Context, p Plan, ready, response time.Duration) (Report, e
 	if !waitFor(ctx, target, ready) {
 		return Report{}, nil
 	}
-	s := sender{url: "http://" + target + p.Route, marker: p.Marker, timeout: response, transport: &http.Transport{
+	s := sender{url: "http://" + target + p.Route, timeout: response, transport: &http.Transport{
 		// Whatever the URL says, there is only one place to connect to.
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "tcp", target)
@@ -159,8 +162,8 @@ func send(ctx context.Context, p Plan, ready, response time.Duration) (Report, e
 	}}
 	r := Report{Ready: true}
 	// Without a control the check proves nothing, so it is not sent.
-	if r.Control = s.send(ctx, control); r.Control != nil {
-		r.Check = s.send(ctx, check)
+	if r.Control = s.send(ctx, control, p.Markers.Control); r.Control != nil {
+		r.Check = s.send(ctx, check, p.Markers.Check)
 	}
 	return r, nil
 }
@@ -183,14 +186,14 @@ func waitFor(ctx context.Context, target string, limit time.Duration) bool {
 }
 
 type sender struct {
-	url, marker string
-	timeout     time.Duration
-	transport   *http.Transport
+	url       string
+	timeout   time.Duration
+	transport *http.Transport
 }
 
-// send returns nil unless the whole response was read and understood. It uses
-// the transport directly, which follows no redirect and keeps no cookie.
-func (s sender) send(ctx context.Context, r checks.Request) *checks.Response {
+// send returns nil unless the whole response was read and understood. It looks
+// only for the marker of this request. It uses the transport directly, which follows no redirect and keeps no cookie.
+func (s sender) send(ctx context.Context, r checks.Request, marker string) *checks.Response {
 	ctx, cancel := context.WithTimeout(ctx, s.timeout)
 	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, r.Method, s.url, strings.NewReader(r.Body))
@@ -212,7 +215,7 @@ func (s sender) send(ctx context.Context, r checks.Request) *checks.Response {
 	if err != nil || len(body) > maxBody || response.StatusCode < 200 || !readable(response, body) {
 		return nil
 	}
-	summary := checks.Summarize(response.StatusCode, body, s.marker)
+	summary := checks.Summarize(response.StatusCode, body, marker)
 	return &summary
 }
 

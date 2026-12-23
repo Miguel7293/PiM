@@ -13,6 +13,8 @@ import (
 
 const testMarker = "pim0123456789abcdef0123456789abcdef"
 
+var testMarkers = Markers{Control: "pim" + strings.Repeat("0", 32), Check: testMarker}
+
 func TestDecide(t *testing.T) {
 	proven := example(t)
 	unproven := example(t)
@@ -30,39 +32,42 @@ func TestDecide(t *testing.T) {
 	tests := []struct {
 		name           string
 		entry          Entry
-		marker         string
+		markers        Markers
 		control, check *Response
 		result         findings.ValidationResult
 		reason         string
 	}{
-		{"effect", proven, testMarker, with, with, findings.Confirmed, ""},
-		{"effect without proof of reach", unproven, testMarker, with, with, findings.Confirmed, ""},
-		{"effect only in the check", silent, testMarker, without, with, findings.Confirmed, ""},
-		{"effect by absence", removed, testMarker, with, without, findings.Confirmed, ""},
-		{"no effect", proven, testMarker, with, without, findings.Refuted, ""},
-		{"no effect by absence", removed, testMarker, with, with, findings.Refuted, ""},
-		{"no effect without proof of reach", unproven, testMarker, with, without, findings.Inconclusive, ReasonReachNotProven},
-		{"no effect with a silent control", silent, testMarker, without, without, findings.Inconclusive, ReasonReachNotProven},
+		{"effect", proven, testMarkers, with, with, findings.Confirmed, ""},
+		{"effect without proof of reach", unproven, testMarkers, with, with, findings.Confirmed, ""},
+		{"effect only in the check", silent, testMarkers, without, with, findings.Confirmed, ""},
+		{"effect by absence", removed, testMarkers, with, without, findings.Confirmed, ""},
+		{"no effect", proven, testMarkers, with, without, findings.Refuted, ""},
+		{"no effect by absence", removed, testMarkers, with, with, findings.Refuted, ""},
+		{"no effect without proof of reach", unproven, testMarkers, with, without, findings.Inconclusive, ReasonReachNotProven},
+		{"no effect with a silent control", silent, testMarkers, without, without, findings.Inconclusive, ReasonReachNotProven},
 
-		{"no responses", proven, testMarker, nil, nil, findings.Inconclusive, ReasonControlMissing},
-		{"no control", proven, testMarker, nil, with, findings.Inconclusive, ReasonControlMissing},
-		{"no check", proven, testMarker, with, nil, findings.Inconclusive, ReasonCheckMissing},
-		{"empty control", proven, testMarker, &Response{}, without, findings.Inconclusive, ReasonControlUnexpectedStatus},
-		{"empty check", proven, testMarker, with, &Response{}, findings.Inconclusive, ReasonCheckUnexpectedStatus},
-		{"control status", proven, testMarker, &Response{404, true}, with, findings.Inconclusive, ReasonControlUnexpectedStatus},
-		{"control without the marker", proven, testMarker, without, with, findings.Inconclusive, ReasonControlUnexpectedMarker},
-		{"control with a marker nobody expected", silent, testMarker, with, with, findings.Inconclusive, ReasonControlUnexpectedMarker},
-		{"check status", proven, testMarker, with, &Response{500, false}, findings.Inconclusive, ReasonCheckUnexpectedStatus},
-		{"check status with the marker", proven, testMarker, with, &Response{500, true}, findings.Inconclusive, ReasonCheckUnexpectedStatus},
+		{"no responses", proven, testMarkers, nil, nil, findings.Inconclusive, ReasonControlMissing},
+		{"no control", proven, testMarkers, nil, with, findings.Inconclusive, ReasonControlMissing},
+		{"no check", proven, testMarkers, with, nil, findings.Inconclusive, ReasonCheckMissing},
+		{"empty control", proven, testMarkers, &Response{}, without, findings.Inconclusive, ReasonControlUnexpectedStatus},
+		{"empty check", proven, testMarkers, with, &Response{}, findings.Inconclusive, ReasonCheckUnexpectedStatus},
+		{"control status", proven, testMarkers, &Response{404, true}, with, findings.Inconclusive, ReasonControlUnexpectedStatus},
+		{"control without the marker", proven, testMarkers, without, with, findings.Inconclusive, ReasonControlUnexpectedMarker},
+		{"control with a marker nobody expected", silent, testMarkers, with, with, findings.Inconclusive, ReasonControlUnexpectedMarker},
+		{"check status", proven, testMarkers, with, &Response{500, false}, findings.Inconclusive, ReasonCheckUnexpectedStatus},
+		{"check status with the marker", proven, testMarkers, with, &Response{500, true}, findings.Inconclusive, ReasonCheckUnexpectedStatus},
 
-		{"no marker", proven, "", with, without, findings.Inconclusive, ReasonInvalidMarker},
-		{"malformed marker", proven, "marker", with, with, findings.Inconclusive, ReasonInvalidMarker},
-		{"entry that was not loaded", Entry{}, testMarker, with, without, findings.Inconclusive, ReasonInvalidEntry},
-		{"entry without reviewer", invalid, testMarker, with, with, findings.Inconclusive, ReasonInvalidEntry},
+		{"no markers", proven, Markers{}, with, without, findings.Inconclusive, ReasonInvalidMarker},
+		{"no control marker", proven, Markers{Check: testMarker}, with, with, findings.Inconclusive, ReasonInvalidMarker},
+		{"no check marker", proven, Markers{Control: testMarker}, with, with, findings.Inconclusive, ReasonInvalidMarker},
+		{"same marker", proven, Markers{testMarker, testMarker}, with, with, findings.Inconclusive, ReasonInvalidMarker},
+		{"malformed marker", proven, Markers{"marker", testMarker}, with, with, findings.Inconclusive, ReasonInvalidMarker},
+		{"entry that was not loaded", Entry{}, testMarkers, with, without, findings.Inconclusive, ReasonInvalidEntry},
+		{"entry without reviewer", invalid, testMarkers, with, with, findings.Inconclusive, ReasonInvalidEntry},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			v := Decide(tt.entry, tt.marker, tt.control, tt.check)
+			v := Decide(tt.entry, tt.markers, tt.control, tt.check)
 			if v.Result != tt.result || v.Reason != tt.reason || v.Check != tt.entry.ID {
 				t.Errorf("Decide = %+v, want %s %q", v, tt.result, tt.reason)
 			}
@@ -85,7 +90,7 @@ func TestRefutedNeedsEverything(t *testing.T) {
 		e.ProvesReached = proves
 		for _, control := range responses {
 			for _, check := range responses {
-				v := Decide(e, testMarker, control, check)
+				v := Decide(e, testMarkers, control, check)
 				if err := v.Validate(); err != nil {
 					t.Error(err)
 				}
@@ -105,7 +110,7 @@ func TestRefutedNeedsEverything(t *testing.T) {
 }
 
 func TestDetail(t *testing.T) {
-	v := Decide(example(t), testMarker, &Response{200, true}, nil)
+	v := Decide(example(t), testMarkers, &Response{200, true}, nil)
 	if want := "control: HTTP 200, marker present; check: no response"; v.Detail != want {
 		t.Errorf("detail = %q, want %q", v.Detail, want)
 	}
@@ -145,6 +150,14 @@ func TestExample(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(reply(m))
 		})
 	}
+	// It keeps the text of the control and repeats it in the check.
+	var kept string
+	repeat := func(m message) message {
+		if m.Note == "" {
+			kept = m.Text
+		}
+		return message{Text: m.Text, Note: kept}
+	}
 	tests := []struct {
 		name    string
 		handler http.Handler
@@ -153,16 +166,17 @@ func TestExample(t *testing.T) {
 	}{
 		{"returns everything", answer(func(m message) message { return m }), findings.Confirmed, ""},
 		{"returns only the text", answer(func(m message) message { return message{Text: m.Text} }), findings.Refuted, ""},
+		{"repeats the control", answer(repeat), findings.Refuted, ""},
 		{"not found", http.NotFoundHandler(), findings.Inconclusive, ReasonControlUnexpectedStatus},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			e := example(t)
-			marker, err := NewMarker()
+			markers, err := NewMarkers()
 			if err != nil {
 				t.Fatal(err)
 			}
-			send := func(s Step) *Response {
+			send := func(s Step, marker string) *Response {
 				filled, err := s.Request.Fill(marker)
 				if err != nil {
 					t.Fatal(err)
@@ -181,11 +195,11 @@ func TestExample(t *testing.T) {
 				summary := Summarize(w.Code, body, marker)
 				return &summary
 			}
-			v := Decide(e, marker, send(e.Control), send(e.Check))
+			v := Decide(e, markers, send(e.Control, markers.Control), send(e.Check, markers.Check))
 			if v.Result != tt.result || v.Reason != tt.reason || v.Check != "example-echo" {
 				t.Errorf("Decide = %+v, want %s %q", v, tt.result, tt.reason)
 			}
-			if err := v.Validate(); err != nil || strings.Contains(v.Detail, marker) {
+			if err := v.Validate(); err != nil || strings.Contains(v.Detail, "pim") {
 				t.Errorf("validation %+v: %v", v, err)
 			}
 		})

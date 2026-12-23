@@ -13,37 +13,48 @@ import (
 
 // SaveValidation replaces the validation of one finding in a completed scan. The
 // rest of the stored result keeps its exact bytes.
-func (s *SQLiteStore) SaveValidation(ctx context.Context, scanID, findingID string, v findings.Validation) error {
+//
+// An inconclusive validation does not replace a confirmed one of the same image:
+// then nothing changes, and the one that stays is returned.
+func (s *SQLiteStore) SaveValidation(ctx context.Context, scanID, findingID string, v findings.Validation) (kept *findings.Validation, err error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("begin save validation: %w", err)
+		return nil, fmt.Errorf("begin save validation: %w", err)
 	}
 	defer tx.Rollback()
 	// Writing first takes the write lock before the result is read.
 	res, err := tx.ExecContext(ctx, `UPDATE scans SET status=status WHERE id=? AND status=?`, scanID, string(ScanCompleted))
 	if err != nil {
-		return fmt.Errorf("lock scan: %w", err)
+		return nil, fmt.Errorf("lock scan: %w", err)
 	}
 	if n, err := res.RowsAffected(); err != nil {
-		return fmt.Errorf("lock scan: %w", err)
+		return nil, fmt.Errorf("lock scan: %w", err)
 	} else if n == 0 {
-		return fmt.Errorf("save validation: scan %q is missing or not completed", scanID)
+		return nil, fmt.Errorf("save validation: scan %q is missing or not completed", scanID)
 	}
 	var result string
 	if err := tx.QueryRowContext(ctx, `SELECT result_json FROM scans WHERE id=?`, scanID).Scan(&result); err != nil {
-		return fmt.Errorf("read scan: %w", err)
+		return nil, fmt.Errorf("read scan: %w", err)
 	}
-	updated, err := replaceValidation([]byte(result), findingID, v)
+	updated, before, err := replaceValidation([]byte(result), findingID, v)
 	if err != nil {
-		return fmt.Errorf("save validation: %w", err)
+		return nil, fmt.Errorf("save validation: %w", err)
+	}
+	if keeps(before, v) {
+		return before, nil
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE scans SET result_json=? WHERE id=?`, string(updated), scanID); err != nil {
-		return fmt.Errorf("save validation: %w", err)
+		return nil, fmt.Errorf("save validation: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit validation: %w", err)
+		return nil, fmt.Errorf("commit validation: %w", err)
 	}
-	return nil
+	return nil, nil
+}
+
+func keeps(before *findings.Validation, v findings.Validation) bool {
+	return before != nil && before.Result == findings.Confirmed && v.Result == findings.Inconclusive &&
+		v.ImageDigest != "" && before.ImageDigest == v.ImageDigest
 }
 
 // span is a value inside a JSON document.
@@ -101,51 +112,53 @@ func child(doc []byte, at span, key string) (found span, ok bool, err error) {
 	return found, ok, err
 }
 
-func replaceValidation(doc []byte, findingID string, v findings.Validation) ([]byte, error) {
+// replaceValidation returns the new document and the validation that the finding
+// had, if any.
+func replaceValidation(doc []byte, findingID string, v findings.Validation) ([]byte, *findings.Validation, error) {
 	list := span{end: len(doc)}
 	for range 2 { // {"findings": {"findings": [...]}}
 		var ok bool
 		var err error
 		if list, ok, err = child(doc, list, "findings"); err != nil || !ok {
-			return nil, errors.Join(errors.New("the stored result has no findings"), err)
+			return nil, nil, errors.Join(errors.New("the stored result has no findings"), err)
 		}
 	}
 	all, err := children(doc, list)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var target span
 	var before findings.Finding
 	for _, c := range all {
 		var f findings.Finding
 		if err := json.Unmarshal(doc[c.start:c.end], &f); err != nil {
-			return nil, fmt.Errorf("decode finding: %w", err)
+			return nil, nil, fmt.Errorf("decode finding: %w", err)
 		}
 		if f.ID != findingID {
 			continue
 		}
 		if target.end != 0 {
-			return nil, errors.New("repeated finding ID")
+			return nil, nil, errors.New("repeated finding ID")
 		}
 		target, before = c, f
 	}
 	if target.end == 0 {
-		return nil, fmt.Errorf("finding %q not found", findingID)
+		return nil, nil, fmt.Errorf("finding %q not found", findingID)
 	}
 
 	value, err := json.Marshal(v)
 	if err != nil {
-		return nil, fmt.Errorf("encode validation: %w", err)
+		return nil, nil, fmt.Errorf("encode validation: %w", err)
 	}
 	old, ok, err := child(doc, target, "validation")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if !ok {
 		// Right after the last field; a finding always has some.
 		fields, err := children(doc, target)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		end := fields[len(fields)-1].end
 		old = span{start: end, end: end}
@@ -156,14 +169,15 @@ func replaceValidation(doc []byte, findingID string, v findings.Validation) ([]b
 	// The finding must be valid and differ only in its validation.
 	var after findings.Finding
 	if err := json.Unmarshal(result[target.start:target.end+len(result)-len(doc)], &after); err != nil {
-		return nil, fmt.Errorf("decode finding: %w", err)
+		return nil, nil, fmt.Errorf("decode finding: %w", err)
 	}
 	if err := after.Validate(); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	previous := before.Validation
 	before.Validation, after.Validation = nil, nil
 	if !json.Valid(result) || !reflect.DeepEqual(before, after) {
-		return nil, errors.New("the change would alter more than the validation")
+		return nil, nil, errors.New("the change would alter more than the validation")
 	}
-	return result, nil
+	return result, previous, nil
 }

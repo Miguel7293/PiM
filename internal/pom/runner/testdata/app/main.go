@@ -1,5 +1,5 @@
 // Command app is the disposable application of the tests with a real Docker
-// engine. It only returns text that it was sent.
+// engine. It only returns text that it was sent, in that request or before.
 package main
 
 import (
@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -20,6 +21,8 @@ func main() {
 		time.Sleep(10 * time.Minute)
 		return
 	}
+	var mu sync.Mutex
+	var first string
 	http.HandleFunc("POST /echo", func(w http.ResponseWriter, r *http.Request) {
 		var sent struct{ Text, Note string }
 		if err := json.NewDecoder(io.LimitReader(r.Body, 8<<10)).Decode(&sent); err != nil {
@@ -29,6 +32,14 @@ func main() {
 		answer := sent.Text
 		if mode == "both" {
 			answer += " " + sent.Note
+		}
+		if mode == "repeat" {
+			mu.Lock()
+			if first == "" {
+				first = sent.Text
+			}
+			answer += " " + first
+			mu.Unlock()
 		}
 		if mode == "cut" && sent.Note != "" {
 			// Promises more than it sends.

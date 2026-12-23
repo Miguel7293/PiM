@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -257,8 +258,58 @@ func TestResults(t *testing.T) {
 			if !e.called("stop") || started != runID || !slices.Equal(out.Warnings, []string{"left alone"}) {
 				t.Errorf("calls = %v, run = %s, warnings = %v", e.calls, started, out.Warnings)
 			}
-			if e.plan.Port != 3000 || e.plan.Route != route || !strings.HasPrefix(e.plan.Marker, "pim") {
+			if e.plan.Port != 3000 || e.plan.Route != route || e.plan.Markers.Validate() != nil {
 				t.Errorf("plan = %+v", e.plan)
+			}
+		})
+	}
+}
+
+// An attempt that proves nothing does not hide what was confirmed, but it is
+// always in the log.
+func TestInconclusiveKeepsConfirmed(t *testing.T) {
+	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	for name, c := range map[string]struct {
+		image, report string
+		kept          bool
+	}{
+		"inconclusive":              {copyImage, report(with, "null"), true},
+		"inconclusive, other image": {clientImage, report(with, "null"), false},
+		"refuted":                   {copyImage, report(with, without), false},
+		"confirmed again":           {copyImage, report(with, with), false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := newEnv(t)
+			before := findings.Validation{Result: findings.Confirmed, ImageDigest: c.image, At: &at}
+			if _, err := e.store.SaveValidation(t.Context(), "s", findingID, before); err != nil {
+				t.Fatal(err)
+			}
+			e.report = c.report
+			out, err := e.Run(e.ctx, request())
+			if err != nil || out.Validation == nil {
+				t.Fatalf("outcome = %+v, %v", out, err)
+			}
+			want := *out.Validation
+			if c.kept {
+				want = before
+				if out.Validation.Result != findings.Inconclusive || out.Kept == nil || !reflect.DeepEqual(*out.Kept, before) {
+					t.Errorf("outcome = %+v, kept %+v", out.Validation, out.Kept)
+				}
+			} else if out.Kept != nil {
+				t.Errorf("kept = %+v", out.Kept)
+			}
+			if got := saved(t, e.store); got == nil || !reflect.DeepEqual(*got, want) {
+				t.Errorf("saved = %+v, want %+v", got, want)
+			}
+			if got := events(t, e.auth); got != "started result" {
+				t.Errorf("events = %s", got)
+			}
+			log, err := e.auth.Log(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if last := log.Entries[len(log.Entries)-1]; !strings.Contains(last.Data, `"`+string(out.Validation.Result)+`"`) {
+				t.Errorf("logged = %s, want the attempt", last.Data)
 			}
 		})
 	}

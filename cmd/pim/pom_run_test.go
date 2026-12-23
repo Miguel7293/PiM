@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/pom/authz"
@@ -101,6 +102,17 @@ func TestPomRunMessages(t *testing.T) {
 		pomPrintValidation(&out, v)
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("%+v = %s", v, out.String())
+		}
+	}
+	at := time.Date(2026, 12, 20, 1, 2, 3, 0, time.UTC)
+	for want, v := range map[string]findings.Validation{
+		"CONFIRMADO del 2026-12-20T01:02:03Z.": {Result: findings.Confirmed, At: &at},
+		"CONFIRMADO. Este":                     {Result: findings.Confirmed},
+	} {
+		var out bytes.Buffer
+		pomPrintKept(&out, v)
+		if !strings.Contains(out.String(), "se conserva el resultado anterior") || !strings.Contains(out.String(), want) {
+			t.Errorf("kept = %s, want %q", out.String(), want)
 		}
 	}
 }

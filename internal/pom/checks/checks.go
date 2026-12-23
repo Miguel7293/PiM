@@ -25,7 +25,8 @@ import (
 //go:embed catalog.json
 var embedded []byte
 
-// Placeholder is the only gap in a request. Fill replaces it with the marker.
+// Placeholder is the only gap in a request. Fill replaces it with the marker
+// of that request.
 const Placeholder = "{{marker}}"
 
 // Entry is one reviewed check. It is data, never a program, and it cannot say
@@ -182,8 +183,40 @@ func (e Entry) clone() Entry {
 // markerPattern has only characters that no body format or header escapes.
 var markerPattern = regexp.MustCompile(`^pim[0-9a-f]{32}$`)
 
-// NewMarker returns a random marker, to be used in a single run of a check.
-func NewMarker() (string, error) {
+// Markers are the two markers of a run. They differ because an application can
+// keep what the control sent and repeat it later: only the marker of a request
+// says that a response is an effect of that request.
+type Markers struct {
+	Control string `json:"control"`
+	Check   string `json:"check"`
+}
+
+// NewMarkers returns random markers, to be used in a single run of a check.
+func NewMarkers() (Markers, error) {
+	control, err := newMarker()
+	if err != nil {
+		return Markers{}, err
+	}
+	check, err := newMarker()
+	if err != nil {
+		return Markers{}, err
+	}
+	m := Markers{Control: control, Check: check}
+	return m, m.Validate()
+}
+
+// Validate rejects a missing or malformed marker, and two that are the same.
+func (m Markers) Validate() error {
+	if !markerPattern.MatchString(m.Control) || !markerPattern.MatchString(m.Check) {
+		return errors.New("malformed marker")
+	}
+	if m.Control == m.Check {
+		return errors.New("control and check have the same marker")
+	}
+	return nil
+}
+
+func newMarker() (string, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
 		return "", fmt.Errorf("generate marker: %w", err)
