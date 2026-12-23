@@ -39,6 +39,10 @@ Requisitos: Go en el `PATH` y Microsoft Edge o Google Chrome instalado.
    y tema claro. Después, `usage.spec.ts` evalúa `usage-app/`, un proyecto
    pequeño con código que nunca se instala ni se ejecuta: uso en el código,
    informe a 375, 768 y 1280 px, y evaluación sin leer el código.
+   Por último, `validation.spec.ts` guarda en esa evaluación, con
+   `go run ./web/e2e/results`, tres resultados de comprobación inventados (no
+   ejecuta ninguna comprobación) y revisa la lista, el filtro, el detalle y el
+   informe.
 3. Cada prueba falla si la página pide algo a un origen distinto del de
    `pim serve` (`fixtures.ts`).
 4. `global-teardown.ts` detiene el servidor y borra la carpeta temporal.

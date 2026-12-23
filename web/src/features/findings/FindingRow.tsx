@@ -2,7 +2,7 @@ import type { Finding } from '../../api/types';
 import { SeverityBadge } from '../../design/components/SeverityBadge';
 import { StatusBadge } from '../../design/components/StatusBadge';
 import { useI18n } from '../../i18n/useI18n';
-import { fixedIn, formatScore, packageVersion, usageState } from './model';
+import { fixedIn, formatScore, packageVersion, usageState, validationResult } from './model';
 
 export interface FindingRowProps {
   finding: Finding;
@@ -19,6 +19,7 @@ export function FindingRow({ finding: f, current, onOpen }: FindingRowProps) {
   const { t } = useI18n();
   const fix = fixedIn(f);
   const usage = usageState(f);
+  const validation = validationResult(f);
   return (
     <button
       type="button"
@@ -54,6 +55,12 @@ export function FindingRow({ finding: f, current, onOpen }: FindingRowProps) {
       {usage && (
         <span className="pim-finding-row__usage">
           {t('usage.title')}: <span className="pim-finding-row__usage-state">{t(`usage.state.${usage}`)}</span>
+        </span>
+      )}
+      {validation && (
+        <span className="pim-finding-row__usage">
+          {t('validation.label')}:{' '}
+          <span className="pim-finding-row__usage-state">{t(`validation.state.${validation}`)}</span>
         </span>
       )}
     </button>

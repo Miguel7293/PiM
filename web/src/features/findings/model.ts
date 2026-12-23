@@ -13,6 +13,7 @@ import type {
   Severity,
   Technique,
   UsageState,
+  ValidationResult,
 } from '../../api/types';
 
 export const FILTER_SEVERITIES: readonly CountedSeverity[] = ['critical', 'high', 'medium', 'low', 'unknown'];
@@ -29,6 +30,8 @@ export const USAGE_STATES: readonly UsageState[] = [
   'unknown',
   'not_found',
 ];
+/** Inconclusive is apart from refuted: it proves nothing. */
+export const VALIDATION_RESULTS: readonly ValidationResult[] = ['confirmed', 'inconclusive', 'refuted'];
 export const SORT_KEYS = ['priority', 'cvss', 'epss', 'package', 'usage'] as const;
 
 export type SortKey = (typeof SORT_KEYS)[number];
@@ -39,6 +42,7 @@ export interface Filters {
   kev: 'kev' | 'all';
   framework: Framework | 'all';
   usage: UsageState | 'all';
+  validation: ValidationResult | 'all';
   query: string;
   /** Findings the verifier dismissed ("unsupported") are hidden unless set. */
   showDismissed: boolean;
@@ -50,11 +54,12 @@ export const DEFAULT_FILTERS: Filters = {
   kev: 'all',
   framework: 'all',
   usage: 'all',
+  validation: 'all',
   query: '',
   showDismissed: false,
 };
 
-const FACETS = ['severity', 'status', 'kev', 'framework', 'usage'] as const;
+const FACETS = ['severity', 'status', 'kev', 'framework', 'usage', 'validation'] as const;
 type Facet = (typeof FACETS)[number];
 
 /**
@@ -68,6 +73,7 @@ export const FILTER_PARAMS = {
   kev: 'kev',
   framework: 'framework',
   usage: 'usage',
+  validation: 'validation',
   query: 'q',
   showDismissed: 'dismissed',
 } as const;
@@ -88,6 +94,7 @@ export function filtersFromParams(params: URLSearchParams): Filters {
     kev: TRUE_VALUES.includes((params.get(FILTER_PARAMS.kev) ?? '').toLowerCase()) ? 'kev' : 'all',
     framework: pick(FRAMEWORKS, params.get(FILTER_PARAMS.framework)),
     usage: pick(USAGE_STATES, params.get(FILTER_PARAMS.usage)),
+    validation: pick(VALIDATION_RESULTS, params.get(FILTER_PARAMS.validation)),
     query: params.get(FILTER_PARAMS.query) ?? '',
     // Asking for dismissed findings only makes sense with them shown.
     showDismissed: status === 'unsupported' || TRUE_VALUES.includes(params.get(FILTER_PARAMS.showDismissed) ?? ''),
@@ -106,6 +113,7 @@ export function writeFilters(params: URLSearchParams, filters: Filters): URLSear
   set(FILTER_PARAMS.kev, filters.kev === 'kev' ? '1' : undefined);
   set(FILTER_PARAMS.framework, facet(filters.framework));
   set(FILTER_PARAMS.usage, facet(filters.usage));
+  set(FILTER_PARAMS.validation, facet(filters.validation));
   set(FILTER_PARAMS.query, filters.query || undefined);
   set(FILTER_PARAMS.showDismissed, filters.showDismissed && filters.status !== 'unsupported' ? '1' : undefined);
   return params;
@@ -124,6 +132,15 @@ export function severityBucket(severity: Severity): CountedSeverity {
 export function usageState(f: Finding): UsageState | undefined {
   if (!f.usage) return undefined;
   return USAGE_STATES.includes(f.usage.state) ? f.usage.state : 'unknown';
+}
+
+/**
+ * What a check on a copy of the application showed, or undefined if there was
+ * none. A result from a newer server counts as inconclusive.
+ */
+export function validationResult(f: Finding): ValidationResult | undefined {
+  if (!f.validation) return undefined;
+  return VALIDATION_RESULTS.includes(f.validation.result) ? f.validation.result : 'inconclusive';
 }
 
 function matchesQuery(f: Finding, query: string): boolean {
@@ -145,6 +162,8 @@ function matchesFacet(f: Finding, facet: Facet, value: string): boolean {
       return (f.techniques ?? []).some((t) => t.framework === value);
     case 'usage':
       return usageState(f) === value;
+    case 'validation':
+      return validationResult(f) === value;
   }
 }
 
@@ -168,6 +187,7 @@ export interface FacetCounts {
   kev: Record<'kev' | 'all', number>;
   framework: Record<Framework | 'all', number>;
   usage: Record<UsageState | 'all', number>;
+  validation: Record<ValidationResult | 'all', number>;
   /** Dismissed findings that the search and other filters would show. */
   dismissed: number;
 }
@@ -188,6 +208,7 @@ export function facetCounts(all: Finding[], filters: Filters): FacetCounts {
     kev: options('kev', ['kev'] as const),
     framework: options('framework', FRAMEWORKS),
     usage: options('usage', USAGE_STATES),
+    validation: options('validation', VALIDATION_RESULTS),
     dismissed: all.filter((f) => f.status === 'unsupported' && matches(f, { ...filters, showDismissed: true }, 'status'))
       .length,
   };

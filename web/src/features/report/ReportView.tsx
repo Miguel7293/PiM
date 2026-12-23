@@ -122,7 +122,7 @@ function ExecutiveSummary({ summary }: { summary: ReportSummary }) {
         <p>
           <strong>{action}</strong>
         </p>
-        <p className="pim-note">{t('reports.summary.potential')}</p>
+        <p className="pim-note">{t(summary.checked ? 'reports.summary.checked' : 'reports.summary.potential')}</p>
         <ul className="pim-report-counts" aria-label={t('reports.summary.counts')}>
           {COUNTED_SEVERITIES.map((s) => (
             <li key={s}>

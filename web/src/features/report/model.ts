@@ -13,6 +13,8 @@ export interface ReportSummary {
   gaps: number;
   /** Findings the verifier dismissed ("unsupported"). */
   dismissed: number;
+  /** Whether some finding was checked on a copy of the application. */
+  checked: boolean;
   /** The highest-priority finding still standing, the one to act on first. */
   top?: Finding;
   /** Lowest version that fixes `top`, if its evidence names one. */
@@ -32,6 +34,7 @@ export function summarize(scan: Scan): ReportSummary {
     paths: scan.paths?.length ?? 0,
     gaps: scan.findings?.gaps?.length ?? 0,
     dismissed: all.length - kept.length,
+    checked: all.some((f) => f.validation),
     top,
     topFix: top ? fixedIn(top) : undefined,
   };

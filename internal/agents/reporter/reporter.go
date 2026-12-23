@@ -105,7 +105,7 @@ func build(scan *orchestrator.Scan, lang Lang) (report, map[string]string, error
 	}
 	return report{
 		Language:   lang,
-		Disclaimer: strings.TrimPrefix(texts[kDisclaimer], "> "),
+		Disclaimer: strings.TrimPrefix(disclaimer(texts, all), "> "),
 		Target:     scan.Target,
 		Scope:      scan.Scope,
 		StartedAt:  scan.StartedAt.UTC(),
@@ -356,6 +356,7 @@ func (m *markdown) finding(n int, f findings.Finding) {
 	m.line("- **%s:** %s", m.t(kKEV), kev)
 	m.line("- **%s:** %s", m.t(kStatus), statusLabel(m.texts, f.Status))
 	m.usage(f.Usage)
+	m.validation(f.Validation)
 	m.techniques(f.Techniques)
 	m.line("- **%s:**", m.t(kEvidence))
 	for _, e := range f.Evidence {
@@ -465,7 +466,7 @@ func WriteMarkdownLang(w io.Writer, scan *orchestrator.Scan, lang Lang) error {
 	m.line("- **%s:** %s", m.t(kScope), orNone(r.Scope))
 	m.line("- **%s:** %s", m.t(kDate), r.StartedAt.Format(dateLayout))
 	m.line("")
-	m.line("%s", m.t(kDisclaimer))
+	m.line("%s", disclaimer(texts, r.Findings))
 	m.line("")
 
 	m.line("%s", m.t(kSummary))
@@ -484,6 +485,7 @@ func WriteMarkdownLang(w io.Writer, scan *orchestrator.Scan, lang Lang) error {
 	m.line("")
 
 	m.usageSummary(r.Findings)
+	m.validationSummary(r.Findings)
 
 	var active, discarded []findings.Finding
 	byID := make(map[string]findings.Finding, len(r.Findings))

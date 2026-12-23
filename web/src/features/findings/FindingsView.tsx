@@ -8,6 +8,7 @@ import { FindingFilters } from './FindingFilters';
 import { FindingRow } from './FindingRow';
 import './findings.css';
 import {
+  DEFAULT_FILTERS,
   facetCounts,
   filterFindings,
   filtersFromParams,
@@ -31,7 +32,6 @@ export function FindingsView({ scan }: { scan: Scan }) {
   const [params, setParams] = useSearchParams();
   // The URL is the only source of the filters, so links and reloads keep them.
   const paramsKey = params.toString();
-  const filters = useMemo(() => filtersFromParams(new URLSearchParams(paramsKey)), [paramsKey]);
   const [sort, setSort] = useState<SortKey>('priority');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -40,6 +40,12 @@ export function FindingsView({ scan }: { scan: Scan }) {
   const pendingFocus = useRef<string | null>(null);
 
   const all = useMemo(() => scan.findings?.findings ?? [], [scan]);
+  const hasValidation = useMemo(() => all.some((f) => f.validation), [all]);
+  const filters = useMemo(() => {
+    const wanted = filtersFromParams(new URLSearchParams(paramsKey));
+    // Without results the filter is not shown, so a link must not leave it on.
+    return hasValidation ? wanted : { ...wanted, validation: DEFAULT_FILTERS.validation };
+  }, [paramsKey, hasValidation]);
   const hasUsage = useMemo(() => all.some((f) => f.usage), [all]);
   const counts = useMemo(() => facetCounts(all, filters), [all, filters]);
   const visible = useMemo(() => sortFindings(filterFindings(all, filters), sort), [all, filters, sort]);
@@ -114,6 +120,7 @@ export function FindingsView({ scan }: { scan: Scan }) {
           counts={counts}
           sort={sort}
           hasUsage={hasUsage}
+          hasValidation={hasValidation}
           onFilters={setFilters}
           onSort={setSort}
         >

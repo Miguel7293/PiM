@@ -18,6 +18,7 @@ import {
   type ScoreSource,
 } from './model';
 import { UsageSection } from './UsageSection';
+import { ValidationSection } from './ValidationSection';
 
 export interface FindingDetailProps {
   finding: Finding;
@@ -100,7 +101,8 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
           </p>
         )}
         <p className="pim-finding-detail__lead">
-          {t(`severity.${f.severity}.help`)} {t('findings.potential')}
+          {t(`severity.${f.severity}.help`)}{' '}
+          {t(f.validation?.result === 'confirmed' ? 'validation.confirmedLead' : 'findings.potential')}
         </p>
       </div>
 
@@ -135,6 +137,8 @@ export const FindingDetail = forwardRef<HTMLHeadingElement, FindingDetailProps>(
       </section>
 
       {f.usage && <UsageSection finding={f} usage={f.usage} />}
+
+      {f.validation && <ValidationSection finding={f} validation={f.validation} />}
 
       <section className="pim-finding-section" aria-label={t('findings.evidence')}>
         <h3 className="pim-finding-section__title">{t('findings.evidence')}</h3>

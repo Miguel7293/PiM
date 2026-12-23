@@ -590,6 +590,16 @@
   overflow-wrap: anywhere;
 }
 
+/* The result of a check uses the same box. Refuted keeps the neutral rule and
+   inconclusive a dashed one: neither is ever a "fine" colour. */
+.pim-validation--confirmed {
+  border-left-color: var(--color-kev-text);
+}
+
+.pim-validation--inconclusive {
+  border-left-style: dashed;
+}
+
 /* Mapping: one bordered column per framework. */
 .pim-mapping {
   margin: 0;

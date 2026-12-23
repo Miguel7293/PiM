@@ -155,6 +155,7 @@ type htmlFinding struct {
 	Techniques           []htmlFramework
 	Evidence             []htmlEvidence
 	Usage                *usageText
+	Validation           *validationText
 	Discarded            bool
 }
 
@@ -200,6 +201,7 @@ type htmlView struct {
 	HasCover   bool
 	Gaps       []findings.Gap
 	Usage      []usageCount
+	Validation []usageCount
 }
 
 func htmlTechniques(ts []findings.Technique) []htmlFramework {
@@ -259,6 +261,7 @@ func newHTMLFinding(texts map[string]string, n int, f findings.Finding, discarde
 		StatusClass: "st-" + string(f.Status),
 		Techniques:  htmlTechniques(f.Techniques),
 		Usage:       newUsageText(texts, f.Usage),
+		Validation:  newValidationText(texts, f.Validation),
 		Discarded:   discarded,
 	}
 	if len(f.Aliases) > 0 {
@@ -334,10 +337,12 @@ func buildHTMLView(scan *orchestrator.Scan, lang Lang) (htmlView, error) {
 		Unsupports: r.Summary.ByStatus[findings.Unsupported],
 		Gaps:       r.Gaps,
 		Usage:      countUsage(texts, r.Findings),
+		Validation: countValidations(texts, r.Findings),
 	}
 	for k, s := range texts {
 		v.T[k] = catalogHTML(s)
 	}
+	v.T[kDisclaimer] = catalogHTML(disclaimer(texts, r.Findings))
 	kevBySeverity := map[findings.Severity]int{}
 	for _, f := range r.Findings {
 		if f.Score.KEV {

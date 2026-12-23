@@ -9,6 +9,7 @@ import {
   FRAMEWORKS,
   SORT_KEYS,
   USAGE_STATES,
+  VALIDATION_RESULTS,
   type FacetCounts,
   type Filters,
   type SortKey,
@@ -20,6 +21,8 @@ export interface FindingFiltersProps {
   sort: SortKey;
   /** Whether some finding says how it is used; without it there is nothing to filter. */
   hasUsage: boolean;
+  /** Whether some finding was checked on a copy of the application. */
+  hasValidation: boolean;
   onFilters: (next: Filters) => void;
   onSort: (key: SortKey) => void;
   /** Shown at the end of the second row, e.g. how many findings are listed. */
@@ -32,7 +35,7 @@ export interface FindingFiltersProps {
  * stays as chips because its counters are the first thing people read; the
  * other facets are selects so the row fits on one line.
  */
-export function FindingFilters({ filters, counts, sort, hasUsage, onFilters, onSort, children }: FindingFiltersProps) {
+export function FindingFilters({ filters, counts, sort, hasUsage, hasValidation, onFilters, onSort, children }: FindingFiltersProps) {
   const { t } = useI18n();
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onFilters({ ...filters, [key]: value });
 
@@ -105,6 +108,20 @@ export function FindingFilters({ filters, counts, sort, hasUsage, onFilters, onS
               options={[
                 { value: 'all', label: counted(t('usage.all'), counts.usage.all) },
                 ...USAGE_STATES.map((s) => ({ value: s, label: counted(t(`usage.state.${s}`), counts.usage[s]) })),
+              ]}
+            />
+          )}
+          {hasValidation && (
+            <Select
+              label={t('validation.label')}
+              value={filters.validation}
+              onChange={(v) => set('validation', v as Filters['validation'])}
+              options={[
+                { value: 'all', label: counted(t('validation.all'), counts.validation.all) },
+                ...VALIDATION_RESULTS.map((r) => ({
+                  value: r,
+                  label: counted(t(`validation.state.${r}`), counts.validation[r]),
+                })),
               ]}
             />
           )}

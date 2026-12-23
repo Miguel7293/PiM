@@ -207,6 +207,20 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 </div>
 <p class="muted">{{.T.usage_note}}</p>
 {{- end}}
+{{- if .Validation}}
+<div class="box">
+<table class="validation">
+<caption>{{.T.validation_title}}</caption>
+<thead><tr><th scope="col">{{.T.validation}}</th><th scope="col" class="num">{{.T.count_col}}</th></tr></thead>
+<tbody>
+{{- range .Validation}}
+<tr><th scope="row">{{.Label}}</th><td class="num">{{.Count}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+<p class="muted">{{.T.validation_note}}</p>
+{{- end}}
 </section>
 
 <section aria-labelledby="findings">
@@ -346,6 +360,12 @@ footer { max-width: 940px; margin: 12px auto 0; color: var(--muted); font-size: 
 <li>{{.More}}</li>
 {{- end}}
 </ul></dd>
+{{- end}}
+{{- end}}
+{{- with .Validation}}
+<dt>{{$t.validation}}</dt><dd><strong>{{.State}}.</strong> {{.Note}}</dd>
+{{- range .Facts}}
+<dt>{{.Label}}</dt><dd class="mono"><bdi>{{.Value}}</bdi></dd>
 {{- end}}
 {{- end}}
 </dl>
