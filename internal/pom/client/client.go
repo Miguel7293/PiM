@@ -101,6 +101,10 @@ func ParseReport(raw []byte) (Report, error) {
 			return Report{}, invalid
 		}
 	}
+	// They are the same marker.
+	if r.Control != nil && r.Control.Marker != r.Control.ControlMarker {
+		return Report{}, invalid
+	}
 	if r.Control == nil && r.Check != nil {
 		return Report{}, invalid
 	}
@@ -151,7 +155,7 @@ func send(ctx context.Context, p Plan, ready, response time.Duration) (Report, e
 	if !waitFor(ctx, target, ready) {
 		return Report{}, nil
 	}
-	s := sender{url: "http://" + target + p.Route, timeout: response, transport: &http.Transport{
+	s := sender{url: "http://" + target + p.Route, timeout: response, control: p.Markers.Control, transport: &http.Transport{
 		// Whatever the URL says, there is only one place to connect to.
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "tcp", target)
@@ -188,11 +192,13 @@ func waitFor(ctx context.Context, target string, limit time.Duration) bool {
 type sender struct {
 	url       string
 	timeout   time.Duration
+	control   string // The marker of the control.
 	transport *http.Transport
 }
 
 // send returns nil unless the whole response was read and understood. It looks
-// only for the marker of this request. It uses the transport directly, which follows no redirect and keeps no cookie.
+// for marker, the one of this request, and for the one of the control. It uses
+// the transport directly, which follows no redirect and keeps no cookie.
 func (s sender) send(ctx context.Context, r checks.Request, marker string) *checks.Response {
 	ctx, cancel := context.WithTimeout(ctx, s.timeout)
 	defer cancel()
@@ -215,7 +221,7 @@ func (s sender) send(ctx context.Context, r checks.Request, marker string) *chec
 	if err != nil || len(body) > maxBody || response.StatusCode < 200 || !readable(response, body) {
 		return nil
 	}
-	summary := checks.Summarize(response.StatusCode, body, marker)
+	summary := checks.Summarize(response.StatusCode, body, marker, s.control)
 	return &summary
 }
 

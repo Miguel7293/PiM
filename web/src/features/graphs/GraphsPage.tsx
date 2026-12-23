@@ -9,6 +9,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { PageHeader } from '../../pages/PageHeader';
 import { useProjects } from '../../project/useProjects';
 import { useFormat } from '../dashboard/format';
+import { hasResults } from '../findings/model';
 import { useLatestScan } from '../findings/useLatestScan';
 import { AttackView } from './AttackView';
 import '../../design/charts/charts.css';
@@ -56,7 +57,11 @@ function ProjectGraphs({ projectId, projectName }: { projectId: string; projectN
       : undefined;
 
   return (
-    <Frame title={state.status === 'ready' ? t('paths.heading') : undefined} subtitle={subtitle}>
+    <Frame
+      title={state.status === 'ready' ? t('paths.heading') : undefined}
+      subtitle={subtitle}
+      checked={state.status === 'ready' && hasResults(state.scan)}
+    >
       {state.status === 'loading' && <Loading />}
       {state.status === 'empty' && <NoScans title={t('graphs.noScans')} />}
       {state.status === 'error' && <EmptyState title={t('graphs.loadError')} description={t('graphs.loadErrorHint')} />}
@@ -78,12 +83,12 @@ function ProjectGraphs({ projectId, projectName }: { projectId: string; projectN
   );
 }
 
-function Frame({ title, subtitle, children }: { title?: string; subtitle?: string; children: ReactNode }) {
+function Frame({ title, subtitle, checked, children }: { title?: string; subtitle?: string; checked?: boolean; children: ReactNode }) {
   const { t } = useI18n();
   return (
     <>
       <PageHeader title={title ?? t('paths.title')} subtitle={subtitle ?? t('paths.subtitle')} />
-      <Notice />
+      <Notice checked={checked} />
       {children}
     </>
   );

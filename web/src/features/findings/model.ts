@@ -10,6 +10,7 @@ import type {
   FindingStatus,
   Framework,
   Graph,
+  Scan,
   Severity,
   Technique,
   UsageState,
@@ -141,6 +142,11 @@ export function usageState(f: Finding): UsageState | undefined {
 export function validationResult(f: Finding): ValidationResult | undefined {
   if (!f.validation) return undefined;
   return VALIDATION_RESULTS.includes(f.validation.result) ? f.validation.result : 'inconclusive';
+}
+
+/** Whether some finding of the scan was checked, whatever the result. */
+export function hasResults(scan: Scan): boolean {
+  return scan.findings?.findings.some((f) => f.validation) ?? false;
 }
 
 function matchesQuery(f: Finding, query: string): boolean {

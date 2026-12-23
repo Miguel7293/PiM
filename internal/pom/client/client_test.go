@@ -54,7 +54,7 @@ func TestSend(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !r.Ready || r.Control == nil || *r.Control != (checks.Response{Status: 201, Marker: true}) ||
+	if !r.Ready || r.Control == nil || *r.Control != (checks.Response{Status: 201, Marker: true, ControlMarker: true}) ||
 		r.Check == nil || *r.Check != (checks.Response{Status: 302}) {
 		t.Errorf("report = %+v %+v %+v", r, r.Control, r.Check)
 	}
@@ -67,16 +67,19 @@ func TestSend(t *testing.T) {
 	}
 }
 
-// Each response is searched only for the marker of its own request.
+// Each response says apart whether it has its own marker and the one of the
+// control.
 func TestMarkersAreNotMixed(t *testing.T) {
 	for name, c := range map[string]struct {
-		control, check string
-		want           [2]bool
+		control, check         string
+		wantControl, wantCheck checks.Response
 	}{
-		"own":     {markers.Control, markers.Check, [2]bool{true, true}},
-		"control": {markers.Control, markers.Control, [2]bool{true, false}},
-		"check":   {markers.Check, markers.Check, [2]bool{false, true}},
-		"swapped": {markers.Check, markers.Control, [2]bool{false, false}},
+		"own":     {markers.Control, markers.Check, checks.Response{Status: 200, Marker: true, ControlMarker: true}, checks.Response{Status: 200, Marker: true}},
+		"control": {markers.Control, markers.Control, checks.Response{Status: 200, Marker: true, ControlMarker: true}, checks.Response{Status: 200, ControlMarker: true}},
+		"check":   {markers.Check, markers.Check, checks.Response{Status: 200}, checks.Response{Status: 200, Marker: true}},
+		"swapped": {markers.Check, markers.Control, checks.Response{Status: 200}, checks.Response{Status: 200, ControlMarker: true}},
+		"both": {markers.Control, markers.Control + markers.Check, checks.Response{Status: 200, Marker: true, ControlMarker: true},
+			checks.Response{Status: 200, Marker: true, ControlMarker: true}},
 	} {
 		port := serve(t, func(w http.ResponseWriter, r *http.Request) {
 			answer := c.control
@@ -86,7 +89,7 @@ func TestMarkersAreNotMixed(t *testing.T) {
 			io.WriteString(w, answer)
 		})
 		r, err := send(t.Context(), plan(port), time.Second, 5*time.Second)
-		if err != nil || r.Control == nil || r.Check == nil || [2]bool{r.Control.Marker, r.Check.Marker} != c.want {
+		if err != nil || r.Control == nil || r.Check == nil || *r.Control != c.wantControl || *r.Check != c.wantCheck {
 			t.Errorf("%s: %+v %+v, %v", name, r.Control, r.Check, err)
 		}
 	}
@@ -190,7 +193,7 @@ func TestPlanRejects(t *testing.T) {
 }
 
 func TestParseReport(t *testing.T) {
-	for _, r := range []Report{{}, {Ready: true}, {Ready: true, Control: &checks.Response{Status: 200}}, {Ready: true, Control: &checks.Response{Status: 200, Marker: true}, Check: &checks.Response{Status: 404}}} {
+	for _, r := range []Report{{}, {Ready: true}, {Ready: true, Control: &checks.Response{Status: 200}}, {Ready: true, Control: &checks.Response{Status: 200, Marker: true, ControlMarker: true}, Check: &checks.Response{Status: 404, ControlMarker: true}}} {
 		raw, err := encode(r)
 		if err != nil {
 			t.Fatal(err)
@@ -199,7 +202,8 @@ func TestParseReport(t *testing.T) {
 			t.Errorf("%s: %v", raw, err)
 		}
 	}
-	const response = `{"Status":200,"Marker":true}`
+	const response = `{"Status":200,"Marker":true,"ControlMarker":true}`
+	const unsaid = `{"Status":200,"Marker":true}` // Nothing about the marker of the control.
 	for _, raw := range []string{
 		"", "null\n", "{}\n", "[]\n",
 		`{"ready":true,"control":` + response + `,"check":` + response + `}`, // No final line break.
@@ -208,8 +212,13 @@ func TestParseReport(t *testing.T) {
 		`{"ready":true,"control":null,"control":` + response + `,"check":null}` + "\n",
 		`{"READY":true,"control":null,"check":null}` + "\n",
 		`{"ready":true,"control":{"Status":200},"check":null}` + "\n",
-		`{"ready":true,"control":{"Status":99,"Marker":true},"check":null}` + "\n",
-		`{"ready":true,"control":{"Status":600,"Marker":true},"check":null}` + "\n",
+		`{"ready":true,"control":{"Status":99,"Marker":true,"ControlMarker":true},"check":null}` + "\n",
+		`{"ready":true,"control":{"Status":600,"Marker":true,"ControlMarker":true},"check":null}` + "\n",
+		`{"ready":true,"control":` + unsaid + `,"check":` + response + `}` + "\n",
+		`{"ready":true,"control":` + response + `,"check":` + unsaid + `}` + "\n",
+		`{"ready":true,"control":` + response + `,"check":{"Status":200,"Marker":false,"ControlMarker":null}}` + "\n",
+		`{"ready":true,"control":{"Status":200,"Marker":true,"ControlMarker":false},"check":` + response + `}` + "\n",
+		`{"ready":true,"control":{"Status":200,"Marker":false,"ControlMarker":true},"check":` + response + `}` + "\n",
 		`{"ready":true,"control":null,"check":` + response + `}` + "\n",
 		`{"ready":false,"control":` + response + `,"check":null}` + "\n",
 	} {

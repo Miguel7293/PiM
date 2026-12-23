@@ -10,6 +10,7 @@ import { PageHeader } from '../../pages/PageHeader';
 import { useProjects } from '../../project/useProjects';
 import { useFormat } from '../dashboard/format';
 import { agentName } from '../dashboard/labels';
+import { useScanChecked } from '../findings/useScanChecked';
 import { targetName } from './ActivityPage';
 import { agentProgress, progressRatio } from './agents';
 import { apiErrorMessage, errorText } from './apiErrors';
@@ -45,6 +46,7 @@ function ScanProgress({ id }: { id: string }) {
   const [cancelling, setCancelling] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const { refresh } = projects;
+  const checked = useScanChecked((live.endStatus ?? scan?.status) === 'completed' ? id : undefined);
 
   // Reloaded when the stream ends, for the final status and summary.
   useEffect(() => {
@@ -154,7 +156,7 @@ function ScanProgress({ id }: { id: string }) {
           {final === 'completed' ? (
             <>
               <p className="pim-wizard__text">
-                {t('progress.doneSummary', { count: scan.summary?.findings ?? 0 })} {t('notice.potential')}
+                {t('progress.doneSummary', { count: scan.summary?.findings ?? 0 })} {t(checked ? 'notice.checked' : 'notice.potential')}
               </p>
               <div className="pim-progress__actions">
                 <button type="button" className={buttonClass('primary')} onClick={openDashboard}>

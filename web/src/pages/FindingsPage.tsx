@@ -6,6 +6,7 @@ import { EmptyState } from '../design/components/EmptyState';
 import { Notice } from '../design/components/Notice';
 import { useFormat } from '../features/dashboard/format';
 import { FindingsView } from '../features/findings/FindingsView';
+import { hasResults } from '../features/findings/model';
 import { useLatestScan } from '../features/findings/useLatestScan';
 import { useI18n } from '../i18n/useI18n';
 import { useProjects } from '../project/useProjects';
@@ -52,7 +53,7 @@ function ProjectFindings({ projectId, projectName }: { projectId: string; projec
       : undefined;
 
   return (
-    <Frame subtitle={subtitle}>
+    <Frame subtitle={subtitle} checked={state.status === 'ready' && hasResults(state.scan)}>
       {state.status === 'loading' && <Loading />}
       {state.status === 'empty' && <NoScans title={t('findings.noScans')} />}
       {state.status === 'error' && (
@@ -63,12 +64,12 @@ function ProjectFindings({ projectId, projectName }: { projectId: string; projec
   );
 }
 
-function Frame({ subtitle, children }: { subtitle?: string; children: ReactNode }) {
+function Frame({ subtitle, checked, children }: { subtitle?: string; checked?: boolean; children: ReactNode }) {
   const { t } = useI18n();
   return (
     <>
       <PageHeader title={t('findings.title')} subtitle={subtitle ?? t('findings.subtitle')} />
-      <Notice />
+      <Notice checked={checked} />
       {children}
     </>
   );

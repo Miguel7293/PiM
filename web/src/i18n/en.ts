@@ -55,6 +55,8 @@ export const en: Record<MessageKey, string> = {
 
   'notice.potential':
     'Potential findings: from manifests and public databases, nothing is exploited. Confirm them before acting.',
+  'notice.checked':
+    'Potential findings: from manifests and public databases. Only those that show a check result were tried, on a copy of the application. Confirm them before acting.',
   'notice.sampleData': 'Sample data.',
   'notice.label': 'Notice',
 
@@ -226,6 +228,7 @@ export const en: Record<MessageKey, string> = {
   'validation.reason.control_unexpected_marker': 'The control response was not as expected regarding the test text, so it cannot be used to compare.',
   'validation.reason.check_missing': 'The copy did not fully answer the check request.',
   'validation.reason.check_unexpected_status': 'The check request received an HTTP code that was not the expected one.',
+  'validation.reason.check_repeats_control': 'The response to the check repeats the test text of the control and does not have its own, as a cache would do, so it says nothing about the check.',
   'validation.reason.reach_not_proven': 'The effect did not appear, but it could not be shown that the request reached the code of the package.',
   'validation.reason.version_unreadable': 'The installed version of the package could not be read in the image. Nothing was run.',
   'validation.reason.version_mismatch': 'The image does not have the package version of the finding. Nothing was run.',

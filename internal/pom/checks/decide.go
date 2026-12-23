@@ -17,6 +17,7 @@ const (
 	ReasonControlUnexpectedMarker = "control_unexpected_marker"
 	ReasonCheckMissing            = "check_missing"
 	ReasonCheckUnexpectedStatus   = "check_unexpected_status"
+	ReasonCheckRepeatsControl     = "check_repeats_control"
 	ReasonReachNotProven          = "reach_not_proven"
 )
 
@@ -26,17 +27,28 @@ const (
 // because a marker that was not seen could be in the rest.
 type Response struct {
 	Status int
+	// Marker says that the marker of its own request was seen.
 	Marker bool
+	// ControlMarker says that the marker of the control was seen. In the response
+	// to the control it is the same as Marker.
+	ControlMarker bool
 }
 
-// Summarize reduces a complete response to what Decide needs. A malformed
-// marker is never found; Decide rejects it.
-func Summarize(status int, body []byte, marker string) Response {
-	return Response{Status: status, Marker: markerPattern.MatchString(marker) && bytes.Contains(body, []byte(marker))}
+// Summarize reduces a complete response to what Decide needs. marker is the one
+// of its request, and control the one of the control. A malformed marker is
+// never found; Decide rejects it.
+func Summarize(status int, body []byte, marker, control string) Response {
+	seen := func(m string) bool { return markerPattern.MatchString(m) && bytes.Contains(body, []byte(m)) }
+	return Response{Status: status, Marker: seen(marker), ControlMarker: seen(control)}
 }
+
+// repeatsControl reports whether r is what the application answered or kept
+// before, such as a cached response. It says nothing about the check.
+func (r *Response) repeatsControl() bool { return r.ControlMarker && !r.Marker }
 
 // Decide judges a check from the summaries of its two responses; nil means that
-// there was none. Each one must have been summarized with its own marker. It is a pure function. Every doubt is inconclusive, and a
+// there was none. Each one must have been summarized with its own marker and the
+// one of the control. It is a pure function. Every doubt is inconclusive, and a
 // refuted result says only that the effect did not happen in this copy.
 //
 // The caller adds the image, who authorized the check and the time.
@@ -60,13 +72,16 @@ func decide(e Entry, markers Markers, control, check *Response) (findings.Valida
 		reason = ReasonControlMissing
 	case !e.Control.Expect.status(control):
 		reason = ReasonControlUnexpectedStatus
-	case !e.Control.Expect.marker(control):
+	// If the two fields differ, the summary contradicts itself.
+	case !e.Control.Expect.marker(control), control.Marker != control.ControlMarker:
 		reason = ReasonControlUnexpectedMarker
 	case check == nil:
 		reason = ReasonCheckMissing
 	// Even with the marker: a response that nobody foresaw proves nothing.
 	case !e.Check.Expect.status(check):
 		reason = ReasonCheckUnexpectedStatus
+	case check.repeatsControl():
+		reason = ReasonCheckRepeatsControl
 	case e.Check.Expect.marker(check):
 		return findings.Confirmed, ""
 	case !e.ProvesReached:
@@ -89,5 +104,9 @@ func (r *Response) describe() string {
 	if r.Marker {
 		presence = Present
 	}
-	return fmt.Sprintf("HTTP %d, marker %s", r.Status, presence)
+	text := fmt.Sprintf("HTTP %d, marker %s", r.Status, presence)
+	if r.repeatsControl() {
+		text += ", control marker present"
+	}
+	return text
 }

@@ -59,9 +59,12 @@ The only gap in a request is `{{marker}}`, at most once, in the body or in a hea
 value. It is replaced with a random marker. The check must carry it, and so must a
 control that expects it.
 
-Control and check never share a marker: each request carries its own, and only that
-one is looked for in its response. An application that keeps what the control sent
-and repeats it later does not show the marker of the check.
+Control and check never share a marker: each request carries its own, and what is
+expected of a response is always about the marker of its request. The marker of the
+control is also looked for in the response to the check. If it is there and the one
+of the check is not, the application repeated something from before, such as a cached
+response, which says nothing about the check: the result is `inconclusive`, whether
+`expect.marker` is `present` or `absent`.
 
 Loading is strict: an unknown, repeated, empty or out of range field rejects the
 whole catalog. So do two requests that are the same, and expectations that a page
@@ -75,6 +78,7 @@ unrelated to the package could meet:
 | Control | Check | Result |
 | --- | --- | --- |
 | As expected | As expected | `confirmed` |
+| As expected | Expected status, marker of the control and not its own | `inconclusive`: `check_repeats_control` |
 | As expected | Expected status, marker not as expected, `proves_reached` | `refuted` |
 | As expected | Expected status, marker not as expected | `inconclusive`: `reach_not_proven` |
 | As expected | Another status, with or without the marker | `inconclusive`: `check_unexpected_status` |
@@ -83,9 +87,11 @@ unrelated to the package could meet:
 | Another status | Any | `inconclusive`: `control_unexpected_status` |
 | No response | Any | `inconclusive`: `control_missing` |
 
-In each row, the marker is the one of that request. An entry that is not valid gives
-`invalid_entry`. A marker that is missing or malformed, or two that are the same,
-give `invalid_marker`.
+Unless it says otherwise, the marker is the one of that request, and the row of
+`check_repeats_control` goes before the others with an expected status.
+
+An entry that is not valid gives `invalid_entry`. A marker that is missing or
+malformed, or two that are the same, give `invalid_marker`.
 A response that was not read whole counts as no response. `refuted` means only that
 the effect did not happen in that copy; it does not mean "safe".
 

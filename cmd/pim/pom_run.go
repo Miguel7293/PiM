@@ -33,6 +33,7 @@ var pomInconclusive = map[string]string{
 	checks.ReasonControlUnexpectedMarker: "la respuesta de control no es la esperada; revisa la ruta",
 	checks.ReasonCheckMissing:            "la comprobacion no tuvo una respuesta completa",
 	checks.ReasonCheckUnexpectedStatus:   "la comprobacion respondio con un codigo HTTP no previsto",
+	checks.ReasonCheckRepeatsControl:     "la comprobacion recibio algo ya respondido o guardado del control, como una cache",
 	checks.ReasonReachNotProven:          "no se pudo demostrar que se llegara al codigo del paquete",
 	runner.ReasonVersionUnreadable:       "no se pudo leer la version instalada; revisa --manifest",
 	runner.ReasonVersionMismatch:         "la copia no tiene la version del hallazgo",

@@ -24,7 +24,7 @@ export function ReportView({ view, scan }: { view: ScanView; scan: Scan }) {
   return (
     <div className="pim-report">
       <ReportHeader view={view} scan={scan} />
-      <Notice />
+      <Notice checked={summary.checked} />
       <ExecutiveSummary summary={summary} />
       <CoverageSection tactics={scan.coverage?.tactics ?? []} />
       <GapsSection gaps={scan.findings?.gaps ?? []} />

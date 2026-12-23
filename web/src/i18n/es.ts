@@ -54,6 +54,8 @@ export const es = {
 
   'notice.potential':
     'Hallazgos potenciales: salen de manifiestos y bases públicas, sin explotar nada. Confírmalos antes de actuar.',
+  'notice.checked':
+    'Hallazgos potenciales: salen de manifiestos y bases públicas. Solo se probaron, en una copia de la aplicación, los que muestran el resultado de una comprobación. Confírmalos antes de actuar.',
   'notice.sampleData': 'Datos de ejemplo.',
   'notice.label': 'Aviso',
 
@@ -225,6 +227,7 @@ export const es = {
   'validation.reason.control_unexpected_marker': 'La respuesta de control no fue la esperada respecto al texto de prueba, así que no sirve para comparar.',
   'validation.reason.check_missing': 'La copia no respondió por completo a la petición de comprobación.',
   'validation.reason.check_unexpected_status': 'La petición de comprobación recibió un código HTTP que no era el esperado.',
+  'validation.reason.check_repeats_control': 'La respuesta a la comprobación repite el texto de prueba del control y no trae el suyo, como haría una caché, así que no dice nada de la comprobación.',
   'validation.reason.reach_not_proven': 'El efecto no apareció, pero no se pudo demostrar que la petición llegara al código del paquete.',
   'validation.reason.version_unreadable': 'No se pudo leer en la imagen la versión instalada del paquete. No se ejecutó nada.',
   'validation.reason.version_mismatch': 'La imagen no tiene la versión del paquete que indica el hallazgo. No se ejecutó nada.',

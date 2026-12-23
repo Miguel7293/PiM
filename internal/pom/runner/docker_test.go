@@ -185,16 +185,19 @@ func TestDockerResults(t *testing.T) {
 		change              func(*Request)
 		result              findings.ValidationResult
 		reason              string
+		catalog             func(testing.TB) *checks.Catalog
 	}{
-		{"confirmed", "both", "0.0.1", nil, findings.Confirmed, ""},
-		{"refuted", "text", "0.0.1", nil, findings.Refuted, ""},
-		{"control repeated in the check", "repeat", "0.0.1", nil, findings.Refuted, ""},
-		{"wrong route", "text", "0.0.1", func(r *Request) { r.Route = "/absent" }, findings.Inconclusive, checks.ReasonControlUnexpectedStatus},
-		{"wrong manifest", "text", "0.0.1", func(r *Request) { r.Manifest = "/absent" + manifest }, findings.Inconclusive, ReasonVersionUnreadable},
-		{"cut response", "cut", "0.0.1", nil, findings.Inconclusive, checks.ReasonCheckMissing},
-		{"another version", "both", "0.0.2", nil, findings.Inconclusive, ReasonVersionMismatch},
-		{"copy that ends", "exit", "0.0.1", nil, findings.Inconclusive, ReasonCopyNotRunning},
-		{"copy that does not start", "absent", "0.0.1", nil, findings.Inconclusive, ReasonCopyNotRunning},
+		{"confirmed", "both", "0.0.1", nil, findings.Confirmed, "", example},
+		{"refuted", "text", "0.0.1", nil, findings.Refuted, "", example},
+		{"control repeated in the check", "repeat", "0.0.1", nil, findings.Inconclusive, checks.ReasonCheckRepeatsControl, example},
+		{"control repeated, marker expected absent", "repeat", "0.0.1", nil, findings.Inconclusive, checks.ReasonCheckRepeatsControl, exampleAbsent},
+		{"confirmed by absence", "text", "0.0.1", nil, findings.Confirmed, "", exampleAbsent},
+		{"wrong route", "text", "0.0.1", func(r *Request) { r.Route = "/absent" }, findings.Inconclusive, checks.ReasonControlUnexpectedStatus, example},
+		{"wrong manifest", "text", "0.0.1", func(r *Request) { r.Manifest = "/absent" + manifest }, findings.Inconclusive, ReasonVersionUnreadable, example},
+		{"cut response", "cut", "0.0.1", nil, findings.Inconclusive, checks.ReasonCheckMissing, example},
+		{"another version", "both", "0.0.2", nil, findings.Inconclusive, ReasonVersionMismatch, example},
+		{"copy that ends", "exit", "0.0.1", nil, findings.Inconclusive, ReasonCopyNotRunning, example},
+		{"copy that does not start", "absent", "0.0.1", nil, findings.Inconclusive, ReasonCopyNotRunning, example},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			req := i.request(i.copy(t, c.mode, c.version))
@@ -210,7 +213,7 @@ func TestDockerResults(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			out, err := New(s, example(t), dir).Run(t.Context(), req)
+			out, err := New(s, c.catalog(t), dir).Run(t.Context(), req)
 			if err != nil || out.Validation == nil || out.Validation.Result != c.result || out.Validation.Reason != c.reason {
 				t.Fatalf("validation = %+v, %v; want %s %s", out.Validation, err, c.result, c.reason)
 			}

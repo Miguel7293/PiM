@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import type { Finding, Scan, Validation } from '../../api/types';
 import { catalogs, LANGS } from '../../i18n/catalogs';
 import { I18nProvider } from '../../i18n/I18nProvider';
-import { resetPrefs } from '../../test/render';
+import { json } from '../../test/fakeApi';
+import { getFakeApi, renderApp, resetPrefs } from '../../test/render';
 import { summarize } from '../report/model';
 import css from './findings.css?raw';
 import { debug, expressJwt, fixtureScan, jwt, lodash, marked, minimist } from './fixture';
@@ -166,5 +167,53 @@ describe('validation in the findings page', () => {
     renderView(`/findings?validation=confirmed&f=${jwt.id}`, plain);
     expect(document.body.textContent).not.toContain('omprobación');
     expect(rows().length).toBeGreaterThan(1);
+  });
+});
+
+describe('the notice of each page', () => {
+  beforeEach(resetPrefs);
+  afterEach(cleanup);
+
+  const plain = all.map((f) => ({ ...f, validation: undefined }));
+  const id = '0123456789abcdef0123456789abcdef';
+  const view = { id, project_id: 'juice-shop', target: '/src/juice-shop', scope: 'lab', ai_mode: 'none', status: 'completed', created_at: '2026-12-01T09:42:00Z' };
+  const PAGES = ['/', '/findings', '/paths', '/reports', `/activity/${id}`];
+
+  /** Opens a page whose scan has these findings, or whose result fails. */
+  async function open(path: string, findings?: Finding[]) {
+    const api = getFakeApi();
+    api.on('GET', /^\/api\/scans$/, () => json({ scans: [view] }));
+    api.on('GET', /^\/api\/scans\/[^/]+$/, () => json(view));
+    api.on('GET', /\/events$/, () => json({}, 404));
+    api.on('GET', /^\/api\/scans\/[^/]+\/result$/, () =>
+      findings ? json({ ...fixtureScan, findings: { findings } }) : json({ error: 'failed' }, 500),
+    );
+    renderApp(path);
+    await waitFor(() => expect(api.requests.some((r) => r.path.endsWith('/result'))).toBe(true));
+    // Lets the page draw the answer.
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  const page = () => screen.getByRole('main').textContent;
+
+  for (const lang of LANGS) {
+    const { 'notice.checked': checked, 'notice.potential': potential } = catalogs[lang];
+
+    it.each(PAGES)(`says what was tried only if there are results (${lang}): %s`, async (path) => {
+      window.localStorage.setItem('pim.lang', lang);
+      await open(path, all);
+      await waitFor(() => expect(page()).toContain(checked));
+      expect(page()).not.toContain(potential);
+      cleanup();
+      resetPrefs();
+      window.localStorage.setItem('pim.lang', lang);
+      await open(path, plain);
+      await waitFor(() => expect(page()).toContain(potential));
+      expect(page()).not.toContain(checked);
+    });
+  }
+
+  it.each(['/', `/activity/${id}`])('does not deny a result that could not be read: %s', async (path) => {
+    await open(path);
+    await waitFor(() => expect(page()).toContain(catalogs.es['notice.checked']));
   });
 });

@@ -2,7 +2,7 @@
 // and coverage states, derived from a scan result without React.
 import { COUNTED_SEVERITIES, type SeverityCounts } from '../../api/dashboard';
 import type { Finding, Gap, Scan, TacticCoverage } from '../../api/types';
-import { fixedIn, severityBucket, sortFindings } from '../findings/model';
+import { fixedIn, hasResults, severityBucket, sortFindings } from '../findings/model';
 
 export interface ReportSummary {
   /** Findings not dismissed by the verifier. */
@@ -34,7 +34,7 @@ export function summarize(scan: Scan): ReportSummary {
     paths: scan.paths?.length ?? 0,
     gaps: scan.findings?.gaps?.length ?? 0,
     dismissed: all.length - kept.length,
-    checked: all.some((f) => f.validation),
+    checked: hasResults(scan),
     top,
     topFix: top ? fixedIn(top) : undefined,
   };

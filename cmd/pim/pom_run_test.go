@@ -13,6 +13,7 @@ import (
 
 	"github.com/Miguel7293/PiM/internal/findings"
 	"github.com/Miguel7293/PiM/internal/pom/authz"
+	"github.com/Miguel7293/PiM/internal/pom/checks"
 	"github.com/Miguel7293/PiM/internal/pom/runner"
 	"github.com/Miguel7293/PiM/internal/scanrun"
 )
@@ -93,10 +94,11 @@ func TestPomRunMessages(t *testing.T) {
 		t.Error("nil is an error")
 	}
 	for v, want := range map[findings.Validation]string{
-		{Result: findings.Confirmed}:                                       "CONFIRMADO",
-		{Result: findings.Refuted}:                                         `No significa "seguro"`,
-		{Result: findings.Inconclusive, Reason: runner.ReasonCopyNotReady}: "revisa el puerto",
-		{Result: findings.Inconclusive, Reason: "new_code"}:                "new_code",
+		{Result: findings.Confirmed}:                                              "CONFIRMADO",
+		{Result: findings.Refuted}:                                                `No significa "seguro"`,
+		{Result: findings.Inconclusive, Reason: runner.ReasonCopyNotReady}:        "revisa el puerto",
+		{Result: findings.Inconclusive, Reason: checks.ReasonCheckRepeatsControl}: "como una cache",
+		{Result: findings.Inconclusive, Reason: "new_code"}:                       "new_code",
 	} {
 		var out bytes.Buffer
 		pomPrintValidation(&out, v)

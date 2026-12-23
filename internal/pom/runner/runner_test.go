@@ -1,6 +1,7 @@
 package runner
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -37,10 +38,33 @@ var (
 
 func example(t testing.TB) *checks.Catalog {
 	t.Helper()
+	return parse(t, exampleSource(t))
+}
+
+// exampleAbsent is the example with a check whose effect is that its marker does
+// not appear.
+func exampleAbsent(t testing.TB) *checks.Catalog {
+	t.Helper()
+	raw := exampleSource(t)
+	present := []byte(`"marker": "present"`)
+	i := bytes.LastIndex(raw, present)
+	if i < 0 {
+		t.Fatal("the example does not expect a marker")
+	}
+	return parse(t, slices.Concat(raw[:i], []byte(`"marker": "absent"`), raw[i+len(present):]))
+}
+
+func exampleSource(t testing.TB) []byte {
+	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "checks", "testdata", "example.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	return raw
+}
+
+func parse(t testing.TB, raw []byte) *checks.Catalog {
+	t.Helper()
 	c, err := checks.Parse(raw)
 	if err != nil {
 		t.Fatal(err)
@@ -184,9 +208,11 @@ func report(control, check string) string {
 }
 
 const (
-	with    = `{"Status":200,"Marker":true}`
-	without = `{"Status":200,"Marker":false}`
-	missing = `{"Status":404,"Marker":false}`
+	control  = `{"Status":200,"Marker":true,"ControlMarker":true}`
+	with     = `{"Status":200,"Marker":true,"ControlMarker":false}`
+	without  = `{"Status":200,"Marker":false,"ControlMarker":false}`
+	repeated = `{"Status":200,"Marker":false,"ControlMarker":true}`
+	missing  = `{"Status":404,"Marker":false,"ControlMarker":false}`
 )
 
 type env struct {
@@ -201,7 +227,7 @@ func newEnv(t *testing.T) *env {
 	t.Helper()
 	s, a, g := setup(t, filepath.Join(t.TempDir(), "pim.db"), copyImage)
 	f := &fake{id: copyImage, ports: []int{3000}, version: "0.0.1", state: sandbox.CopyState{Running: true},
-		report: report(with, with), fail: map[string]error{}, during: map[string]func(){}}
+		report: report(control, with), fail: map[string]error{}, during: map[string]func(){}}
 	ctx, cancel := context.WithCancel(t.Context())
 	t.Cleanup(cancel)
 	r := &Runner{store: s, auth: a, catalog: example(t), now: time.Now}
@@ -218,19 +244,24 @@ func TestResults(t *testing.T) {
 		result findings.ValidationResult
 		reason string
 	}{
-		"confirmed":           {func(*env) {}, findings.Confirmed, ""},
-		"refuted":             {func(e *env) { e.report = report(with, without) }, findings.Refuted, ""},
-		"wrong route":         {func(e *env) { e.report = report(missing, missing) }, "", checks.ReasonControlUnexpectedStatus},
-		"no control":          {func(e *env) { e.report = report("null", "null") }, "", checks.ReasonControlMissing},
-		"no check":            {func(e *env) { e.report = report(with, "null") }, "", checks.ReasonCheckMissing},
-		"hostile report":      {func(e *env) { e.report = "x" }, "", ReasonClientReportInvalid},
-		"two reports":         {func(e *env) { e.report += e.report }, "", ReasonClientReportInvalid},
-		"not ready":           {func(e *env) { e.report = `{"ready":false,"control":null,"check":null}` + "\n" }, "", ReasonCopyNotReady},
-		"copy ended":          {func(e *env) { e.fail["execute"], e.state = failed, sandbox.CopyState{} }, "", ReasonCopyNotRunning},
-		"copy without memory": {func(e *env) { e.fail["execute"], e.state = failed, sandbox.CopyState{OutOfMemory: true} }, "", ReasonCopyOutOfMemory},
-		"client failed":       {func(e *env) { e.fail["execute"] = failed }, "", ReasonClientFailed},
-		"client time":         {func(e *env) { e.fail["execute"] = sandbox.ErrClientTimeLimit }, "", ReasonTimeLimit},
-		"run time":            {func(e *env) { e.during["execute"] = func() { e.reason = sandbox.ErrTimeLimit } }, "", ReasonTimeLimit},
+		"confirmed":            {func(*env) {}, findings.Confirmed, ""},
+		"refuted":              {func(e *env) { e.report = report(control, without) }, findings.Refuted, ""},
+		"wrong route":          {func(e *env) { e.report = report(missing, missing) }, "", checks.ReasonControlUnexpectedStatus},
+		"no control":           {func(e *env) { e.report = report("null", "null") }, "", checks.ReasonControlMissing},
+		"no check":             {func(e *env) { e.report = report(control, "null") }, "", checks.ReasonCheckMissing},
+		"repeated control":     {func(e *env) { e.report = report(control, repeated) }, "", checks.ReasonCheckRepeatsControl},
+		"repeated, absent":     {func(e *env) { e.catalog, e.report = exampleAbsent(t), report(control, repeated) }, "", checks.ReasonCheckRepeatsControl},
+		"confirmed, absent":    {func(e *env) { e.catalog, e.report = exampleAbsent(t), report(control, without) }, findings.Confirmed, ""},
+		"old report":           {func(e *env) { e.catalog, e.report = exampleAbsent(t), report(control, `{"Status":200,"Marker":false}`) }, "", ReasonClientReportInvalid},
+		"contradictory report": {func(e *env) { e.report = report(with, with) }, "", ReasonClientReportInvalid},
+		"hostile report":       {func(e *env) { e.report = "x" }, "", ReasonClientReportInvalid},
+		"two reports":          {func(e *env) { e.report += e.report }, "", ReasonClientReportInvalid},
+		"not ready":            {func(e *env) { e.report = `{"ready":false,"control":null,"check":null}` + "\n" }, "", ReasonCopyNotReady},
+		"copy ended":           {func(e *env) { e.fail["execute"], e.state = failed, sandbox.CopyState{} }, "", ReasonCopyNotRunning},
+		"copy without memory":  {func(e *env) { e.fail["execute"], e.state = failed, sandbox.CopyState{OutOfMemory: true} }, "", ReasonCopyOutOfMemory},
+		"client failed":        {func(e *env) { e.fail["execute"] = failed }, "", ReasonClientFailed},
+		"client time":          {func(e *env) { e.fail["execute"] = sandbox.ErrClientTimeLimit }, "", ReasonTimeLimit},
+		"run time":             {func(e *env) { e.during["execute"] = func() { e.reason = sandbox.ErrTimeLimit } }, "", ReasonTimeLimit},
 	} {
 		t.Run(name, func(t *testing.T) {
 			e := newEnv(t)
@@ -273,10 +304,10 @@ func TestInconclusiveKeepsConfirmed(t *testing.T) {
 		image, report string
 		kept          bool
 	}{
-		"inconclusive":              {copyImage, report(with, "null"), true},
-		"inconclusive, other image": {clientImage, report(with, "null"), false},
-		"refuted":                   {copyImage, report(with, without), false},
-		"confirmed again":           {copyImage, report(with, with), false},
+		"inconclusive":              {copyImage, report(control, "null"), true},
+		"inconclusive, other image": {clientImage, report(control, "null"), false},
+		"refuted":                   {copyImage, report(control, without), false},
+		"confirmed again":           {copyImage, report(control, with), false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			e := newEnv(t)

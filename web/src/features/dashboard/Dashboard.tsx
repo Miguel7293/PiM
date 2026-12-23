@@ -21,12 +21,12 @@ import { ScatterCard } from './ScatterCard';
  * agents and recent scans follow the design's blocks: they are part of the
  * main dashboard too, only further down.
  */
-export function Dashboard({ data, target }: { data: DashboardData; target?: string }) {
+export function Dashboard({ data, target, checked }: { data: DashboardData; target?: string; checked?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="pim-dash">
       <Overview data={data} target={target} />
-      <Notice action={<Link to="/reports">{t('dashboard.fullReport')}</Link>} />
+      <Notice checked={checked} action={<Link to="/reports">{t('dashboard.fullReport')}</Link>} />
       <div className="pim-dash-grid pim-dash-grid--2">
         <HistoryCard history={data.history} />
         <ScatterCard points={data.risk_points} />

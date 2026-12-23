@@ -32,11 +32,15 @@ async function openProject(page: Page, link: string) {
 }
 
 const rows = (page: Page) => page.getByRole('list', { name: es['findings.list'] }).getByRole('button');
+const notice = (page: Page) => page.getByRole('main').getByText(es['notice.potential']);
+const checkedNotice = (page: Page) => page.getByRole('main').getByText(es['notice.checked']);
 const filter = (page: Page) => page.getByLabel(es['validation.label'], { exact: true });
 
 test('9. sin resultados no hay filtro ni indicación', async ({ page }) => {
   await openProject(page, es['nav.findings']);
   await expect(rows(page).first()).toBeVisible();
+  await expect(notice(page)).toBeVisible();
+  await expect(checkedNotice(page)).toHaveCount(0);
   await expect(filter(page)).toHaveCount(0);
   await expect(rows(page).filter({ hasText: `${es['validation.label']}:` })).toHaveCount(0);
 });
@@ -50,6 +54,8 @@ test('10. ver, filtrar y abrir los tres resultados', async ({ page }, testInfo) 
 
   await openProject(page, es['nav.findings']);
   await expect(rows(page).filter({ hasText: `${es['validation.label']}:` })).toHaveCount(3);
+  await expect(checkedNotice(page)).toBeVisible();
+  await expect(notice(page)).toHaveCount(0);
   await checkWidths(page, 'resultados-lista', testInfo);
 
   for (const result of RESULTS) {
@@ -73,7 +79,15 @@ test('10. ver, filtrar y abrir los tres resultados', async ({ page }, testInfo) 
   }
 });
 
-test('11. el informe HTML incluye los resultados guardados después', async ({ page }, testInfo) => {
+test('11. el aviso de cada página no niega lo que se probó', async ({ page }) => {
+  for (const link of ['nav.dashboard', 'nav.paths', 'nav.reports'] as const) {
+    await openProject(page, es[link]);
+    await expect(checkedNotice(page)).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+  }
+});
+
+test('12. el informe HTML incluye los resultados guardados después', async ({ page }, testInfo) => {
   await openProject(page, es['nav.reports']);
   await expect(page.getByText(es['reports.summary.checked'])).toBeVisible();
   const [download] = await Promise.all([
