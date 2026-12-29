@@ -33,9 +33,25 @@ func (e *Engine) labelled(ctx context.Context) (map[string]string, error) {
 	return owners, nil
 }
 
+// owned lists the containers that PoM created for one run.
 func (e *Engine) owned(ctx context.Context, run string) ([]string, error) {
-	out, err := e.docker(ctx, "ps", "--all", "--quiet", "--no-trunc", "--filter", "label="+runLabel+"="+run)
-	return strings.Fields(string(out)), err
+	out, err := e.docker(ctx, "ps", "--all", "--no-trunc", "--filter", "label="+runLabel+"="+run,
+		"--format", `{"ID":{{json .ID}},"Name":{{json .Names}}}`)
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for line := range strings.Lines(string(out)) {
+		var c struct{ ID, Name string }
+		if json.Unmarshal([]byte(line), &c) != nil || c.ID == "" {
+			return nil, errors.New("the container list is not readable")
+		}
+		// One that is going away can be listed without its name.
+		if c.Name == "" || c.Name == containerName(run, roleCopy) || c.Name == containerName(run, roleClient) {
+			ids = append(ids, c.ID)
+		}
+	}
+	return ids, nil
 }
 
 // destroy removes the containers of one run with their anonymous volumes, and

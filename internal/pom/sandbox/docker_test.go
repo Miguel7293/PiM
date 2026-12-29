@@ -312,6 +312,26 @@ func TestDockerIsolation(t *testing.T) {
 	check("copy", parseReport(t, out), "805306368")
 }
 
+// docker commit copies the labels of PoM to the new image and its containers.
+func TestDockerCommittedCopyIsLeftAlone(t *testing.T) {
+	d := openReal(t)
+	r := d.prepared(t, Spec{ClientArgs: []string{"idle"}})
+	image := d.must(t, "commit", r.copyID)
+	// Its parent has no tag either, and is removed by its own test helper.
+	t.Cleanup(func() { d.must(t, "image", "rm", "--no-prune", image) })
+	other := d.must(t, "create", "--pull", "never", "--network", "none", "--label", testLabel, image)
+	t.Cleanup(func() { d.must(t, "rm", "--force", "--volumes", other) })
+	if run := d.must(t, "inspect", "--format", `{{index .Config.Labels "`+runLabel+`"}}`, other); run != r.ID() {
+		t.Fatalf("the container has the run label %q, so this test proves nothing", run)
+	}
+	if err := r.Stop(); err != nil {
+		t.Error(err)
+	}
+	if left := d.must(t, "ps", "--all", "--quiet", "--no-trunc", "--filter", "label="+runLabel+"="+r.ID()); left != other {
+		t.Errorf("left = %q, want only the container of the operator", left)
+	}
+}
+
 func TestDockerClientTimeLimit(t *testing.T) {
 	d := openReal(t)
 	r := d.prepared(t, Spec{ClientTime: time.Second, ClientArgs: []string{"idle"}})

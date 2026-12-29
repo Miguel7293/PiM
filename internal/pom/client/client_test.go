@@ -121,6 +121,7 @@ func TestDoubtfulResponsesAreMissing(t *testing.T) {
 		"not HTTP":                raw("hello\r\n\r\n"),
 		"compressed":              header("Content-Encoding", "gzip"),
 		"another charset":         header("Content-Type", "text/plain; charset=utf-16"),
+		"two types":               raw("HTTP/1.1 200 OK\r\nContent-Length: 4\r\nContent-Type: text/plain\r\nContent-Type: text/plain; charset=ibm037\r\n\r\ntext"),
 		"malformed type":          header("Content-Type", "text/plain; charset"),
 		"wide text":               func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("t\x00e\x00")) },
 		"too large":               func(w http.ResponseWriter, _ *http.Request) { w.Write(make([]byte, maxBody+1)) },

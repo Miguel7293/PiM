@@ -130,10 +130,10 @@ func TestPomCommands(t *testing.T) {
 		t.Fatal(out)
 	}
 	works(match[1], "", "status", target)
-	works("anulada", "", "revoke", target, match[1])
+	works("anulada.\n"+pomStillRunning, "", "revoke", target, match[1])
 	works("sin autorizaciones", "", "status", target)
 	works("(vigente)", "", authorize...)
-	works("desactivado", "", "disable", target)
+	works("anuladas.\n"+pomStillRunning, "", "disable", target)
 	works("sin autorizaciones", "", "status", target)
 	out = works("cadena correcta: 13 entradas", "", "log")
 	for _, want := range []string{"not_interactive", "confirmation_mismatch", "invalid_route", "no impedirlos"} {

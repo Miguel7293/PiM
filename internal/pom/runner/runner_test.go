@@ -3,6 +3,7 @@ package runner
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"os"
@@ -221,18 +222,20 @@ type env struct {
 	grant  authz.Authorization
 	cancel context.CancelFunc
 	ctx    context.Context
+	db     string
 }
 
 func newEnv(t *testing.T) *env {
 	t.Helper()
-	s, a, g := setup(t, filepath.Join(t.TempDir(), "pim.db"), copyImage)
+	db := filepath.Join(t.TempDir(), "pim.db")
+	s, a, g := setup(t, db, copyImage)
 	f := &fake{id: copyImage, ports: []int{3000}, version: "0.0.1", state: sandbox.CopyState{Running: true},
 		report: report(control, with), fail: map[string]error{}, during: map[string]func(){}}
 	ctx, cancel := context.WithCancel(t.Context())
 	t.Cleanup(cancel)
 	r := &Runner{store: s, auth: a, catalog: example(t), now: time.Now}
 	r.open = func(context.Context) (engine, error) { return f, f.call("open") }
-	return &env{r, f, g, cancel, ctx}
+	return &env{r, f, g, cancel, ctx, db}
 }
 
 func (e *env) called(name string) bool { return slices.Contains(e.calls, name) }
@@ -475,6 +478,30 @@ func TestStoppedRunHasNoResult(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// A result that the log cannot hold is reported, but not saved as if it were
+// recorded.
+func TestResultWithoutLogIsNotSaved(t *testing.T) {
+	e := newEnv(t)
+	e.during["execute"] = func() {
+		db, err := sql.Open("sqlite", e.db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		if _, err := db.Exec(`DROP TRIGGER pom_log_no_update; UPDATE pom_log SET actor='other' WHERE seq=1`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, err := e.Run(e.ctx, request())
+	var denied *authz.DeniedError
+	if !errors.As(err, &denied) || denied.Reason != authz.LogBroken || out.Validation == nil || !e.called("stop") {
+		t.Errorf("outcome = %+v, %v", out, err)
+	}
+	if got := saved(t, e.store); got != nil {
+		t.Errorf("saved = %+v", got)
 	}
 }
 

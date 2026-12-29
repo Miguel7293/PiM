@@ -236,7 +236,11 @@ func readable(r *http.Response, body []byte) bool {
 			return false
 		}
 	}
-	if content := r.Header.Get("Content-Type"); content != "" {
+	types := r.Header.Values("Content-Type")
+	if len(types) > 1 {
+		return false
+	}
+	if content := strings.Join(types, ""); content != "" {
 		_, params, err := mime.ParseMediaType(content)
 		charset := strings.ToLower(params["charset"])
 		if err != nil || !slices.Contains([]string{"", "utf-8", "us-ascii", "iso-8859-1", "windows-1252"}, charset) {

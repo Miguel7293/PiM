@@ -141,6 +141,77 @@ project is safe**. It can be wrong when a package is used only:
 Without a lockfile, or with those of Yarn and npm 6, PiM cannot know all that a
 package loads, so any import of another package gives `unknown`.
 
+### PoM: checking a finding on a copy of the application
+
+PoM (`pim pom`) is meant to try a reviewed check against a disposable, isolated
+copy of your application. **Its catalog of checks is empty: today PoM does not
+check any vulnerability**, and `pim pom run` answers that there is no check
+without opening Docker. What follows describes the controls that already exist.
+
+**What it does**
+
+- It is off by default. Each project is enabled on its own, from an interactive
+  terminal, by typing its name after reading the legal text. That text is a draft
+  that nobody with legal training has reviewed.
+- A run needs a current authorization for that image (by its ID, never a tag),
+  that finding and that HTTP path. It lasts 24 hours by default and 7 days at
+  most, and is checked again right before anything starts.
+- It runs two containers: the copy, without a network, and a client that shares
+  only the loopback of the copy. Both have no capabilities, cannot gain
+  privileges, need a numeric user other than root and have limits of memory, CPU
+  and processes. PiM mounts no folder or Docker socket and passes on no variable or
+  proxy. It compares what Docker really configured with what it asked for, and if
+  anything differs, nothing starts.
+- A run lasts 5 minutes at most. Its containers are then removed, also after an
+  error or Ctrl+C. `pim pom stop` stops the runs of any PiM that uses the same data
+  directory. PiM only removes containers with both the label and the name it gave
+  them.
+- Any doubt gives `inconclusive`. A `refuted` result is about that copy and that
+  path only: it does not mean that the application is safe.
+
+**What it does not do**
+
+- Scans, the web interface, the API and the AI models cannot start it.
+- It downloads no images, and refuses remote Docker engines and running inside a
+  container.
+
+**Limits**
+
+- **A container is not a complete barrier**: it shares the system kernel. Do not
+  use PoM to open suspicious code, or images with real data.
+- Disabling PoM or revoking an authorization does not stop a run that has already
+  started; `pim pom stop` does.
+- If PiM is killed, the copy stays up, isolated and limited, until the next
+  run that gets to open Docker, or `pim pom stop`. The log can then have a start without an end.
+- The disk space that the copy writes is not limited.
+- The log detects entries that were changed, removed or reordered, and then
+  everything is denied. It uses no secret: whoever controls the computer can
+  rebuild it whole, or restore an older database, and with it permissions that
+  were revoked. Keep the last hash that `pim pom log` prints somewhere else to be
+  able to compare it.
+- Expiry depends on the clock of the computer. PiM denies everything if the clock
+  is behind the last entry of the log, but cannot notice a smaller change.
+- A project is identified by the path of its folder. If you move it, you must
+  enable it again, and another project placed in the old path gets its
+  permissions: disable PoM before moving a project.
+- The official client image is found by its local tag, so whoever controls the
+  local Docker engine can replace it.
+
+**What is stored**, in PiM's local database: who authorized (by default your
+system user name, which on Windows includes the name of the computer or domain; use
+`--by` to change it), dates, project identifier, image ID, finding, HTTP path, check
+and result. The result also goes into the scan and its reports, with the HTTP codes
+and whether the marker appeared. The bodies and headers of the responses, the
+markers themselves and the paths of your computer are not stored in the log or in
+the result.
+
+**How to turn it off**: `pim pom disable PATH` turns it off and voids the
+authorizations of the project for good; `pim pom stop` ends what is running.
+
+**Not verified**: escaping from the container (it is not tested), macOS with
+Docker, the disk space that the copy writes, and real checks, because there are
+none yet.
+
 ### Reporting a vulnerability
 
 Please **do not open a public issue** for security problems. Report them
@@ -295,6 +366,78 @@ el proyecto sea seguro**. Puede equivocarse cuando un paquete se usa solo:
 
 Sin lockfile, o con los de Yarn y npm 6, PiM no puede saber todo lo que carga un
 paquete, así que cualquier importación de otro paquete da `unknown`.
+
+### PoM: comprobar un hallazgo en una copia de la aplicación
+
+PoM (`pim pom`) está pensado para probar una comprobación revisada contra una copia
+desechable y aislada de tu aplicación. **Su catálogo de comprobaciones está vacío:
+hoy PoM no comprueba ninguna vulnerabilidad**, y `pim pom run` responde que no hay
+ninguna comprobación sin llegar a abrir Docker. Lo que sigue describe los controles
+que ya existen.
+
+**Qué hace**
+
+- Está apagado por defecto. Cada proyecto se activa por separado, desde una terminal
+  interactiva, escribiendo su nombre después de leer el texto legal. Ese texto es un
+  borrador que nadie con formación legal ha revisado.
+- Una ejecución necesita una autorización vigente para esa imagen (por su ID, nunca
+  por etiqueta), ese hallazgo y esa ruta HTTP. Dura 24 horas por defecto y 7 días
+  como máximo, y se comprueba otra vez justo antes de arrancar nada.
+- Usa dos contenedores: la copia, sin red, y un cliente que solo comparte el
+  loopback de la copia. Ambos carecen de capacidades, no pueden ganar privilegios,
+  exigen un usuario numérico distinto de root y tienen límites de memoria, CPU y
+  procesos. PiM no monta ninguna carpeta ni el socket de Docker, y no pasa variables
+  ni proxies. Compara lo que Docker configuró de verdad con lo que pidió y, si algo
+  difiere, no arranca nada.
+- Una ejecución dura 5 minutos como máximo. Después se eliminan sus contenedores,
+  también tras un error o Ctrl+C. `pim pom stop` detiene las ejecuciones de cualquier
+  PiM que use el mismo directorio de datos. PiM solo elimina contenedores que tengan
+  a la vez la etiqueta y el nombre que él les puso.
+- Cualquier duda da `inconclusive`. Un resultado `refuted` solo habla de esa copia y
+  esa ruta: no significa que la aplicación sea segura.
+
+**Qué no hace**
+
+- Los escaneos, la interfaz web, la API y los modelos de IA no pueden iniciarlo.
+- No descarga imágenes, y rechaza los motores de Docker remotos y ejecutarse dentro
+  de un contenedor.
+
+**Límites**
+
+- **Un contenedor no es una barrera total**: comparte el núcleo del sistema. No uses
+  PoM para abrir código sospechoso ni con imágenes que tengan datos reales.
+- Desactivar PoM o anular una autorización no detiene una ejecución que ya empezó;
+  `pim pom stop` sí.
+- Si PiM se cierra de golpe, la copia sigue en marcha, aislada y limitada, hasta la
+  siguiente ejecución que llegue a abrir Docker, o `pim pom stop`. El registro puede quedar entonces con un
+  inicio sin final.
+- El disco que escribe la copia no está limitado.
+- El registro detecta entradas cambiadas, borradas o reordenadas, y entonces se
+  deniega todo. No usa ningún secreto: quien controla el equipo puede rehacerlo
+  entero, o restaurar una base de datos anterior y, con ella, permisos ya anulados.
+  Guarda en otro sitio el último hash que muestra `pim pom log` para poder
+  compararlo.
+- La caducidad depende del reloj del equipo. PiM deniega todo si el reloj está por
+  detrás de la última entrada del registro, pero no puede notar un cambio menor.
+- Un proyecto se identifica por la ruta de su carpeta. Si lo mueves, tienes que
+  activarlo de nuevo, y otro proyecto puesto en la ruta anterior recibe sus permisos:
+  desactiva PoM antes de mover un proyecto.
+- La imagen oficial del cliente se busca por su etiqueta local, así que quien
+  controla el motor de Docker del equipo puede sustituirla.
+
+**Qué se guarda**, en la base de datos local de PiM: quién autorizó (por defecto, tu
+usuario del sistema, que en Windows incluye el nombre del equipo o del dominio; usa
+`--by` para cambiarlo), fechas, identificador del proyecto, ID de la imagen,
+hallazgo, ruta HTTP, comprobación y resultado. El resultado también va al escaneo y a
+sus informes, con los códigos HTTP y si apareció la marca. Los cuerpos y cabeceras de
+las respuestas, las marcas en sí y las rutas de tu equipo no se guardan en el
+registro ni en el resultado.
+
+**Cómo se apaga**: `pim pom disable RUTA` lo desactiva y anula para siempre las
+autorizaciones del proyecto; `pim pom stop` termina lo que esté en marcha.
+
+**No comprobado**: salir del contenedor (no se prueba), macOS con Docker, el disco
+que escribe la copia y las comprobaciones reales, porque aún no hay ninguna.
 
 ### Cómo reportar una vulnerabilidad
 

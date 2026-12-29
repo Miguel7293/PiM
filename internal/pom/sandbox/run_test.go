@@ -472,3 +472,87 @@ func TestOutputLimit(t *testing.T) {
 		t.Errorf("err = %v, want errTooLarge", err)
 	}
 }
+
+// An image made from a copy with docker commit keeps its labels, and so does any
+// container that the operator starts from it.
+func TestContainersOfOthersAreNotTouched(t *testing.T) {
+	t.Parallel()
+	f := newFake(t, script{})
+	stopped, asked := f.run(), f.run()
+	dead := f.dead(fakeEndpoint)
+	f.seed(dead)
+	if err := errors.Join(stopped.Prepare(f.spec()), asked.Prepare(f.spec())); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{stopped.ID(), asked.ID(), dead} {
+		f.seedNamed(id, "debugging")
+		f.seedNamed(id, "pim-pom-"+id+"-copy-2")
+	}
+	if err := errors.Join(stopped.Stop(), f.StopRun(t.Context(), asked.ID()), asked.Stop()); err != nil {
+		t.Error(err)
+	}
+	if result, err := f.CleanStale(t.Context()); err != nil || !slices.Equal(result.Removed, []string{dead}) {
+		t.Errorf("result = %+v, %v", result, err)
+	}
+	if n := f.left("containers"); n != 6 {
+		t.Errorf("%d containers left, want the 6 that PoM did not create", n)
+	}
+	// They are not hidden: the next time they belong to no known run.
+	if result, err := f.CleanStale(t.Context()); err != nil || len(result.Warnings) != 6 {
+		t.Errorf("result = %+v, %v", result, err)
+	}
+}
+
+func TestErrorsHideTheFolders(t *testing.T) {
+	t.Parallel()
+	f := newFake(t, script{})
+	const private = "private-folder"
+	folder := func(blocked string) string {
+		dir := filepath.Join(t.TempDir(), private)
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, blocked)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, blocked), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return dir
+	}
+	hidden := func(name string, err error) {
+		t.Helper()
+		if err == nil || strings.Contains(err.Error(), private) {
+			t.Errorf("%s: err = %v", name, err)
+		}
+	}
+	for _, blocked := range []string{"runs", "docker-config", "docker-config/config.json"} {
+		_, err := open(t.Context(), folder(blocked), f.host())
+		hidden(blocked, err)
+	}
+
+	h := f.host()
+	program := filepath.Join(folder("docker.txt"), "docker.txt")
+	h.lookPath = func(string) (string, error) { return program, nil }
+	_, err := open(t.Context(), t.TempDir(), h)
+	hidden("docker", err)
+
+	dir := filepath.Join(t.TempDir(), private)
+	e, err := open(t.Context(), dir, f.host())
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := strings.Repeat("a", 32)
+	if err := os.Mkdir(e.state.lockPath(id), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	hidden("run file", e.StopRun(t.Context(), id))
+	if result, err := e.CleanStale(t.Context()); err != nil || len(result.Warnings) != 1 || strings.Contains(result.Warnings[0], private) {
+		t.Errorf("result = %+v, %v", result, err)
+	}
+	if err := os.RemoveAll(filepath.Join(string(e.state), "guard")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(string(e.state), "guard"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	_, err = e.NewRun(t.Context(), time.Minute)
+	hidden("guard", err)
+}

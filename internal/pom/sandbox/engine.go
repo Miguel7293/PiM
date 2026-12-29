@@ -21,6 +21,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -110,14 +111,14 @@ func emptyConfig(dir string) (string, error) {
 		return "", fmt.Errorf("resolve docker configuration: %w", err)
 	}
 	if err := os.MkdirAll(config, 0o700); err != nil {
-		return "", fmt.Errorf("create docker configuration: %w", err)
+		return "", fmt.Errorf("create docker configuration: %w", withoutPath(err))
 	}
 	entries, err := os.ReadDir(config)
 	if err != nil {
-		return "", fmt.Errorf("read docker configuration: %w", err)
+		return "", fmt.Errorf("read docker configuration: %w", withoutPath(err))
 	}
 	if len(entries) != 0 {
-		return "", fmt.Errorf("the folder %s must be empty", config)
+		return "", errors.New("the folder pom/docker-config of PiM's data directory must be empty")
 	}
 	return config, nil
 }
@@ -198,7 +199,16 @@ func cause(stderr string, exit error) error {
 	if errors.As(exit, &status) {
 		return &failure{fmt.Sprintf("failed with exit code %d", status.ExitCode()), exit}
 	}
-	return exit
+	return withoutPath(exit)
+}
+
+// withoutPath drops the folders of this computer from an error of the system.
+func withoutPath(err error) error {
+	var file *fs.PathError
+	if errors.As(err, &file) {
+		return file.Err
+	}
+	return err
 }
 
 // capped keeps at most limit bytes. When strict, more output is an error, so a

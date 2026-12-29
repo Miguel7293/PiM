@@ -49,9 +49,9 @@ type fakeCall struct {
 }
 
 type fakeContainer struct {
-	Run, Role, Volume string
-	Started           bool
-	Inspect           map[string]any
+	Run, Role, Name, Volume string
+	Started                 bool
+	Inspect                 map[string]any
 }
 
 func newFake(t *testing.T, s script) fake {
@@ -142,7 +142,12 @@ func (f fake) left(kind string) int {
 
 func (f fake) seed(run string) {
 	f.t.Helper()
-	writeJSON(f.t, filepath.Join(f.dir, "containers", randomID()), fakeContainer{Run: run, Role: roleCopy, Started: true})
+	f.seedNamed(run, "pim-pom-"+run+"-"+roleCopy)
+}
+
+func (f fake) seedNamed(run, name string) {
+	f.t.Helper()
+	writeJSON(f.t, filepath.Join(f.dir, "containers", randomID()), fakeContainer{Run: run, Role: roleCopy, Name: name, Started: true})
 }
 
 func (f fake) wantNothingLeft() {
@@ -344,7 +349,7 @@ func (e fakeEngine) list(args []string) error {
 		if filter == "" {
 			fmt.Printf(`{"ID":%q,"Run":%q}`+"\n", entry.Name(), c.Run)
 		} else if filter == "="+c.Run {
-			fmt.Println(entry.Name())
+			fmt.Printf(`{"ID":%q,"Name":%q}`+"\n", entry.Name(), c.Name)
 		}
 	}
 	return nil
@@ -353,7 +358,7 @@ func (e fakeEngine) list(args []string) error {
 func (e fakeEngine) create(c fakeContainer, args []string) error {
 	value := func(flag string) string { return args[slices.Index(args, flag)+1] }
 	id := randomID()
-	c.Run = strings.TrimPrefix(value("--label"), runLabel+"=")
+	c.Run, c.Name = strings.TrimPrefix(value("--label"), runLabel+"="), value("--name")
 	raw, err := os.ReadFile(filepath.Join("testdata", c.Role+".json"))
 	if err != nil {
 		return err

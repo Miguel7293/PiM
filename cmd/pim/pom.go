@@ -43,6 +43,9 @@ const pomUsage = `Uso: pim pom <subcomando>   (el catalogo de comprobaciones est
       detiene una ejecucion, o todas, y elimina sus contenedores
 El proyecto debe tener un escaneo guardado, hecho desde "pim serve".`
 
+// The permission is decided when a run starts, not while it lasts.
+const pomStillRunning = "Una ejecucion que ya empezo no se detiene por esto: usa \"pim pom stop\"."
+
 var pomReasons = map[authz.Reason]string{
 	authz.InvalidProject:       "proyecto no valido",
 	authz.InvalidActor:         "nombre de quien autoriza no valido (--by)",
@@ -170,7 +173,7 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		if err := a.Disable(ctx, projectID, by); err != nil {
 			return pomError(err)
 		}
-		_, err = fmt.Fprintln(stdout, "PoM desactivado; las autorizaciones del proyecto quedan anuladas.")
+		_, err = fmt.Fprintln(stdout, "PoM desactivado; las autorizaciones del proyecto quedan anuladas.\n"+pomStillRunning)
 	case "authorize":
 		var ids []string
 		for id := range strings.SplitSeq(finding, ",") {
@@ -186,7 +189,7 @@ func pomCommand(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		if err := a.Revoke(ctx, projectID, by, positional[1]); err != nil {
 			return pomError(err)
 		}
-		_, err = fmt.Fprintln(stdout, "Autorizacion anulada.")
+		_, err = fmt.Fprintln(stdout, "Autorizacion anulada.\n"+pomStillRunning)
 	case "status":
 		return pomStatus(ctx, a, projectID, stdout)
 	case "run":

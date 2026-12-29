@@ -63,10 +63,14 @@ type container struct {
 	args       []string
 }
 
+// containerName is how PoM names what it creates. An image made from a copy keeps
+// its labels, so they do not say by themselves who created a container.
+func containerName(run, role string) string { return "pim-pom-" + run + "-" + role }
+
 func (c container) createArgs() []string {
 	memory := strconv.FormatInt(c.limits.MemoryBytes, 10)
 	args := []string{
-		"create", "--pull", "never", "--name", "pim-pom-" + c.run + "-" + c.role,
+		"create", "--pull", "never", "--name", containerName(c.run, c.role),
 		"--label", runLabel + "=" + c.run, "--label", roleLabel + "=" + c.role,
 		"--network", c.network, "--user", c.image.config.User,
 		"--cap-drop", "ALL", "--security-opt", "no-new-privileges",

@@ -284,12 +284,12 @@ func (r *Runner) Run(ctx context.Context, req Request) (Outcome, error) {
 		return out, errors.Join(err, cleanup)
 	}
 	out.Validation = &v
-	kept, err := r.store.SaveValidation(ctx, scanID, finding.ID, v)
-	out.Kept = kept
-	return out, errors.Join(
-		err,
-		r.auth.Finished(ctx, req.Actor, req.ProjectID, finding.ID, current.ID(), v),
-		cleanup)
+	// The log goes first: a report never shows a result that is not in it.
+	if err := r.auth.Finished(ctx, req.Actor, req.ProjectID, finding.ID, current.ID(), v); err != nil {
+		return out, errors.Join(err, cleanup)
+	}
+	out.Kept, err = r.store.SaveValidation(ctx, scanID, finding.ID, v)
+	return out, errors.Join(err, cleanup)
 }
 
 // finding looks only at the latest completed scan, like the authorization.

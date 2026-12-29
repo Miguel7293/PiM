@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -31,7 +32,7 @@ func openState(dir string) (stateDir, error) {
 		return "", fmt.Errorf("resolve run folder: %w", err)
 	}
 	if err := os.MkdirAll(runs, 0o700); err != nil {
-		return "", fmt.Errorf("create run folder: %w", err)
+		return "", fmt.Errorf("create run folder: %w", withoutPath(err))
 	}
 	return stateDir(runs), nil
 }
@@ -44,7 +45,7 @@ func (s stateDir) stopPath(id string) string { return filepath.Join(string(s), i
 func (s stateDir) guarded(f func() error) error {
 	guard, err := os.OpenFile(filepath.Join(string(s), "guard"), os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
-		return fmt.Errorf("open run folder lock: %w", err)
+		return fmt.Errorf("open run folder lock: %w", withoutPath(err))
 	}
 	defer guard.Close()
 	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(20 * time.Millisecond) {
@@ -71,7 +72,7 @@ func (s stateDir) create(endpoint string) (id string, lock *os.File, err error) 
 	err = s.guarded(func() error {
 		f, err := os.OpenFile(s.lockPath(id), os.O_CREATE|os.O_EXCL|os.O_RDWR, 0o600)
 		if err != nil {
-			return fmt.Errorf("create run file: %w", err)
+			return fmt.Errorf("create run file: %w", withoutPath(err))
 		}
 		locked, err := tryLock(f)
 		if err == nil && !locked {
@@ -83,7 +84,7 @@ func (s stateDir) create(endpoint string) (id string, lock *os.File, err error) 
 		}
 		if err != nil {
 			f.Close()
-			return errors.Join(fmt.Errorf("lock run file: %w", err), s.remove(id))
+			return errors.Join(fmt.Errorf("lock run file: %w", withoutPath(err)), s.remove(id))
 		}
 		lock = f
 		return nil
@@ -97,10 +98,14 @@ func (s stateDir) examine(id, endpoint string) (lock *os.File, err error) {
 	err = s.guarded(func() error {
 		f, err := os.OpenFile(s.lockPath(id), os.O_RDWR, 0)
 		if err != nil {
-			return fmt.Errorf("open run file: %w", err)
+			return fmt.Errorf("open run file: %w", withoutPath(err))
 		}
 		content := make([]byte, 4096)
-		n, _ := f.Read(content)
+		n, err := f.Read(content)
+		if err != nil && !errors.Is(err, io.EOF) {
+			f.Close()
+			return fmt.Errorf("read run file: %w", withoutPath(err))
+		}
 		if n > 0 && string(content[:n]) != endpoint {
 			f.Close()
 			return errOtherEngine
@@ -131,7 +136,7 @@ func (s stateDir) remove(id string) error {
 	var errs []error
 	for _, p := range []string{s.stopPath(id), s.lockPath(id)} {
 		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
-			errs = append(errs, fmt.Errorf("delete run file: %w", err))
+			errs = append(errs, fmt.Errorf("delete run file: %w", withoutPath(err)))
 		}
 	}
 	return errors.Join(errs...)
@@ -146,7 +151,7 @@ func (s stateDir) stopRequested(id string) bool {
 func (s stateDir) list() ([]string, error) {
 	entries, err := os.ReadDir(string(s))
 	if err != nil {
-		return nil, fmt.Errorf("read run folder: %w", err)
+		return nil, fmt.Errorf("read run folder: %w", withoutPath(err))
 	}
 	var ids []string
 	for _, entry := range entries {
@@ -210,15 +215,19 @@ func (e *Engine) CleanStale(ctx context.Context) (Leftovers, error) {
 			result.Removed = append(result.Removed, id)
 		}
 	}
+	var present map[string]string
 	for container, id := range owners {
 		if known[id] {
 			continue
 		}
-		if runID.MatchString(id) {
-			// It may have finished between both lists.
-			if left, err := e.owned(ctx, id); err == nil && len(left) == 0 {
-				continue
+		// Its run may have finished between both lists.
+		if present == nil {
+			if present, err = e.labelled(ctx); err != nil {
+				return result, err
 			}
+		}
+		if _, ok := present[container]; !ok {
+			continue
 		}
 		warn("container %.12s has a PoM label but no known run; it was left alone", container)
 	}
@@ -247,7 +256,7 @@ func (e *Engine) StopRun(ctx context.Context, id string) error {
 		// The owner looks for this file after creating a container and before
 		// starting it, so either it sees the file or destroy sees the container.
 		if err := os.WriteFile(e.state.stopPath(id), nil, 0o600); err != nil {
-			return fmt.Errorf("request stop: %w", err)
+			return fmt.Errorf("request stop: %w", withoutPath(err))
 		}
 		_, err := e.destroy(ctx, id)
 		if _, statErr := os.Stat(e.state.lockPath(id)); errors.Is(statErr, os.ErrNotExist) {
